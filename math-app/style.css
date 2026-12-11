@@ -274,3 +274,16 @@ button.gm-jump{min-height:52px;min-width:140px;font-size:18px}
 .gm-cible .gm-pad button.ok{font-size:17px}
 .gm-cible .gm-trex-hint{font-size:14px}
 @media (max-width:380px){.gm-cible .gm-pad{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Game 5: la méduse. Same fixed 320x420 board, and under it three buttons a thumb can find
+   without looking: left, fire, right. Holding one keeps it held, so a child steers with two
+   fingers and never has to tap in rhythm. */
+.gm-squid{display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;margin:0 auto}
+.gm-squid .gm-stage{border-color:#3d2410;background:#dff0f7;box-shadow:0 5px 0 #d9c39a}
+.gm-squid .gm-canvas{max-height:calc(100vh - 330px);object-fit:contain;margin:0 auto;touch-action:none;cursor:pointer}
+.gm-move{display:flex;align-items:stretch;gap:10px;margin:0}
+.gm-move button.gm-jump{min-width:0;flex:1;font-size:24px;line-height:1;min-height:58px;padding:0}
+.gm-move button.gm-fire{flex:1.2;background:var(--red);box-shadow:0 5px 0 var(--redsh)}
+.gm-move button.gm-fire:active{box-shadow:0 2px 0 var(--redsh)}
+.gm-move button.gm-arrow{font-size:26px}
+.gm-squid .gm-trex-hint{font-size:14px}
+@media (max-width:380px){.gm-move button.gm-jump{min-height:52px;font-size:22px}}

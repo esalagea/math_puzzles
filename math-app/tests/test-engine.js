@@ -1107,6 +1107,191 @@ if (typeof document !== 'undefined') {
 }
 }
 
+// ---- the fifth game: la méduse -------------------------------------------------
+// A shooting game with no sums in it at all. What makes it a game rather than a toy is
+// tested as a rule: the jellyfish arrive at the top, the child slides the boat under one
+// and shoots it, and every one that reaches the waterline costs a life. Whole rounds are
+// played here, without a canvas.
+{
+const M = require('../game-meduse.js');
+const meduse = Games.byId('meduse');
+assert(meduse, 'the jellyfish game is registered');
+assert.strictEqual(meduse.id, 'meduse', 'with its own id, so its save is its own');
+assert.strictEqual(meduse.price, 2, 'its price is declared by itself, at the same price as the other games');
+assert(/20 méduses/.test(meduse.roundText) && /3 vies/.test(meduse.roundText), 'and it says what a round is');
+assert.deepStrictEqual(meduse.fresh(), { v: 1, best: 0 }, 'it starts with a clean record');
+assert(meduse.art !== meduse.snapshot, 'tile icon and snapshot are two drawings');
+assert(/<svg/.test(meduse.art) && /<svg/.test(meduse.snapshot) && !/script|onload|href=/i.test(meduse.art + meduse.snapshot));
+assert.strictEqual(Games.storageKey(meduse.id), 'ffjm-game-meduse', 'its save has its own key');
+assert.deepStrictEqual(Games.all().map(g => g.id), ['chasse-nombres', 'trex', 'flipper', 'cible', 'meduse'],
+  'it is the fifth game in the room, which lists it without new code');
+// the one promise of this app: a game with a pistol in it has no arithmetic anywhere
+assert(!/\d\s*[+−×÷]\s*\d/.test(meduse.roundText + meduse.blurb), 'no sum in its text, because there are no sums');
+assert(!/keypad|answer|sum/i.test(meduse.blurb + meduse.roundText), 'and nothing to type');
+
+// a round starts on a calm sea: the boat in the middle, three hearts, nothing to shoot yet
+const m0 = M.startRound();
+assert.strictEqual(m0.boat, M.W / 2, 'the boat starts in the middle of the shore');
+assert.strictEqual(m0.lives, 3, 'three hearts');
+assert.deepStrictEqual([m0.jellies.length, m0.score, m0.over], [0, 0, false], 'an empty water and a score of zero');
+assert(m0.nextIn > 0, 'the first jellyfish is a moment away, not the first frame');
+
+// left and right, and neither can push the boat off the screen
+const mv = M.startRound();
+M.move(mv, -1, 0.2);
+assert(mv.boat < M.W / 2, 'left goes left');
+M.move(mv, 1, 0.2);
+assert.strictEqual(mv.boat, M.W / 2, 'and right brings it back exactly');
+M.move(mv, 1, 10);
+assert.strictEqual(mv.boat, M.W - M.BOAT.w / 2 - 4, 'held right, the boat stops at the edge');
+M.move(mv, -1, 10);
+assert.strictEqual(mv.boat, M.BOAT.w / 2 + 4, 'held left, it stops at the other edge');
+// a tap on the water is the same clamp, so no input can lose the boat
+M.aimAt(mv, -500);
+assert.strictEqual(mv.boat, M.BOAT.w / 2 + 4, 'a touch off the left edge still lands inside');
+M.aimAt(mv, 9999);
+assert.strictEqual(mv.boat, M.W - M.BOAT.w / 2 - 4, 'and off the right edge too');
+
+// the shot rhythm: one shot, then the sink is cold until FIRE_MS has passed
+const fired = M.startRound();
+const s1 = M.shoot(fired);
+assert(s1.fired && fired.shots.length === 1, 'the trigger fires a jet');
+assert.strictEqual(s1.x, fired.boat, 'the jet leaves from over the boat');
+assert(s1.y < M.SHORE_Y, 'and it leaves upward, from the muzzle');
+assert.strictEqual(M.shoot(fired).fired, false, 'a second press in the same instant does nothing');
+M.advance(fired, (M.FIRE_MS - 20) / 1000);
+assert.strictEqual(M.shoot(fired).fired, false, 'still nothing just before the rhythm is up');
+M.advance(fired, 0.05);
+assert.strictEqual(M.shoot(fired).fired, true, 'and a fresh jet once it is');
+
+// a jellyfish arrives at the top and sinks: it never comes up from under the boat
+const arr = M.startRound();
+arr.nextIn = 1e9;
+const j = M.spawnJelly(arr);
+assert.strictEqual(j.y, M.JELLY.from, 'a jellyfish appears at the top of the water');
+assert(j.vy > 0, 'and it sinks');
+assert(j.x > M.JELLY.r && j.x < M.W - M.JELLY.r, 'inside the water, never half off the screen');
+M.advance(arr, 1);
+assert(arr.jellies[0].y > j.y - 1, 'a second later it has come down');
+
+// a shot that meets a jellyfish soaks it and scores; the jet is spent either way
+const hit = M.startRound();
+hit.nextIn = 1e9;                       // nothing else arrives during this test
+hit.jellies = [{ x: 160, y: 200, r: M.JELLY.r, vy: 0, vx: 0, wob: 0 }];
+hit.boat = 160;
+M.shoot(hit);
+for (let i = 0; i < 60 && hit.score === 0; i++) M.advance(hit, 1 / 60);
+assert.strictEqual(hit.score, 1, 'the jellyfish is soaked');
+assert.strictEqual(hit.jellies.length, 0, 'and gone from the water');
+assert.strictEqual(hit.shots.length, 0, 'the jet is spent too');
+assert.strictEqual(hit.splashes.length, 1, 'with a splash where it was');
+assert.strictEqual(M.valueOf(hit), 1, 'the value of the round is the jellyfish soaked');
+
+// aim matters: a shot that is a boat-width wide would hit anything, so the jellyfish is
+// narrower than the boat and a jet beside it misses
+const miss = M.startRound();
+miss.nextIn = 1e9;
+miss.jellies = [{ x: 160, y: 200, r: M.JELLY.r, vy: 0, vx: 0, wob: 0 }];
+miss.boat = 160 + M.BOAT.w / 2 + M.JELLY.r + 6;
+M.shoot(miss);
+for (let i = 0; i < 60; i++) M.advance(miss, 1 / 60);
+assert.strictEqual(miss.score, 0, 'a jet fired beside a jellyfish misses it');
+assert.strictEqual(miss.jellies.length, 1, 'and the jellyfish swims on');
+
+// a jellyfish that reaches the waterline costs a heart wherever the boat is: the missed
+// ones are the ones that hurt, not the ones in front of the gun
+const lost = M.startRound();
+lost.nextIn = 1e9;
+lost.jellies = [{ x: 40, y: M.LINE - 4, r: M.JELLY.r, vy: 40, vx: 0, wob: 0 }];
+M.advance(lost, 0.5);
+assert.strictEqual(lost.lives, 2, 'a missed jellyfish costs one heart');
+assert.strictEqual(lost.hurt, M.ROUND.hurt, 'and the board goes red for a moment');
+assert.strictEqual(lost.jellies.length, 0, 'it is gone once it has landed');
+// Two arriving at the same moment cost ONE heart, not two: the flash after a heart is lost
+// is also a moment of grace, so a crowd never eats the round at once.
+const two = M.startRound();
+two.nextIn = 1e9;
+two.jellies = [40, 260].map(x => ({ x, y: M.LINE - 2, r: M.JELLY.r, vy: 60, vx: 0, wob: 0 }));
+M.advance(two, 0.2);
+assert.strictEqual(two.lives, 2, 'two jellyfish landing together cost one heart');
+assert.strictEqual(two.jellies.length, 0, 'and both are gone');
+M.advance(two, 1.3);                    // the whole moment of grace, and then some
+two.jellies = [{ x: 40, y: M.LINE - 2, r: M.JELLY.r, vy: 60, vx: 0, wob: 0 }];
+M.advance(two, 0.2);
+assert.strictEqual(two.lives, 1, 'but once the grace is over, the next one costs again');
+
+// the round ends when the hearts are gone, and then nothing moves anymore
+const dead = M.startRound();
+dead.nextIn = 1e9;
+dead.lives = 1;
+dead.jellies = [{ x: 40, y: M.LINE - 2, r: M.JELLY.r, vy: 60, vx: 0, wob: 0 }];
+M.advance(dead, 0.2);
+assert.strictEqual(dead.lives, 0, 'the last heart goes');
+assert(dead.over, 'and with no hearts the round is over');
+const stoppedAt = dead.boat;
+M.move(dead, 1, 1);
+assert.strictEqual(dead.boat, stoppedAt, 'a finished round takes no input');
+assert.strictEqual(M.shoot(dead).fired, false, 'and fires no jets');
+
+// the round also ends when the twentieth jellyfish has been dealt with: it is a round, not
+// an endless sea, and a child who clears them all wins it
+const cleared = M.startRound();
+cleared.nextIn = 1e9;
+cleared.spawned = M.ROUND.jelly;
+cleared.jellies = [{ x: 160, y: 200, r: M.JELLY.r, vy: 0, vx: 0, wob: 0 }];
+cleared.boat = 160;
+M.shoot(cleared);
+for (let i = 0; i < 60; i++) M.advance(cleared, 1 / 60);
+assert.strictEqual(cleared.score, 1);
+assert(cleared.over, 'clearing the last jellyfish ends the round');
+assert.strictEqual(cleared.lives, 3, 'with the hearts it was played with');
+
+// twenty jellyfish arrive in a round and no more, however long the water is watched
+const count = M.startRound();
+count.lives = 99;
+for (let i = 0; i < 200000 && !count.over; i++) M.advance(count, 1 / 60);
+assert.strictEqual(count.spawned, M.ROUND.jelly, 'exactly a round of jellyfish, no more');
+assert(count.over, 'and then the round is over');
+
+// played for real: a child who slides the boat under each jellyfish and fires clears the
+// round, and a child who never fires does not
+function playM({ fire = true, reactMs = 450, lead = 8 } = {}) {
+  const st = M.startRound();
+  let seen = null, seenAt = 0, since = 0, frames = 0;
+  while (!st.over && frames++ < 20000) {
+    const dt = 1 / 60;
+    since += dt * 1000; seenAt += dt * 1000;
+    const low = st.jellies.slice().sort((a, b) => b.y - a.y)[0];
+    if (low) {
+      if (seen !== low) { seen = low; seenAt = 0; }
+      if (seenAt > reactMs) {
+        const d = (low.x + lead) - st.boat;
+        if (Math.abs(d) > 1.5) M.move(st, Math.sign(d), dt);
+      }
+    }
+    if (fire && since >= M.FIRE_MS) { since = 0; M.shoot(st); }
+    M.advance(st, dt);
+  }
+  return st;
+}
+const won = playM();
+assert.strictEqual(won.score, 20, 'a child who aims gets every jellyfish (got ' + won.score + ')');
+assert.strictEqual(won.lives, 3, 'without losing a heart');
+assert(won.over, 'and the round is over');
+const idle = playM({ fire: false });
+assert.strictEqual(idle.score, 0, 'a child who holds the boat still and never fires soaks nothing');
+assert(idle.lives === 0 && idle.over, 'and loses the round in a few seconds');
+
+// mount() refuses cleanly instead of throwing when there is no canvas to draw on
+if (typeof document !== 'undefined') {
+  const host = document.createElement('div');
+  const bare = meduse.mount(host, { blob: { v: 1, progress: meduse.fresh(), paused: null }, save() {}, finish() {} });
+  assert(bare && typeof bare.stop === 'function', 'a browser without canvas still gets a game that ends');
+  assert(/navigateur/.test(host.textContent), 'and is told so, in French');
+  bare.stop();
+}
+}
+
 // ---- the tools are icons, not sentences (docs/decisions.md, section 6f) --------
 // A child of six does not read "Regarder la boussole (indice)" before tapping it. The
 // compass, the house and the arrow are the buttons; the words stay in aria-label/title,

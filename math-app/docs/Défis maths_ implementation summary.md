@@ -116,6 +116,16 @@ Picked by Emma from 4 map proposals. Islands zigzag from 1 at the bottom to 7 at
 - Simulated balance: a competent child scores 12 targets a round, a child tapping at random 6.
 - It reuses the puzzle pad, shows what is typed beside the sum (“15 − 4 = 1?”), and gives the same plain French line when the browser has no canvas.
 
+### The fifth game: la méduse
+
+`game-meduse.js`, price 2 stars, one round = 20 jellyfish and 3 lives. A little boat slides along the shore; jellyfish come down the water toward it; the child slides the boat under one and holds the fire button. It is the first game in the room with **no arithmetic at all** — no sum, no pad, nothing to type. It also needed a cache bump (`?v=24`): the page loads `game-meduse.js` after `game-cible.js`.
+
+- Rules as pure functions (`startRound`, `move`, `aimAt`, `clampBoat`, `shoot`, `spawnJelly`, `hitJelly`, `advance`), so the tests play whole rounds in Node: one child who aims soaks 20 of 20 without losing a heart, one who never fires soaks 0 and loses in seconds.
+- **The jellyfish come down, not up.** Rising from under the boat, they surfaced within a second of the hull and a bot aiming perfectly lost the round in five seconds; coming down, each one crosses the board in four to seven seconds, and that crossing is the aiming time.
+- Aim matters: a jellyfish is 22 px wide against a 46 px boat, so a jet beside one misses. The jet is a segment, so a 620 px/s shot cannot step over one between two frames. Fire is a rhythm (0.42 s while held), so a held thumb is a metronome, not a hose.
+- One heart per arrival, and the arrival is drawn: a red splash where it landed, and the red flash is also a moment of grace, so two landing together cost one heart. Twenty arrivals a round, three on the water at first, five at the end.
+- The same toy pistol as l'île aux cibles, jellyfish with faces, three held buttons (◀, fire, ▶) whose words stay in `aria-label`; arrow keys or A/D, a tap on the water to place the boat, Space or Up to fire.
+
 ## 5. Code and data
 
 **Cache-busting rule:** the app has no build step, so `index.html` must reference `style.css`, `engine.js` and `app.js` with a version suffix (`?v=N`) and bump all three whenever any of them changes. The preview server answers revalidation with 304 and sends no cache headers of its own, so a browser can otherwise keep an old `app.js` while showing the new HTML — which makes new features look broken. The shell also carries `Cache-Control: no-store` meta tags.
