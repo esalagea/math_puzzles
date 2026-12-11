@@ -3,7 +3,7 @@ const E = require('../engine.js');
 const P = require('../problems.json');
 
 // Data checks
-assert.strictEqual(P.length, 243);
+assert.strictEqual(P.length, 333);
 const ids = new Set();
 for (const p of P) {
   for (const k of ['id', 'level', 'theme', 'titre', 'enonce', 'type', 'reponse', 'indice', 'explication']) assert(k in p, p.id + ' missing ' + k);
@@ -48,7 +48,8 @@ for (let l = 1; l <= 6; l++) {
   const mine = newIds.map(id => P.find(p => p.id === id)).filter(p => p.level === l);
   assert.strictEqual(mine.length, 20, 'island ' + l + ' got ' + mine.length + ' new puzzles');
 }
-assert.strictEqual(P.filter(p => p.level === 7).length, 27, 'island 7 untouched');
+assert.strictEqual(P.filter(p => p.level === 7).filter(p => !p.id.startsWith('mm-')).length, 27,
+  'the 27 original island-7 puzzles are untouched');
 const g = id => P.find(p => p.id === id).reponse;
 // a sample recomputed from first principles
 assert.strictEqual(g('cp-compte7'), 3 * 4);
@@ -67,7 +68,113 @@ assert.strictEqual(g('s6-negatif-produit'), (-3) * (-4));
 assert.strictEqual(g('s6-addition-fractions-denoms'), '3/4');
 // one canonical spelling for each theme (the map groups by it)
 const themes = new Set(P.map(p => p.theme));
-for (const t of themes) assert.ok(['nombres','logique','géométrie','dénombrement'].includes(t), 'theme ' + t);
+for (const t of themes) assert.ok(['nombres','logique','géométrie','dénombrement','mental_math'].includes(t), 'theme ' + t);
+
+// --- Mental maths: 67 cards from the "Ceintures de calcul mental" booklet ---
+// (S. COGEZ, CC BY-NC-SA 3.0 FR). Most go to the last island; the easy belts
+// are spread over islands 1-6.
+const mm = P.filter(p => p.theme === 'mental_math');
+assert.strictEqual(mm.length, 90, 'mental_math section has 90 cards');
+const perLevel = {};
+for (const p of mm) perLevel[p.level] = (perLevel[p.level] || 0) + 1;
+assert.deepStrictEqual(perLevel, { 1: 2, 2: 5, 3: 13, 4: 11, 5: 10, 6: 15, 7: 34 },
+  'the spread of the mental-maths cards over the islands');
+assert.ok(perLevel[7] > mm.length / 3, 'most cards are on the last island');
+const mmTitles = new Set();
+for (const p of mm) {
+  assert.ok(!mmTitles.has(p.titre), 'duplicate mental-math title ' + p.titre); mmTitles.add(p.titre);
+  assert.ok(p.id.startsWith('mm-'), p.id + ' id prefix');
+  assert.ok(p.source && p.source.includes('COGEZ'), p.id + ' must credit the booklet');
+  if (p.type === 'entier') assert.ok(Number.isInteger(p.reponse), p.id + ' integer answer');
+  else {
+    assert.ok(p.choix.length >= 2 && p.choix.length <= 4, p.id + ' needs 2-4 choices');
+    assert.ok(p.choix.includes(p.reponse), p.id + ' answer among the choices');
+    assert.strictEqual(new Set(p.choix).size, p.choix.length, p.id + ' repeated choice');
+  }
+  assert.ok(p.enonce.length <= 62 && p.indice.length <= 62, p.id + ' text too long');
+  // every card is either a pure calculation (no figure) or a drawn one
+  if (p.figure) {
+    assert.ok(p.figure.startsWith('<svg'), p.id + ' figure is SVG');
+    const w = Number((p.figure.match(/width='(\d+)'/) || [0, 9999])[1]);
+    assert.ok(w > 0 && w <= 400, p.id + ' figure too wide: ' + w);
+  } else {
+    assert.strictEqual(p.id, 'mm-bleue-multiple', 'only the diviseur/multiple card has no figure');
+  }
+}
+
+// The answer of every card, recomputed here from its own numbers.
+const m = id => P.find(p => p.id === id);
+const val = id => m(id).reponse;
+assert.strictEqual(val('mm-blanc-tables'), 7 * 8);
+assert.strictEqual(val('mm-blanc-tables2'), 42 / 6);
+assert.strictEqual(val('mm-blanc-dec'), 44.7 + 3.3);
+assert.strictEqual(val('mm-blanc-dec2'), '19,25');                       // 12,45 + 6,80
+assert.strictEqual(val('mm-blanc-x100'), 18.43 * 100);
+assert.strictEqual(val('mm-blanc-x1000'), 0.7 * 1000);
+assert.strictEqual(val('mm-blanc-10pct'), 250 / 10);
+assert.strictEqual(val('mm-blanc-10pct2'), 80 / 10);
+assert.strictEqual(val('mm-jaune-div10'), 230 / 10);
+assert.strictEqual(val('mm-jaune-div100'), 4500 / 100);
+assert.strictEqual(val('mm-jaune-div1000'), '0,0075');                   // 7,5 ÷ 1000
+assert.strictEqual(val('mm-jaune-50'), 66 / 2);
+assert.strictEqual(val('mm-jaune-50b'), '3,7');                          // half of 7,4
+assert.strictEqual(val('mm-jaune-produit'), 640 / 8);
+assert.strictEqual(val('mm-jaune-fracsup'), '1+3/4');                    // 7/4
+assert.strictEqual(val('mm-orange-11'), 45 + 11);
+assert.strictEqual(val('mm-orange-21'), 38 + 21);
+assert.strictEqual(val('mm-orange-31'), 64 + 31);
+assert.strictEqual(val('mm-orange-demi'), 66 / 2);
+assert.strictEqual(val('mm-orange-tiers'), 18 / 3);
+assert.strictEqual(val('mm-orange-quadruple'), 54 * 4);
+assert.strictEqual(val('mm-orange-dec'), 83 * 1000 + 505);               // 83,505 in thousandths
+assert.strictEqual(val('mm-orange-hl'), 1.5 * 100);
+assert.strictEqual(val('mm-orange-m'), '2,5');                           // 250 cm
+assert.strictEqual(val('mm-orange-mm'), '0,07255');                      // 72,55 mm
+assert.strictEqual(val('mm-orange-g'), 3.2 * 1000);
+assert.strictEqual(val('mm-verte-9'), 26 + 9);
+assert.strictEqual(val('mm-verte-19'), 35 + 19);
+assert.strictEqual(val('mm-verte-29'), 47 + 29);
+assert.strictEqual(val('mm-verte-20pct'), 350 * 0.2);
+assert.strictEqual(val('mm-verte-30pct'), 600 * 0.3);
+assert.strictEqual(val('mm-verte-cm2'), '0,04');                         // 400 cm²
+assert.strictEqual(val('mm-verte-dam2'), 3 * 100);
+assert.strictEqual(val('mm-verte-9place'), Number('905'[0]));            // tenths of 4,905
+assert.strictEqual(val('mm-bleue-div'), 'Q=3 R=2');                      // 17 = 5×3+2
+assert.strictEqual(val('mm-bleue-div2'), 'Q=9 R=2');                     // 38 = 4×9+2
+assert.strictEqual(val('mm-bleue-multiple'), 'diviseur');                // 45 = 5×9
+assert.strictEqual(val('mm-bleue-11'), 12 * 11);
+assert.strictEqual(val('mm-bleue-12'), 34 * 12);
+assert.strictEqual(val('mm-bleue-21'), 23 * 21);
+assert.strictEqual(val('mm-bleue-22'), 14 * 22);
+assert.strictEqual(val('mm-bleue-assoc'), 18 + 44 + 12);
+assert.strictEqual(val('mm-marron-div'), [1,2,3,4,6,8,12,24].length);
+assert.strictEqual(val('mm-marron-div2'), [1,2,3,4,6,9,12,18,36].length);
+assert.strictEqual(val('mm-marron-9'), 13 * 9);
+assert.strictEqual(val('mm-marron-19'), 12 * 19);
+assert.strictEqual(val('mm-marron-29'), 15 * 29);
+assert.strictEqual(val('mm-marron-25'), 8 * 25);
+assert.strictEqual(val('mm-marron-125'), 8 * 125);
+assert.strictEqual(val('mm-marron-og'), 500 + 300);                      // 471 ≈ 500, 325 ≈ 300
+assert.strictEqual(val('mm-noire-astuce'), '82,95');                     // 2 × 0,5 = 1
+assert.strictEqual(val('mm-noire-astuce2'), 8 * 9 * 125);
+assert.strictEqual(val('mm-noire-encadre'), 'entre 6 et 7');             // 24 < 27 < 28
+assert.strictEqual(val('mm-noire-compare'), '3,83');
+assert.strictEqual(val('mm-noire-complement'), '0,8');                   // 7 − 6,2
+assert.strictEqual(val('mm-noire-complement10'), '9,35');                // 10 − 0,65
+assert.strictEqual(val('mm-noire-complement60'), '7,24');                // 60 − 52,76
+assert.strictEqual(val('mm-noire-og'), 80 * 130);                        // 78,8 ≈ 80 ; 126,8 ≈ 130
+assert.strictEqual(val('mm-noire-frac'), 3 * (12 / 4));                  // 3/4 = 9/12
+assert.strictEqual(val('mm-noire-x5'), 21 * 5);
+assert.strictEqual(val('mm-noire-x50'), 36 * 50);
+assert.strictEqual(val('mm-noire-x25'), 24 * 25);
+assert.strictEqual(val('mm-noire-vraifaux'), 'vrai');                    // 5/3 > 1
+assert.strictEqual(val('mm-noire-ordre'), '0,9 ; 3/4 ; 2/3');
+assert.strictEqual(val('mm-dan-mix'), '84,29');                          // 45 + 39,29
+assert.strictEqual(val('mm-dan-mix2'), 80 / 4 + 6 * 7);
+assert.strictEqual(val('mm-dan-mix3'), 90 / 2 + 12 * 21);
+// the two cards that open island 1 really are the easiest ones
+assert.deepStrictEqual(P.filter(p => p.level === 1 && p.theme === 'mental_math').map(p => p.id),
+  ['mm-blanc-tables', 'mm-blanc-tables2']);
 
 // --- Map marks: the three dot states on "Ma carte" ---
 assert.strictEqual(E.mark({ history: {} }, 'n1-billes'), 'new');
@@ -78,7 +185,7 @@ assert.strictEqual(E.mark({ history: { x: { solved: true, tries: 3 } } }, 'x'), 
 
 // --- Island 1 (CP): 20 visual puzzles added. Short text, always a drawing. ---
 const cp = P.filter(p => p.level === 1);
-assert.strictEqual(cp.length, 67, 'island 1 has 67 puzzles');
+assert.strictEqual(cp.length, 69, 'island 1 has 69 puzzles (67 + 2 mental-math)');
 const visual = P.filter(p => p.id.startsWith('cp-'));
 assert.strictEqual(visual.length, 60, '60 cp-* puzzles');
 for (const p of visual) {

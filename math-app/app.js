@@ -110,7 +110,10 @@
   //   ‹ previous island        archipelago strip (tap an island to go there)        next island ›
   //   the board: one dot per puzzle, grouped by theme, hover/focus names it, a click plays it.
   const mapBtn = document.getElementById('mapbtn');
-  const THEMES = ['nombres', 'dénombrement', 'géométrie', 'logique'];
+  const THEMES = ['nombres', 'mental_math', 'dénombrement', 'géométrie', 'logique'];
+  // Keys stay machine-friendly; the board shows the French name.
+  const THEME_NAMES = { mental_math: 'calcul mental' };
+  const themeLabel = t => THEME_NAMES[t] || t;
 
   // Islands that actually have puzzles, in order, so the arrows skip empty ones.
   const islesWithPuzzles = () => {
@@ -147,7 +150,7 @@
       tip.replaceChildren();
       if (!p) { tip.append(el('span', 'wait', mine.length + ' points, une énigme par point : touche un point pour la jouer.')); return; }
       tip.append(el('i', 'dot ' + E.mark(state, p.id)), el('b', null, p.titre),
-        el('span', 'th', '· ' + p.theme));
+        el('span', 'th', '· ' + themeLabel(p.theme)));
     };
     board.append(tip);
 
@@ -170,7 +173,7 @@
       if (!group.length) return;
       const sec = el('div', 'mf-sec');
       const solved = group.filter(p => E.mark(state, p.id) === 'solved').length;
-      sec.append(el('h3', null, themeName), el('em', null, solved + '/' + group.length));
+      sec.append(el('h3', null, themeLabel(themeName)), el('em', null, solved + '/' + group.length));
       const grid = el('div', 'mf-grid');
       group.forEach(p => {
         n += 1;
@@ -178,7 +181,7 @@
         const wrap = el('div', 'cell');
         const b = btn('', 'dot ' + st, () => openDot(p));
         const word = st === 'solved' ? 'trouvée' : st === 'missed' ? 'déjà vue' : 'pas encore vue';
-        b.setAttribute('aria-label', 'Énigme ' + n + ' : ' + p.titre + ' (' + p.theme + ', ' + word + ')');
+        b.setAttribute('aria-label', 'Énigme ' + n + ' : ' + p.titre + ' (' + themeLabel(p.theme) + ', ' + word + ')');
         b.append(el('span', null, String(n)));
         wrap.append(b);
         if (!touchFirst) wrap.addEventListener('pointerenter', () => setTip(p));
@@ -358,7 +361,7 @@
     cur = { p, tries: 0, hintUsed: false, start: Date.now(), done: false };
     badge(); app.replaceChildren();
     const page = el('section', 'page pop');
-    page.append(el('p', 'tag', 'Énigme · ' + p.theme + (p.source ? ' · ' + p.source : '')), el('h2', null, p.titre), el('p', 'q', p.enonce));
+    page.append(el('p', 'tag', 'Énigme · ' + themeLabel(p.theme) + (p.source ? ' · ' + p.source : '')), el('h2', null, p.titre), el('p', 'q', p.enonce));
     if (p.figure) { const f = el('div', 'fig'); f.innerHTML = p.figure; page.append(f); } // figures are our own SVG
     const hintBox = el('div'); page.append(hintBox);
     const zone = el('div'); page.append(zone);
