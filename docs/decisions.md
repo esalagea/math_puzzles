@@ -271,11 +271,50 @@ mirror, and the two bats at the bottom are the only thing that sends it back up.
 
 The price is 2 stars, like the dino: a round lasts as long as three balls do.
 
-## 6e. How a child answers, and how the card ends
+## 6e. The fourth game: the targets, and why it is a squirt gun
 
-Three decisions about the screen a puzzle is played on, all taken after watching a child
+**The game is a pistol that shoots at things, and the thing it shoots at is a sum.** Targets
+float up the middle of an island, each carrying a small calculation ("7 + 5", "3 × 4"). A
+shot that lands on one knocks it down, and the answer typed on the pad is the number that
+target carried. So the arithmetic is the point, and the pistol is how the child points at it.
+
+- **It is a water pistol, and that is a deliberate choice.** The request was a pistol game;
+  this is an app for six-year-olds, inside a treasure-island theme, with a palette of sea,
+  parchment, wood and gold. A revolver would be the only gun in the whole app. The water
+  pistol is drawn with a fat round barrel, a bright jet and a splash: it soaks things, it
+  never hurts them, and a missed target is simply washed. Nothing in the game falls over, so
+  nothing needs a "game over" caused by a hit.
+- **A target is always shootable.** It appears a hand's width above the pistol, not halfway
+  up the sky: a target that appears already past the barrel is one the child can only watch.
+  The tests fire at every spawn and require a hit on the first frame.
+- **A shot costs a jet; a wrong answer costs nothing.** Twelve jets (fourteen now) close a
+  round: it ends when the pistol is empty, or after six targets have floated away. There are
+  no lives taken by a bad sum: the arithmetic is the work, not a punishment. Two wrong
+  answers and the target drifts off, and the child can try the next one.
+- **A target waits to be answered.** The one in hand stops climbing, so a slow reader is not
+  punished for being slow, but the hold is not forever (nine seconds): a child who shot one
+  just before it left the top can still answer it, and one who put the tablet down does not
+  come back to a frozen board.
+- **It uses the same pad as a puzzle card.** Under the picture, five columns, 1–9, delete,
+  0, OK, and the same rule as section 6f below: the soft keyboard never covers the board.
+  The number being typed shows next to its sum ("15 − 4 = 1?"), so the child can see the
+  calculation and their answer at once.
+- **The sums are CP and CE1 sums, written in digits** (section 7): one operation, a whole
+  answer up to 100, and every answer checked in the tests against the operation it came from.
+- **The record is the best number of targets knocked down**, kept between visits like the
+  other games' records (section 5). A round is never resumed (section 4).
+
+Ruled out: a moving pistol dragged with a finger (a child drags it too far and loses track of
+where it is — it pivots in place and points where the finger touches); targets that fall from
+the sky (a target coming down toward the child reads as something to dodge, not to shoot);
+and any scoring where a wrong sum costs a life.
+
+## 6f. How a child answers, and how the card ends
+
+Four decisions about the screen a puzzle is played on, all taken after watching a child
 play on a tablet: the on-screen number pad is **on from the start**, the way to the next
-puzzle is **brought into view**, and the celebration is **confetti only**.
+puzzle is **brought into view**, the tools are **icons rather than sentences**, and the
+celebration is **confetti only**.
 
 - **The number pad is on by default.** It used to be off, and to answer at all the child
   had to find a small key, press it, and only then type. On a tablet that key was the

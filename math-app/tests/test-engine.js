@@ -940,7 +940,174 @@ if (typeof document !== 'undefined') {
   bare.stop();
 }
 
-// ---- the tools are icons, not sentences (docs/decisions.md, section 6e) --------
+// ---- the fourth game: l'île aux cibles -----------------------------------------
+// A water pistol, targets that float up carrying a sum, and the sum's answer typed on a
+// pad. Tested as a rule, not as a picture: a whole round is played here without a canvas.
+{
+const C = require('../game-cible.js');
+const cible = Games.byId('cible');
+assert(cible, 'the target game is registered');
+assert.strictEqual(cible.id, 'cible', 'with its own id, so its save is its own');
+assert.strictEqual(cible.price, 2, 'its price is declared by itself');
+assert(/14 jets/.test(cible.roundText), 'and it says what a round is');
+assert.deepStrictEqual(cible.fresh(), { v: 1, best: 0 }, 'it starts with a clean record');
+assert(cible.art !== cible.snapshot, 'tile icon and snapshot are two drawings');
+assert(/<svg/.test(cible.art) && /<svg/.test(cible.snapshot) && !/script|onload|href=/i.test(cible.art + cible.snapshot));
+assert.strictEqual(Games.storageKey(cible.id), 'ffjm-game-cible', 'its save has its own key');
+assert.deepStrictEqual(Games.all().map(g => g.id).slice(0, 4), ['chasse-nombres', 'trex', 'flipper', 'cible'],
+  'it is the fourth game in the room, which lists it without new code');
+
+// every sum is a CP/CE1 question: digits, a whole answer, and the answer is right
+const seenQ = new Set();
+C.SUMS.forEach(s => {
+  assert(/^[\d ]+[+−×÷][\d ]+(?:[+−×÷][\d ]+)?$/.test(s.q), 'the sum is written in digits: ' + s.q);
+  assert(!seenQ.has(s.q), 'no sum appears twice: ' + s.q); seenQ.add(s.q);
+  const m = s.q.match(/^(\d+)\s*([+−×÷])\s*(\d+)$/);
+  assert(m, 'the sum is a single operation: ' + s.q);
+  const a = +m[1], b = +m[3];
+  const want = m[2] === '+' ? a + b : m[2] === '−' ? a - b : m[2] === '×' ? a * b : a / b;
+  assert.strictEqual(s.a, want, s.q + ' = ' + s.a + ' (should be ' + want + ')');
+  assert(s.a <= 100 && Number.isInteger(s.a), 'the answer is a whole number a child can type: ' + s.q);
+});
+
+// a round starts with one target, twelve jets and three lives
+const c0 = C.startRound();
+assert.strictEqual(c0.targets.length, 1, 'one target at the start');
+assert.strictEqual(c0.shots, C.ROUND.shots, 'a full pistol');
+assert.strictEqual(c0.lives, 3, 'three lives');
+assert.strictEqual(c0.score, 0);
+assert(c0.targets[0].vy < 0, 'the target climbs');
+
+// the pistol aims at the touch, and can never aim below its table nor straight down
+assert(Math.abs(C.aimAt(C.PISTOL, C.PISTOL.x, C.PISTOL.y - 100) + Math.PI / 2) < 1e-9, 'straight up when touched above');
+assert(C.aimAt(C.PISTOL, C.PISTOL.x, C.PISTOL.y + 50) <= -0.34, 'a touch below still aims forward, not down');
+assert(C.aimAt(C.PISTOL, C.PISTOL.x + 400, C.PISTOL.y) <= 0, 'and never below the horizon');
+const mz = C.muzzle(C.PISTOL, -Math.PI / 2);
+assert(Math.abs(mz.x - C.PISTOL.x) < 1e-9 && mz.y < C.PISTOL.y, 'the jet leaves the muzzle, upward when aimed up');
+
+// aiming at a target knocks it down: it stays up, holding its sum, until the answer
+const aimed = C.startRound();
+aimed.targets = [C.spawnTarget(C.SUMS)];
+const tg = aimed.targets[0];
+tg.x = 160; tg.y = 200; tg.vx = 0; tg.vy = 0;
+const shot = C.shoot(aimed, 160, 200);
+assert(shot.fired && shot.hit === tg, 'a shot on the target hits it');
+assert.strictEqual(aimed.pending, tg, 'and the target is the one in hand');
+assert.strictEqual(tg.dead, false, 'it is not gone yet: its sum has to be read');
+assert.strictEqual(aimed.shots, C.ROUND.shots - 1, 'the shot cost a jet');
+
+// the right answer knocks it down and scores; a wrong one is a second chance; two wrong
+// ones let the target go, without taking a life (the arithmetic is the work, not a penalty)
+const right = C.answer(aimed, tg.sum.a);
+assert(right.correct && aimed.score === 1 && tg.dead, 'the right answer scores');
+assert.strictEqual(aimed.pending, null, 'and there is nothing left in hand');
+
+const twice = C.startRound();
+twice.targets = [C.spawnTarget(C.SUMS)];
+twice.targets[0].x = 160; twice.targets[0].y = 200; twice.targets[0].vx = 0; twice.targets[0].vy = 0;
+C.shoot(twice, 160, 200);
+const t2 = twice.pending;
+const a1 = C.answer(twice, t2.sum.a + 1);
+assert(a1.retry && !t2.dead && twice.pending === t2, 'a first miss gives a second chance');
+const a2 = C.answer(twice, t2.sum.a + 2);
+assert(!a2.correct && a2.lost && t2.dead, 'a second miss lets the target go');
+assert.strictEqual(twice.lives, 3, 'and costs no life');
+assert.strictEqual(twice.score, 0, 'nor a point');
+
+// a shot that touches nothing is a miss: it costs a jet, and no target is handed over
+const miss = C.startRound();
+miss.targets = [C.spawnTarget(C.SUMS)];
+miss.targets[0].x = 40; miss.targets[0].y = 120; miss.targets[0].vx = 0; miss.targets[0].vy = 0;
+const away = C.shoot(miss, 300, 380);
+assert(away.fired && away.hit === null, 'a shot into the empty sky hits nothing');
+assert.strictEqual(miss.misses, 1, 'it is counted');
+assert.strictEqual(miss.pending, null, 'and nothing is in hand');
+assert.strictEqual(miss.shots, C.ROUND.shots - 1, 'the jet is still spent');
+
+// the nearest target is the one hit: a shot never passes through one to reach another
+const near = C.startRound();
+near.targets = [C.spawnTarget(C.SUMS), C.spawnTarget(C.SUMS)];
+const [t3, t4] = near.targets;
+t3.x = 160; t3.y = 300; t3.vx = 0; t3.vy = 0;
+t4.x = 160; t4.y = 120; t4.vx = 0; t4.vy = 0;
+const line = C.shoot(near, 160, 100);
+assert(line.hit === t3, 'the lower target stops the shot');
+
+// a target that floats off the top is gone, and the shot that was not taken is lost
+const esc = C.startRound();
+esc.targets = [C.spawnTarget(C.SUMS)];
+esc.targets[0].y = 60; esc.targets[0].vy = -80;
+for (let i = 0; i < 40 && esc.targets.length; i++) C.advance(esc, 1 / 30);
+assert.strictEqual(esc.escaped, 1, 'the target escaped');
+assert(!esc.targets.some(t => t.dead === false && t.y > -100), 'and it left the board');
+
+// a round always ends: with the jets spent, or after six escapes
+const done = C.startRound();
+for (let i = 0; i < C.ROUND.shots; i++) C.shoot(done, 10, 400);   // every jet into the sea
+assert.strictEqual(done.shots, 0, 'every shot empties the pistol');
+assert.strictEqual(done.pending, null, 'and none of them caught anything');
+for (let i = 0; i < 400 && !done.over; i++) C.advance(done, 1 / 30);
+assert(done.over, 'a round with no jets left is over');
+
+const escapes = C.startRound();
+escapes.shots = 999;   // a pistol that never runs out: only the floating away can end it
+for (let i = 0; i < 4000 && !escapes.over; i++) C.advance(escapes, 1 / 30);
+assert(escapes.over, 'a round nobody shoots also ends, on its own');
+assert(escapes.escaped >= C.ROUND.escapes, 'after six targets floated away');
+// a target is always worth shooting: it is in reach for the whole climb, which starts
+// behind the pistol, so a child never loses one that appeared out of nowhere
+// (it enters above the pistol, where the pistol can point, and is shootable on frame one)
+for (let k = 0; k < 60; k++) {
+  const reach = C.startRound();
+  const first = reach.targets[0];
+  assert(first.y < C.PISTOL.y - 40, 'a target enters above the pistol, in front of the barrel');
+  const up = C.aimAt(C.PISTOL, first.x, first.y);
+  assert(C.hitAt(C.PISTOL, up, [first]), 'and it can be shot the moment it appears');
+}
+
+// the target in hand stops climbing for its answer, but it does not wait for ever: a
+// child who shot one just before it left the top still gets a fair chance to answer it
+const held = C.startRound();
+held.targets = [C.spawnTarget(C.SUMS)];
+const ht = held.targets[0];
+ht.x = 160; ht.y = 300; ht.vx = 0; ht.vy = -60;
+C.shoot(held, 160, 300);
+const y0 = ht.y;
+C.advance(held, 1);
+assert.strictEqual(Math.round(ht.y), Math.round(y0), 'a held target stops climbing, so its sum can be read');
+assert.strictEqual(held.pending, ht, 'and it is still in hand');
+for (let i = 0; i < 40 && held.pending; i++) C.advance(held, 0.3);
+assert.strictEqual(held.pending, null, 'after its hold it lets go');
+assert(ht.dead, 'and floats away');
+
+// a whole round played well: score climbs, and the best is kept for next time
+const good = C.startRound();
+good.shots = 40;
+let played = 0;
+for (let i = 0; i < 3000 && played < 8; i++) {
+  C.advance(good, 1 / 30);
+  const up = good.targets.filter(t => !t.dead && !t.held);
+  if (up.length) {
+    const t = up[0];
+    const r = C.shoot(good, t.x, t.y);
+    if (r.fired && r.hit) { C.answer(good, r.hit.sum.a); played += 1; }
+  }
+}
+assert(played >= 8, 'eight targets can be knocked down in one round (got ' + played + ')');
+assert.strictEqual(good.score, 8, 'each right answer is a point');
+assert.strictEqual(C.valueOf(good), 8, 'and the value is the score');
+
+// mount() refuses cleanly instead of throwing when there is no canvas to draw on
+if (typeof document !== 'undefined') {
+  const host = document.createElement('div');
+  const bare = cible.mount(host, { blob: cible.fresh(), save() {}, finish() {} });
+  assert(bare && typeof bare.stop === 'function', 'a browser without canvas still gets a game that ends');
+  assert(/navigateur/.test(host.textContent), 'and is told so, in French');
+  bare.stop();
+}
+}
+
+// ---- the tools are icons, not sentences (docs/decisions.md, section 6f) --------
 // A child of six does not read "Regarder la boussole (indice)" before tapping it. The
 // compass, the house and the arrow are the buttons; the words stay in aria-label/title,
 // which is what a screen reader and a grown-up use.
@@ -963,7 +1130,7 @@ assert(/iconBtn\(ICON_COMPASS/.test(puzzleSrc), 'the compass is the hint button 
 assert(/ICON_HOME/.test(puzzleSrc), 'the way home is the house');
 assert(!/hintBox[^;]*Regarder/.test(puzzleSrc), 'the hint text is not on a button anymore');
 
-// ---- the number pad is on from the start (docs/decisions.md, section 6e) -------
+// ---- the number pad is on from the start (docs/decisions.md, section 6f) -------
 // A child on a tablet has no keyboard: the pad used to be hidden behind a small key.
 assert.strictEqual(E.fresh().keypad, true, 'the number pad is on for a new player');
 // an old save written when the pad was off has no field at all: it gets the pad

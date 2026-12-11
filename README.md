@@ -22,7 +22,7 @@ On the home screen, "La salle de jeux" lists the games as picture tiles; asking 
 
 - `math-app/`: the app (plain HTML/CSS/JS, no build step), 363 puzzles across the 7 islands. Serve the folder (for example `python3 -m http.server` inside it) and open `index.html`.
   - `engine.js`: adaptive rules and the star rules, no DOM.
-  - `games.js`: the games-room plug-in format, per-game saves. `game-chasse.js`: the first game (a clock and a grid of numbers). `game-trex.js`: the second game (the dino, a canvas runner with three hearts). `game-flipper.js`: the third game (a canvas table, two bats, three balls, bricks in five readable patterns).
+  - `games.js`: the games-room plug-in format, per-game saves. `game-chasse.js`: the first game (a clock and a grid of numbers). `game-trex.js`: the second game (the dino, a canvas runner with three hearts). `game-flipper.js`: the third game (a canvas table, two bats, three balls, bricks in five readable patterns). `game-cible.js`: the fourth game (a water pistol, targets carrying a sum, the answer typed on a pad).
   - `games/`: not yet — each game is one file at the top of `math-app/` for now.
   - `app.js`, `style.css`, `index.html`: the interface.
   - `problems.json`: the puzzles.
