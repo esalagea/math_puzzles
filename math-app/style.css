@@ -75,8 +75,15 @@ button:disabled{opacity:.4;cursor:default}
 .pad button.ok{background:var(--green);box-shadow:0 5px 0 var(--greensh);font-size:24px}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .choices button{background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--sandsh)}
+/* the choice cards are the whole answer: give them a thumb-sized tap area */
+.choices-zone .choices button{min-height:64px;font-size:22px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
 .fb{border-radius:14px;padding:14px 16px;margin-top:16px}
+/* with the pad open, the number being typed is the biggest thing on the card */
+.withpad input{font-size:46px;min-height:76px;letter-spacing:2px}
+/* the way on: big, and first in the row after an answer */
+button.next{flex:1 1 100%;min-height:58px;font-size:24px}
+@media(min-width:520px){button.next{flex:0 1 auto;min-width:260px}}
 .fb.ok{background:var(--okbg)}.fb.no{background:var(--nobg)}
 .fb strong{font:400 26px Chewy,cursive;display:block;margin-bottom:4px}
 .fb.ok strong{color:var(--greensh)}.fb.no strong{color:var(--redsh)}
@@ -163,10 +170,6 @@ button.mapbtn{width:52px;padding:0;background:var(--parch);box-shadow:0 5px 0 va
 /* confetti celebration */
 .confetti-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
 .conf{position:absolute;left:0;top:0;width:10px;height:16px;border-radius:2px}
-.pirate{position:absolute;left:50%;bottom:0;width:150px;height:170px}
-.pirate .arm{transform-box:view-box;transform-origin:106px 104px}
-.bubble{position:absolute;left:118px;top:-6px;background:#fff;color:#e0338a;font:400 32px Chewy,cursive;padding:6px 18px;
-  border-radius:22px 22px 22px 4px;white-space:nowrap;box-shadow:0 5px 0 #c9a96a;transform-origin:0 100%}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.96);opacity:0}}}
 /* ---- la salle de jeux ---------------------------------------------------- */
 .room{max-width:640px}

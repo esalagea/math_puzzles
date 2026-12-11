@@ -940,6 +940,55 @@ if (typeof document !== 'undefined') {
   bare.stop();
 }
 
+// ---- the number pad is on from the start (docs/decisions.md, section 6e) -------
+// A child on a tablet has no keyboard: the pad used to be hidden behind a small key.
+assert.strictEqual(E.fresh().keypad, true, 'the number pad is on for a new player');
+// an old save written when the pad was off has no field at all: it gets the pad
+const legacy = JSON.parse(JSON.stringify(E.fresh()));
+delete legacy.keypad;
+delete legacy.v;
+legacy.v = 1;
+assert.strictEqual(E.load({ getItem: () => JSON.stringify(legacy) }).keypad, true,
+  'an older save is upgraded to the pad');
+// but a child who closes the pad keeps it closed: that is a choice, not a default
+const closed = JSON.parse(JSON.stringify(E.fresh()));
+closed.keypad = false;
+assert.strictEqual(E.load({ getItem: () => JSON.stringify(closed) }).keypad, false,
+  'a closed pad stays closed');
+// and the choice survives a save/load round trip
+let blob = null;
+E.save({ ...E.fresh(), keypad: false }, { setItem: (k, v) => { blob = v; } });
+assert.strictEqual(E.load({ getItem: () => blob }).keypad, false, 'the closed pad is saved');
+
+// ---- CP and CE1 speak in digits, not in a sentence made of operators ----------
+// "Sept billes, plus cinq, moins trois" became "7 + 5 − 3 = ?": a child of six reads the
+// digits faster than the words, and the digits are what they meet on paper.
+// A quantity is a digit. The exceptions are the words that are grammar, not counting:
+// the article "un/une", "les deux" (the two of them), "d'une" (one to the other).
+const FRENCH_NUMBERS = /\b(deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|dix-sept|dix-huit|dix-neuf|vingt|trente|quarante|cinquante|soixante|cent|mille)\b/i;
+const youngCards = P.filter(p => p.level === 1 || p.level === 2);
+for (const p of youngCards) {
+  assert(!FRENCH_NUMBERS.test(p.enonce), p.id + ' still spells a number out: ' + p.enonce);
+  // a figure's spoken label may be a sentence — it is read aloud, not printed — but it
+  // must not spell out a number either
+  if (p.figure) {
+    const label = (p.figure.match(/aria-label="([^"]*)"/) || [])[1] || '';
+    assert(label, p.id + ' figure needs a label');
+    assert(!FRENCH_NUMBERS.test(label), p.id + ' figure still spells a number: ' + label);
+  }
+  // the card is drawn or written, never a prose paragraph with the numbers buried in it
+  assert(p.enonce.length <= 45, p.id + ' statement too long: ' + p.enonce.length);
+}
+// the two cards the request named: the sum and the half become a calculation and a label
+assert.strictEqual(P.find(p => p.id === 'n1-billes').enonce, '7 + 5 − 3 = ?');
+assert.strictEqual(P.find(p => p.id === 'cp-plus5').enonce, '23 + 5 = ?');
+assert.strictEqual(P.find(p => p.id === 'cp-moitie8').enonce, 'La moitié de 8 = ?');
+// and the voice still gets a sentence it can read naturally (never the digits alone)
+for (const p of youngCards) {
+  if (!p.spoken) continue;
+  assert(!/[=×÷+−]/.test(p.spoken.replace(/[-–—]/g, '')), p.id + ' spoken form has symbols in it');
+}
+
 // ---- figures must not hand over the answer -----------------------------------
 // The rule (docs/decisions.md, section 7): what the child is meant to COUNT is drawn
 // singly and large; a quantity that must be WORKED OUT is either inside a closed

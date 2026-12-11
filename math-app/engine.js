@@ -25,7 +25,8 @@
       probe: null,             // { island, ids: [...], asked: [...], answers: [true/false] }
       probeAsked: {},          // island -> turn of the last offer (so we don't nag)
       slide: null,             // island the child walked down from on the map, if any
-      quiet: null              // a demotion to announce at the next session, not now
+      quiet: null,             // a demotion to announce at the next session, not now
+      keypad: true             // the number pad is ON by default (a child has no keyboard)
     };
   }
 
@@ -45,6 +46,9 @@
     if (!s.probeAsked) s.probeAsked = {};
     if (s.quiet === undefined) s.quiet = null;
     if (s.slide === undefined) s.slide = null;
+    // the number pad is now the default. It used to be off, and a child on a tablet had to
+    // find a tiny key before being able to answer at all.
+    if (typeof s.keypad !== 'boolean') s.keypad = true;
     return s;
   }
 
