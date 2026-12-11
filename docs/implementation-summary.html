@@ -134,6 +134,16 @@ ul{padding-left:1.2em}li{margin:4px 0}
 <li><strong>Old saves:</strong> a save from when there were 10 islands is clamped to island 7 without losing stars or history.</li>
 </ul>
 
+<h3>Reading a question out loud</h3>
+<p>Two speaker buttons, using the <strong>Web Speech API</strong> and the device's own French voice — no audio files, nothing to download, no network call at play time:</p>
+<ul>
+<li>One next to the statement of every puzzle (<code>Écouter l'énigme</code>), one inside the hint once it is shown (<code>Écouter l'indice</code>). Screen-reader labels are on both; the statement button is 46 px, the hint one 34 px.</li>
+<li><code>spoken()</code> rewrites the text into words before speaking: <code>×</code> → "fois", <code>÷</code> → "divisé par", <code>=</code> → "égale", <code>/</code> → "sur", <code>%</code> → "pour cent", the decimal comma → "virgule", <code>°</code> → "degrés", <code>≈</code> → "environ", <code>√</code> → "racine de", <code>²</code>/<code>³</code> → "au carré"/"au cube", <code>€</code> → "euros". All 363 statements and hints survive the rewrite with no empty result.</li>
+<li>A French voice is chosen explicitly (<code>fr-FR</code>, rate 0.92). If the device has none, the buttons are not rendered at all; if the browser has no speech support, the app behaves exactly as before.</li>
+<li>Only one utterance at a time; the reading is cancelled when a puzzle opens or the home screen returns, so a voice never talks over the next question.</li>
+<li><strong>Known limit:</strong> the figures are not described. On a picture-first card the voice reads the short statement ("Quel nombre manque ?") but says nothing about the balance, the clock or the dominoes. Writing those <code>alt</code> texts for a child's ear is the next piece of work if it is wanted.</li>
+</ul>
+
 <h3>Choosing an island by hand</h3>
 <p>Every island is tappable on the map (<code>goIsland</code> → <code>Engine.walkTo</code>), by the child or a parent. The choice is recorded in <code>state.slide</code> and the child simply stays there:</p>
 <ul>
@@ -685,6 +695,7 @@ ul{padding-left:1.2em}li{margin:4px 0}
 <li><strong>Nobody has seen the pages render from this side.</strong> The builder cannot view the browser, so all layout checks were done by reading the code. The users reported once that they could not see the map (when it sat on the home screen); it was then moved behind the header icon, and that version has not been confirmed either.</li>
 <li><strong>The JavaScript tests have never run on the user's own machine</strong>; they run in this session's checkout (<code>node math-app/tests/test-engine.js</code>: format and answer checks, the tier machine, the belt, the old streak rule, star tests, plus jsdom play-throughs of the interface). Puzzle data and answers were checked in Python instead.</li>
 <li>The English explainer page made earlier is out of date: it predates stars, the map, the keypad, confetti and the island changes.</li>
+<li><strong>The spoken statements were tested with a fake speech engine, not a real one.</strong> The text sent is checked (French voice picked, symbols turned into words, rate 0.92), but how the device voices actually sound — and whether a child finds them clear — has not been heard from this side.</li>
 <li><strong>The tier thresholds are guesses.</strong> 3 and 5 evidence points, ±4, 3 belt questions with 2 correct, and the 8-question retry gap were chosen by reasoning and a simulation, not measured on children. They live at the top of <code>engine.js</code> and are meant to be tuned after a few real sessions.</li>
 <li><strong>The tiers themselves are a judgement call.</strong> The 132 puzzles of islands 1–2 were sorted easy / core / hard by reading them, not by measuring how often children solve them.</li>
 <li>Progress is per device only, with no accounts, no sync and no multiple players on one device.</li>
