@@ -1,6 +1,6 @@
 # Défis maths: what is built so far
 
-A French math-puzzle app for children, shaped as a treasure hunt across 7 islands (CP to “5e et +”). It adapts to the player: it stays on easy puzzles until the player wins cleanly three times in a row, and steps back after three misses. It is a working web prototype with 333 puzzles, meant to become an Android app later.
+A French math-puzzle app for children, shaped as a treasure hunt across 7 islands (CP to “5e et +”). It adapts to the player: it stays on easy puzzles until the player wins cleanly three times in a row, and steps back after three misses. It is a working web prototype with 363 puzzles, meant to become an Android app later.
 
 Status as of 11 December 2026. Written as a handover brief, so another assistant can discuss next steps. Built for home use by a parent and an 11-year-old co-designer (Emma), who sets most product requirements.
 
@@ -54,10 +54,10 @@ From the current island only: first puzzles never seen, then puzzles seen but ne
 
 | Island | Name | Year | Puzzles | From FFJM | Typical time | Clean if under | Max stars |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Mousse | CP | 69 | 0 | 60 s | 120 s | 3 |
-| 2 | Explorateur | CE1 | 34 | 1 | 75 s | 150 s | 6 |
-| 3 | Capitaine | CE2 | 42 | 2 | 90 s | 180 s | 9 |
-| 4 | Corsaire | CM1 | 41 | 2 | 120 s | 240 s | 12 |
+| 1 | Mousse | CP | 87 | 0 | 60 s | 120 s | 3 |
+| 2 | Explorateur | CE1 | 45 | 1 | 75 s | 150 s | 6 |
+| 3 | Capitaine | CE2 | 41 | 2 | 90 s | 180 s | 9 |
+| 4 | Corsaire | CM1 | 43 | 2 | 120 s | 240 s | 12 |
 | 5 | Légende | CM2 | 41 | 1 | 150 s | 300 s | 15 |
 | 6 | Amiral | 6e | 45 | 1 | 180 s | 360 s | 18 |
 | 7 | Roi des mers | 5e et + | 61 | 6 | 240 s | 480 s | 21 |
@@ -116,7 +116,7 @@ Picked by Emma from 4 map proposals. Islands zigzag from 1 at the bottom to 7 at
 | `engine.js` | Pure logic with no DOM; runs in the browser (`window.Engine`) or Node. Constants `MAX_LEVEL = 7`, `NEED = 3`, `DROP_AFTER = 3`, `TYPICAL_MS`. Functions `fresh, load, save, reset, step, settle, pick, check, starsFor, autoHint, record, stats`. |
 | `app.js` | All screens, the keypad, the SVG map and meter, confetti and pirate, storage with an in-memory fallback. Fetches `problems.json` at start. |
 | `style.css` | The treasure theme, a single light palette. |
-| `problems.json` | 333 puzzles, one JSON record per line. |
+| `problems.json` | 363 puzzles, one JSON record per line. |
 
 ### Puzzle record
 
@@ -160,7 +160,8 @@ Original puzzles From the FFJM 2025 semi-final
 - **Copyright:** the FFJM texts are fine for home use, but would need FFJM's permission, or removal, before any public release.
 - Puzzles were reassigned to school years by judgement.
 - **160 puzzles were added in three batches**: 40 CP visual puzzles, then 20 more on each of islands 1 to 6 (ids `cp-`, `ce1-`, `ce2-`, `cm1-`, `cm2-`, `s6-`). Island 1 now has 69 (67 + 2 mental-math cards). Island 7 was deliberately left alone. Each one is a drawing first and a sentence second: number tiles and sequences, a number line, tens-and-units rods, dice, a pan balance, a ten-frame, crossed-out counters, euro notes and coins, a clock face, a polygon with marked vertices, a tiled garden, an album of stamps. Statements and hints are one line each (60 characters at most); every puzzle keeps a short worked explanation.
-- **90 new mental-calculation cards** (“calcul mental”, theme `mental_math`) built on the skill list of the *Ceintures de calcul mental 5e* booklet by Sébastien COGEZ (CC BY-NC-SA 3.0 FR): tables, ×10/100/1000 and ÷10/100/1000, 10-50 %, conversions (L, m, g, m²), +9/19/29 and +11/21/31, doubling/halving, integer division with quotient and remainder, divisors, ×5/25/50, ×9/19/29, ×11/12/21/22, clever multiplications, complements to the next ten, framing a fraction, equal fractions, comparing decimals and orders of magnitude. Most land on the last island (34 of the 90); the easy belts are spread over islands 1 to 6. The cards are not page scans: each one is one line of calculation plus a small hand-drawn figure (place-value tiles, number tiles, a bar of fractions, packs of dots, a fraction panel), so the booklet’s licence credit is a credit for the skills, not copied artwork.
+- **120 mental-calculation cards** (“calcul mental”, theme `mental_math`) built on the skill list of the *Ceintures de calcul mental 5e* booklet by Sébastien COGEZ (CC BY-NC-SA 3.0 FR): tables, ×10/100/1000 and ÷10/100/1000, 10-50 %, conversions (L, m, g, m²), +9/19/29 and +11/21/31, doubling/halving, integer division with quotient and remainder, divisors, ×5/25/50, ×9/19/29, ×11/12/21/22, clever multiplications, complements to the next ten, framing a fraction, equal fractions, comparing decimals and orders of magnitude. The belts are spread over the islands: the 5e material dominates island 7 (34 cards), the easy belts sit lower. The cards are not page scans: each one is one line of calculation plus a small hand-drawn figure (place-value tiles, number tiles, a bar of fractions, packs of dots, a fraction panel), so the booklet's licence credit is a credit for the skills, not copied artwork.
+- **30 more calcul-mental cards for CP and CE1** (15 on island 1, 15 on island 2), made for those two levels: dice and dominoes to add, bundles of ten, a clock face, a pan balance, a shopping note, a garden to walk around, a grid of tiles, a staircase of numbers, a "halve the marbles" picture. Every one is a drawing first: the statement is 45 characters at most, often four or five words, and the answer is a whole number on the keypad (the two clock cards use three choices). To keep the young islands from being flooded, a few easy cards from the higher belts moved up a level, so island 1 now holds 20 mental-maths cards and island 2 holds 16.
 - Every figure is hand-written SVG in the `figure` field, sized to fit a phone card (declared width ≤ 400 px, so it scales down instead of being cropped).
 
 ## 7. Full puzzle list
@@ -238,6 +239,24 @@ Generated from `problems.json`. “(figure)” marks puzzles that come with a dr
 | 1 · CP | `cp-plus1` Juste après | nombres | Quel nombre vient juste après 39 ? (figure) | 40 | number | original |
 | 1 · CP | `mm-blanc-tables` La table de sept | mental_math | 7 × 8 = ? (figure) | 56 | number | Ceintures CM |
 | 1 · CP | `mm-blanc-tables2` Le facteur caché | mental_math | 6 × ? = 42 (figure) | 7 | number | Ceintures CM |
+| 1 · CP | `mm-blanc-10pct2` Le dixième de 80 | mental_math | 10 % de 80 = ? (figure) | 8 | number | Ceintures CM |
+| 1 · CP | `mm-jaune-div10` Partager en dix | mental_math | 230 ÷ 10 = ? (figure) | 23 | number | Ceintures CM |
+| 1 · CP | `mm-jaune-50` La moitié de soixante-six | mental_math | 50 % de 66 = ? (figure) | 33 | number | Ceintures CM |
+| 1 · CP | `mm-cp-dice` Les deux dés de Léo | mental_math | Combien de points en tout ? (figure) | 7 | number | Ceintures CM |
+| 1 · CP | `mm-cp-add` Cinq et trois | mental_math | Combien de points en tout ? (figure) | 8 | number | Ceintures CM |
+| 1 · CP | `mm-cp-tens` Les paquets de dix | mental_math | Combien de bâtons en tout ? (figure) | 34 | number | Ceintures CM |
+| 1 · CP | `mm-cp-double` Le double des dés | mental_math | Combien de points ? (figure) | 8 | number | Ceintures CM |
+| 1 · CP | `mm-cp-plus10` Dix de plus | mental_math | Quel nombre dans la case ? (figure) | 34 | number | Ceintures CM |
+| 1 · CP | `mm-cp-domino` Le domino | mental_math | Combien de points sur ce domino ? (figure) | 8 | number | Ceintures CM |
+| 1 · CP | `mm-cp-decade` Le nombre rond | mental_math | Combien de bâtons en tout ? (figure) | 70 | number | Ceintures CM |
+| 1 · CP | `mm-cp-moins` Trois de moins | mental_math | Quel nombre dans la case ? (figure) | 5 | number | Ceintures CM |
+| 1 · CP | `mm-cp-billets` Les billets | mental_math | Combien d’euros en tout ? (figure) | 30 | number | Ceintures CM |
+| 1 · CP | `mm-cp-moities` La moitié des billes | mental_math | Combien de billes de chaque côté ? (figure) | 6 | number | Ceintures CM |
+| 1 · CP | `mm-cp-ordre` Le plus petit nombre | mental_math | Quel est le plus petit nombre ? (figure) | 23 | number | Ceintures CM |
+| 1 · CP | `mm-cp-dizaines` Combien de dizaines ? | mental_math | Combien de paquets de dix dans 45 ? (figure) | 4 | number | Ceintures CM |
+| 1 · CP | `mm-cp-suite10` L’escalier de dix | mental_math | Quel nombre dans la case ? (figure) | 50 | number | Ceintures CM |
+| 1 · CP | `mm-cp-cotes` Les côtés de l’hexagone | mental_math | Combien de côtés a cet hexagone ? (figure) | 6 | number | Ceintures CM |
+| 1 · CP | `mm-cp-compte` Compte les points | mental_math | Combien de points ? (figure) | 12 | number | Ceintures CM |
 | 2 · CE1 | `n1-pattes` Dans la cour | nombres | Dans la cour de la ferme, il y a 3 poules et 2 chats. Combien de pattes en tout ? | 14 | number | original |
 | 2 · CE1 | `n2-triangles` Les triangles | géométrie | Combien de triangles vois-tu sur ce dessin ? (figure) | 3 | number | original |
 | 2 · CE1 | `n2-chaussettes` Les chaussettes | logique | Dans un tiroir tout noir, il y a des chaussettes rouges et des chaussettes bleues, bien mélangées. Combien faut-il en prendre, au minimum, pour être sûr d'avoir deux chaussettes de la même couleur ? | 3 | number | original |
@@ -267,11 +286,22 @@ Generated from `problems.json`. “(figure)” marks puzzles that come with a dr
 | 2 · CE1 | `ce1-suite2` La suite qui double | nombres | Quel nombre ensuite ? (figure) | 16 | number | original |
 | 2 · CE1 | `ce1-tiers` Un tiers | nombres | Quelle part est coloriée ? (figure) | un tiers | choice: la moitié / un tiers / un quart | original |
 | 2 · CE1 | `ce1-cent` Les centimes | nombres | Combien de centimes dans 1 € ? (figure) | 100 | number | original |
-| 2 · CE1 | `mm-blanc-dec` Les deux décimaux | mental_math | 44,7 + 3,3 = ? (figure) | 48 | number | Ceintures CM |
 | 2 · CE1 | `mm-blanc-x100` Le glissement | mental_math | 18,43 × 100 = ? (figure) | 1843 | number | Ceintures CM |
-| 2 · CE1 | `mm-blanc-10pct2` Le dixième de 80 | mental_math | 10 % de 80 = ? (figure) | 8 | number | Ceintures CM |
-| 2 · CE1 | `mm-jaune-div10` Partager en dix | mental_math | 230 ÷ 10 = ? (figure) | 23 | number | Ceintures CM |
-| 2 · CE1 | `mm-jaune-50` La moitié de soixante-six | mental_math | 50 % de 66 = ? (figure) | 33 | number | Ceintures CM |
+| 2 · CE1 | `mm-ce1-moins10` Dix de moins | mental_math | Quel nombre dans la case ? (figure) | 53 | number | Ceintures CM |
+| 2 · CE1 | `mm-ce1-double` Le double de 24 | mental_math | Quel est le double de 24 ? (figure) | 48 | number | Ceintures CM |
+| 2 · CE1 | `mm-ce1-moitie` La moitié de 36 | mental_math | Quelle est la moitié de 36 ? (figure) | 18 | number | Ceintures CM |
+| 2 · CE1 | `mm-ce1-table5` La table de cinq | mental_math | Combien de points ? (figure) | 30 | number | Ceintures CM |
+| 2 · CE1 | `mm-ce1-heure10` Dix heures | mental_math | Quelle heure est-il ? (figure) | 10 h | choice: 10 h / 9 h / 11 h | Ceintures CM |
+| 2 · CE1 | `mm-ce1-heure30` Cinq heures et demie | mental_math | Quelle heure est-il ? (figure) | 5 h 30 | choice: 5 h 30 / 5 h / 6 h 30 | Ceintures CM |
+| 2 · CE1 | `mm-ce1-avant` Juste avant | mental_math | Quel nombre vient juste avant 60 ? (figure) | 59 | number | Ceintures CM |
+| 2 · CE1 | `mm-ce1-plus9` Neuf de plus | mental_math | Quel nombre dans la case ? (figure) | 54 | number | Ceintures CM |
+| 2 · CE1 | `mm-ce1-vecu` Pour aller à trente | mental_math | Combien faut-il ajouter ? (figure) | 3 | number | Ceintures CM |
+| 2 · CE1 | `mm-ce1-balance` La balance en équilibre | mental_math | Quel nombre sous le point d’interrogation ? (figure) | 8 | number | Ceintures CM |
+| 2 · CE1 | `mm-ce1-ce2part` La moitié d’un euro | mental_math | Combien de centimes ? (figure) | 50 | number | Ceintures CM |
+| 2 · CE1 | `mm-ce1-perimetre` Le tour du potager | mental_math | Quel est le tour de ce jardin ? (en m) (figure) | 20 | number | Ceintures CM |
+| 2 · CE1 | `mm-ce1-suite5` De cinq en cinq | mental_math | Quel nombre dans la case ? (figure) | 35 | number | Ceintures CM |
+| 2 · CE1 | `mm-ce1-x10` Dix fois plus | mental_math | Combien de billes en tout ? (figure) | 70 | number | Ceintures CM |
+| 2 · CE1 | `mm-ce1-compte` Combien de carreaux ? | mental_math | Combien de carreaux ? (figure) | 18 | number | Ceintures CM |
 | 3 · CE2 | `n2-mains` Bonjour ! | dénombrement | 4 amis se retrouvent. Chacun serre la main de chacun des autres, une seule fois. Combien de poignées de main en tout ? | 6 | number | original |
 | 3 · CE2 | `n2-triang` Les écarts grandissent | nombres | Quel nombre vient ensuite ?  1, 3, 6, 10, 15, … | 21 | number | original |
 | 3 · CE2 | `n2-age` L'âge de Jules | nombres | Papa a 36 ans. C'est 4 fois l'âge de Jules. Quel âge a Jules ? | 9 | number | original |
@@ -301,11 +331,10 @@ Generated from `problems.json`. “(figure)” marks puzzles that come with a dr
 | 3 · CE2 | `ce2-moitie3` La moitié de 86 | nombres | Quelle est la moitié de 86 ? (figure) | 43 | number | original |
 | 3 · CE2 | `ce2-quart` Le quart | nombres | Quelle part est coloriée ? (figure) | un quart | choice: un quart / un tiers / la moitié | original |
 | 3 · CE2 | `ce2-multiple10` Les multiples de 10 | nombres | Quel nombre est multiple de 10 ? (figure) | 40 | choice: 25 / 40 / 55 / 73 | original |
+| 3 · CE2 | `mm-blanc-dec` Les deux décimaux | mental_math | 44,7 + 3,3 = ? (figure) | 48 | number | Ceintures CM |
 | 3 · CE2 | `mm-blanc-dec2` L’addition posée | mental_math | 12,45 + 6,8 = ? (figure) | 19,25 | choice: 19,25 / 18,25 / 19,13 | Ceintures CM |
 | 3 · CE2 | `mm-blanc-x1000` Trois rangs | mental_math | 0,7 × 1000 = ? (figure) | 700 | number | Ceintures CM |
 | 3 · CE2 | `mm-blanc-10pct` Les dix pour cent | mental_math | 10 % de 250 = ? (figure) | 25 | number | Ceintures CM |
-| 3 · CE2 | `mm-jaune-div100` Le saut inverse | mental_math | 4500 ÷ 100 = ? (figure) | 45 | number | Ceintures CM |
-| 3 · CE2 | `mm-jaune-50b` La moitié d’un décimal | mental_math | 50 % de 7,4 = ? (figure) | 3,7 | choice: 3,7 / 3,2 / 7,2 | Ceintures CM |
 | 3 · CE2 | `mm-orange-11` Plus onze | mental_math | 45 + 11 = ? (figure) | 56 | number | Ceintures CM |
 | 3 · CE2 | `mm-orange-21` Plus vingt et un | mental_math | 38 + 21 = ? (figure) | 59 | number | Ceintures CM |
 | 3 · CE2 | `mm-orange-demi` La moitié du total | mental_math | La moitié de 66 = ? (figure) | 33 | number | Ceintures CM |
@@ -344,7 +373,9 @@ Generated from `problems.json`. “(figure)” marks puzzles that come with a dr
 | 4 · CM1 | `cm1-tableau` Le tableau | dénombrement | Combien d’élèves en tout ? (figure) | 50 | number | original |
 | 4 · CM1 | `cm1-multiple` Les multiples de 5 | nombres | Quel nombre est un multiple de 5 ? (figure) | 45 | choice: 32 / 45 / 48 / 52 | original |
 | 4 · CM1 | `cm1-aire4` Aire du carré | géométrie | Aire d’un carré de 8 cm de côté ? (cm²) (figure) | 64 | number | original |
+| 4 · CM1 | `mm-jaune-div100` Le saut inverse | mental_math | 4500 ÷ 100 = ? (figure) | 45 | number | Ceintures CM |
 | 4 · CM1 | `mm-jaune-div1000` La part du millier | mental_math | 7,5 ÷ 1000 = ? (figure) | 0,0075 | choice: 0,0075 / 0,075 / 7500 | Ceintures CM |
+| 4 · CM1 | `mm-jaune-50b` La moitié d’un décimal | mental_math | 50 % de 7,4 = ? (figure) | 3,7 | choice: 3,7 / 3,2 / 7,2 | Ceintures CM |
 | 4 · CM1 | `mm-jaune-produit` Le gros facteur | mental_math | 8 × ? = 640 (figure) | 80 | number | Ceintures CM |
 | 4 · CM1 | `mm-jaune-fracsup` Plus grand qu’un entier | mental_math | Écris 7/4 sous la forme : entier + fraction. (figure) | 1+3/4 | choice: 1+3/4 / 1+1/4 / 2+3/4 | Ceintures CM |
 | 4 · CM1 | `mm-orange-31` Plus trente et un | mental_math | 64 + 31 = ? (figure) | 95 | number | Ceintures CM |
