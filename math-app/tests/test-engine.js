@@ -940,6 +940,29 @@ if (typeof document !== 'undefined') {
   bare.stop();
 }
 
+// ---- the tools are icons, not sentences (docs/decisions.md, section 6e) --------
+// A child of six does not read "Regarder la boussole (indice)" before tapping it. The
+// compass, the house and the arrow are the buttons; the words stay in aria-label/title,
+// which is what a screen reader and a grown-up use.
+assert.strictEqual((uiSource.match(/Regarder la boussole \(indice\)/g) || []).length, 0,
+  'the hint button no longer spells out its sentence');
+assert.strictEqual((uiSource.match(/btn\('Accueil'/g) || []).length, 0, 'no text "Accueil" button left');
+assert.strictEqual((uiSource.match(/btn\('Retour'/g) || []).length, 0, 'no text "Retour" button left');
+assert.strictEqual((uiSource.match(/btn\('Retour aux/g) || []).length, 0, 'no text "Retour aux …" button left');
+assert(/const ICON_COMPASS\b/.test(uiSource) && /const ICON_HOME\b/.test(uiSource) && /const ICON_BACK\b/.test(uiSource),
+  'the three icons exist, next to the keypad and speaker ones');
+// each of them is built by the same helper, with a word kept for the screen reader
+const iconUses = uiSource.match(/iconBtn\(ICON_/g) || [];
+assert(iconUses.length >= 6, 'the icon buttons are all made by iconBtn (found ' + iconUses.length + ')');
+const helperSrc = uiSource.slice(uiSource.indexOf('const iconBtn'), uiSource.indexOf('const speaker'));
+assert(/setAttribute\('aria-label'/.test(helperSrc) && /\.title = label/.test(helperSrc),
+  'an icon-only button always keeps its word in aria-label and title');
+// the compass opens the hint, and the row keeps the two tools only
+const puzzleSrc = uiSource.slice(uiSource.indexOf('function openPuzzle'), uiSource.indexOf('function finish('));
+assert(/iconBtn\(ICON_COMPASS/.test(puzzleSrc), 'the compass is the hint button on the puzzle screen');
+assert(/ICON_HOME/.test(puzzleSrc), 'the way home is the house');
+assert(!/hintBox[^;]*Regarder/.test(puzzleSrc), 'the hint text is not on a button anymore');
+
 // ---- the number pad is on from the start (docs/decisions.md, section 6e) -------
 // A child on a tablet has no keyboard: the pad used to be hidden behind a small key.
 assert.strictEqual(E.fresh().keypad, true, 'the number pad is on for a new player');

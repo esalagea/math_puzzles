@@ -30,6 +30,12 @@
   // Fixed icons (our own markup, never user data).
   const ICON_KBD = '<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#3d2410" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M9 16h6"/></svg>';
   const ICON_DEL = '<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#3d2410" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11v14H9l-6-7z"/><path d="M12 9l5 6M17 9l-5 6"/></svg>';
+  // Icons for the tools row: a child who cannot read yet finds a button by its picture.
+  // Every icon-only button keeps a word in aria-label and title, so a screen reader and a
+  // grown-up still know what it does.
+  const ICON_COMPASS = '<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7a4a1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.4" fill="#7a4a1c" stroke="none"/><path d="M15.8 8.2l-2.2 5.4-5.4 2.2 2.2-5.4z" fill="#ffd23f"/></svg>';
+  const ICON_HOME = '<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7a4a1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5" fill="#fff6dc"/></svg>';
+  const ICON_BACK = '<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7a4a1c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5l-7 7 7 7"/><path d="M3.5 12H21"/></svg>';
   const STEPS = [[18, 50], [100, 40], [190, 22]];
   const ICON_SPEAKER = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3d2410" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l5 4V6L7 10z" fill="#ffd23f"/><path d="M16 9.5a4 4 0 0 1 0 5"/><path d="M18.5 7a7.5 7.5 0 0 1 0 10"/></svg>';
   // ---- reading out loud: the device's own French voice ---------------------
@@ -84,6 +90,14 @@
     speech.speak(u);
     return true;
   }
+  // An icon-only button: the picture is shown, the word stays in aria-label and title.
+  const iconBtn = (icon, label, cls, fn) => {
+    const b = btn('', cls || 'alt', fn);
+    b.innerHTML = icon;
+    b.setAttribute('aria-label', label);
+    b.title = label;
+    return b;
+  };
   const speaker = (label, cls) => {
     const b = btn('', cls || 'link speaker', () => {});
     b.innerHTML = ICON_SPEAKER;
@@ -485,7 +499,7 @@
     }
     // One line per game, plus a way to wipe a game's own state.
     const resetRow = el('div', 'row');
-    resetRow.append(btn('Retour', 'alt', home));
+    resetRow.append(iconBtn(ICON_BACK, 'Retour', 'alt idbtn', home));
     const wipe = btn('Effacer les jeux', 'link', () => {
       resetRow.replaceChildren(el('span', null, 'Effacer les records des jeux ?'),
         btn('Oui, effacer', '', () => { Games.all().forEach(g => Games.clearGame(g, store)); gamesRoom(); }),
@@ -553,12 +567,12 @@
         const done = el('div', 'gm-done pop');
         done.append(el('p', null, text));
         const row = el('div', 'row');
-        row.append(
-          btn('Rejouer · ' + g.price + ' ★', '', () => { gamesRoom(); confirmThenPlay(g); }),
-          btn('Retour aux jeux', 'alt', gamesRoom),
-          btn('Retour aux énigmes', 'alt', home));
-        const replay = row.querySelector('button');
+        // The price stays in words: it is a number to pay, not a word to read.
+        const replay = btn('Rejouer · ' + g.price + ' ★', '', () => { gamesRoom(); confirmThenPlay(g); });
         if (state.stars < g.price) replay.disabled = true;
+        row.append(replay,
+          iconBtn(ICON_BACK, 'Retour aux jeux', 'alt idbtn', gamesRoom),
+          iconBtn(ICON_HOME, 'Retour aux énigmes', 'alt idbtn', home));
         done.append(row);
         host.replaceChildren(done);
       },
@@ -566,7 +580,7 @@
     });
 
     // Leaving ends the round: it was paid for, it is not carried over.
-    tools.append(btn('Quitter la manche', 'alt', leave), btn('Accueil', 'link', home));
+    tools.append(btn('Quitter la manche', 'alt', leave), iconBtn(ICON_HOME, 'Accueil', 'alt idbtn', home));
   }
 
   function progress() {
@@ -593,7 +607,7 @@
       page.append(el('p', 'tag', 'Sur cette île, tu joues le niveau ' + state.tier + ' sur 3' +
         (state.tier === 3 ? ' : la ceinture de l\'île suivante est ouverte.' : '.')));
     }
-    row.append(btn('Retour', 'alt', home), resetBtn);
+    row.append(iconBtn(ICON_BACK, 'Retour', 'alt idbtn', home), resetBtn);
     page.append(bars, row);
     app.append(page);
   }
@@ -649,8 +663,9 @@
       }
       hintBtn.disabled = true;
     };
-    const hintBtn = btn('Regarder la boussole (indice)', 'link', showHint);
-    tools.append(hintBtn, btn('Accueil', 'link', home));
+    // A compass, not a sentence: the tool is the picture, the word is in the label.
+    const hintBtn = iconBtn(ICON_COMPASS, 'Regarder la boussole', 'alt idbtn hintbtn', showHint);
+    tools.append(hintBtn, iconBtn(ICON_HOME, 'Accueil', 'alt idbtn', home));
     if (state.probe) {
       hintBtn.disabled = true;
       fb.append(el('p', 'tag', 'Ceinture de l\'île ' + state.probe.island + ' · question ' +
@@ -732,7 +747,7 @@
       if (ev === 'probe-fail') fb.prepend(el('div', 'banner pop', 'La ceinture n\'est pas encore là. On reste sur l\'île ' + state.level + ', sans rien perdre.'));
       const next = btn(inProbe ? 'Question suivante' : 'Énigme suivante', '', play);
       next.className = 'next';
-      tools.replaceChildren(next, btn('Accueil', 'alt', home));
+      tools.replaceChildren(next, iconBtn(ICON_HOME, 'Accueil', 'alt idbtn', home));
       // At the top tier, offer the belt of the island above (once per island).
       if (correct && !inProbe && !state.probe) {
         const offer = E.probeOffer(state, problems);

@@ -294,6 +294,14 @@ puzzle is **brought into view**, and the celebration is **confetti only**.
   sight by the smallest amount that shows it, clearing the sticky header. The next card
   then scrolls back to its top, so a child never lands halfway down a statement they have
   not read.
+- **A tool is a picture, not a sentence.** The hint button said "Regarder la boussole (indice)",
+  "Accueil" said *Accueil*, and the way back said *Retour*. A six-year-old does not read any of
+  that before tapping it, so each of those is now its icon alone: a compass, a house, an arrow.
+  The words are still there for whoever needs them — `aria-label` for a screen reader, `title`
+  for the tooltip — but they take no room on the screen. An icon-only button is therefore never
+  an unlabelled button: it always carries its word and is at least 58 px square, which a child's
+  finger can hit without aiming. What stays in words is what is *not* a way out or a tool: the
+  answer, the price of a game, "Énigme suivante", and the one hint line itself.
 - **No character in the celebration.** The little wave was removed, not hidden: the result
   panel already says "Trésor trouvé !", and a figure standing over the page was one more
   thing to read. Confetti only, which never blocks a tap.

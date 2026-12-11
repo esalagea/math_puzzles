@@ -87,7 +87,7 @@ A small treasure map: a dashed path with 3 step circles (green check per clean w
 
 ### Puzzle
 
-A tag (“Énigme · theme”, plus the source for FFJM puzzles), title, statement and optional SVG figure. Number answers open **with the on-screen keypad already showing** (1–9, delete, 0, OK) — no button to find first, and the number being typed is the biggest thing on the card. The keypad button closes it for a device keyboard, and that choice is remembered. On the CP and CE1 islands the statement is arithmetic in digits ("7 + 5 − 3 = ?"), never spelled out. Multiple-choice answers are buttons. There is a hint button, “Regarder la boussole”, and an “Accueil” link.
+A tag (“Énigme · theme”, plus the source for FFJM puzzles), title, statement and optional SVG figure. Number answers open **with the on-screen keypad already showing** (1–9, delete, 0, OK) — no button to find first, and the number being typed is the biggest thing on the card. The keypad button closes it for a device keyboard, and that choice is remembered. On the CP and CE1 islands the statement is arithmetic in digits ("7 + 5 − 3 = ?"), never spelled out. Multiple-choice answers are buttons. The tools are two icons, not text: **a compass** opens the hint (“Boussole : …”) and **a house** goes home (back arrows do the same on the notebook and in the games room). An icon-only button keeps its word in `aria-label` and `title`, and is 58–60 px square.
 
 ### Feedback
 
