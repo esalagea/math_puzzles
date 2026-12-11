@@ -107,6 +107,9 @@ Picked by Emma from 4 map proposals. Islands zigzag from 1 at the bottom to 7 at
 
 ## 5. Code and data
 
+**Cache-busting rule:** the app has no build step, so `index.html` must reference `style.css`, `engine.js` and `app.js` with a version suffix (`?v=N`) and bump all three whenever any of them changes. The preview server answers revalidation with 304 and sends no cache headers of its own, so a browser can otherwise keep an old `app.js` while showing the new HTML — which makes new features look broken. The shell also carries `Cache-Control: no-store` meta tags.
+
+
 | File | Role |
 | --- | --- |
 | `index.html` | Shell: header (stars, island label, map button), meter, `<main id="app">`; loads `engine.js` then `app.js`. |
