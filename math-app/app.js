@@ -430,7 +430,8 @@
     else
       msg = 'Résous ' + E.NEED + ' énigmes d\'affilée, du premier coup et sans boussole, pour trouver le trésor et partir vers l\'île suivante.';
     const row = el('div', 'row'); row.style.justifyContent = 'center';
-    row.append(btn('À l\'aventure !', '', play), btn('Ma carte', 'alt', openMap), btn('Mon carnet de bord', 'alt', progress));
+    row.append(btn('À l\'aventure !', '', play), btn('Ma carte', 'alt', openMap),
+      btn('La salle de jeux', 'alt', gamesRoom), btn('Mon carnet de bord', 'alt', progress));
     page.append(el('p', 'starline', 'Tu as ' + plural(state.stars, 'étoile') + ' ★'), el('p', null, msg));
     // A note left by the engine during an earlier session: shown once, here, never mid-game.
     if (state.quiet && firstHome) {
@@ -443,10 +444,123 @@
     firstHome = false;
   }
 
+
+  // ---- the games room: pay, play one round, spend nothing else -----------------
+  // Only this screen touches the balance (docs/decisions.md, sections 2, 3 and 8).
+  let inRoom = false;
+  function gamesRoom() {
+    stopReading(); inRoom = true;
+    cur = null; badge(); app.replaceChildren();
+    const page = el('section', 'page pop room');
+    page.append(el('p', 'tag', 'La salle de jeux'), el('h2', null, 'Le port des jeux'),
+      el('p', 'starline', 'Tu as ' + plural(state.stars, 'étoile') + ' ★ à dépenser'));
+
+    const list = el('div', 'gm-list');
+    for (const g of Games.all()) {
+      const saved = Games.loadGame(g, store);
+      const paused = !!saved.blob.paused;
+      const card = el('div', 'gm-card');
+      const head = el('div', 'gm-head');
+      head.append(el('b', null, g.name), el('span', 'gm-price', '★ ' + g.price));
+      card.append(head, el('p', 'gm-blurb', g.blurb), el('p', 'gm-round', g.roundText));
+      const row = el('div', 'row');
+      if (paused) {
+        // a round already paid for: resume it, or let it go on purpose
+        row.append(btn('Reprendre ma manche', '', () => openGame(g, true)));
+        row.append(btn('Abandonner la manche', 'link', () => {
+          saved.blob.paused = null; saved.save(); gamesRoom();
+        }));
+      } else {
+        const b = btn('Jouer · ' + g.price + ' ★', '', () => confirmThenPlay(g));
+        b.disabled = state.stars < g.price;
+        row.append(b);
+        if (state.stars < g.price) card.append(el('p', 'gm-short', 'Il te manque ' + (g.price - state.stars) + ' ★ : va gagner des étoiles sur les îles.'));
+      }
+      card.append(row);
+      if (saved.blob.progress && saved.blob.progress.best) card.append(el('p', 'gm-best', 'Ton record : ' + saved.blob.progress.best));
+      list.append(card);
+    }
+    // One line per game, plus a way to wipe a game's own state.
+    const resetRow = el('div', 'row');
+    resetRow.append(btn('Retour', 'alt', home));
+    const wipe = btn('Effacer les jeux', 'link', () => {
+      resetRow.replaceChildren(el('span', null, 'Effacer le record et les manches en cours ?'),
+        btn('Oui, effacer', '', () => { Games.all().forEach(g => Games.clearGame(g, store)); gamesRoom(); }),
+        btn('Non', 'alt', gamesRoom));
+    });
+    resetRow.append(wipe);
+    page.append(list, el('p', 'tag', 'Une manche commencée et quittée t’attend ici : tu la reprends où tu l’avais laissée.'),
+      resetRow);
+    app.append(page);
+  }
+
+  // Before the first game of the session, say what it costs and what is left.
+  function confirmThenPlay(g) {
+    if (state.stars < g.price) return;
+    const page = app.querySelector('.page');
+    const asked = el('div', 'gm-confirm pop');
+    asked.append(el('p', null, g.name + ' : une manche coûte ' + g.price + ' étoiles.' +
+      ' Il t’en restera ' + (state.stars - g.price) + '.'));
+    const row = el('div', 'row');
+    row.append(btn('Oui, je joue !', '', () => { asked.remove(); payAndPlay(g); }),
+      btn('Non, plus tard', 'alt', () => asked.remove()));
+    asked.append(row);
+    page.append(asked);
+    row.querySelector('button').focus({ preventScroll: true });
+  }
+
+  function payAndPlay(g) {
+    if (!E.spend(state, g.price)) return;             // the one place stars are spent
+    const saved = Games.loadGame(g, store);
+    saved.blob.paused = null;                          // a paid round always starts fresh
+    saved.save(); persist(); badge();
+    openGame(g, false);
+  }
+
+  function openGame(g, resuming) {
+    stopReading(); inRoom = false;
+    cur = null; badge(); app.replaceChildren();
+    const saved = Games.loadGame(g, store);
+    const page = el('section', 'page pop room gm-play');
+    page.append(el('p', 'tag', 'La salle de jeux · ' + g.name), el('p', 'gm-round', g.roundText));
+    const host = el('div', 'gm-host');
+    const tools = el('div', 'row');
+    page.append(host, tools);
+    app.append(page);
+
+    const leave = () => {
+      host.dispatchEvent(new Event('gm-leave'));       // lets the game freeze its clock
+      gamesRoom();
+    };
+    const mounted = g.mount(host, {
+      blob: saved.blob,
+      save: () => saved.save(),
+      finish: text => {
+        const done = el('div', 'gm-done pop');
+        done.append(el('p', null, text));
+        const row = el('div', 'row');
+        row.append(
+          btn('Rejouer · ' + g.price + ' ★', '', () => confirmThenPlay(g)),
+          btn('Retour aux jeux', 'alt', gamesRoom),
+          btn('Retour aux énigmes', 'alt', home));
+        const replay = row.querySelector('button');
+        if (state.stars < g.price) replay.disabled = true;
+        done.append(row);
+        host.replaceChildren(done);
+      },
+      leave
+    });
+
+    // Leaving keeps the round: it comes back as "reprendre ma manche" in the room.
+    tools.append(btn('Quitter (manche gardée)', 'alt', leave), btn('Accueil', 'link', home));
+  }
+
   function progress() {
     badge(); app.replaceChildren();
     const page = el('section', 'page pop');
-    page.append(el('h2', null, 'Mon carnet de bord'), el('p', 'starline', plural(state.stars, 'étoile') + ' gagnées ★'));
+    page.append(el('h2', null, 'Mon carnet de bord'),
+      el('p', 'starline', plural(state.earned || 0, 'étoile') + ' gagnées ★'),
+      el('p', 'tag', 'Il t\'en reste ' + (state.stars || 0) + ' à dépenser.'));
     const bars = el('div', 'bars'); const st = E.stats(state, problems);
     for (let l = 1; l <= E.MAX_LEVEL; l++) {
       const r = el('div', 'bar'), t = el('div', 'track'), f = el('div');
@@ -573,6 +687,7 @@
       zone.querySelectorAll('button,input').forEach(n => { n.disabled = true; });
       hintBtn.disabled = true;
       const before = state.streak;
+      const beforeStars = state.stars;
       const ms = Date.now() - cur.start;
       const inProbe = !!state.probe;
       const ev = E.record(state, p, {
@@ -582,7 +697,9 @@
       if (correct) celebrate();
       const head = correct ? (cur.tries === 1 && !cur.hintUsed ? 'Trésor trouvé !' : 'Bien joué, tu as trouvé !') : 'Pas cette fois.';
       const sol = correct ? p.explication : 'La réponse était ' + p.reponse + '. ' + p.explication;
-      fb.replaceChildren(starRow(E.starsFor({ correct, tries: cur.tries, hintUsed: cur.hintUsed }, 1), p.level), box(correct ? 'ok' : 'no', head, sol));
+      const paidNow = E.starsFor({ correct, tries: cur.tries, hintUsed: cur.hintUsed }, p) > 0 &&
+        state.stars !== beforeStars;
+      fb.replaceChildren(starRow(paidNow ? E.valueOf(p) : 0, p.level), box(correct ? 'ok' : 'no', head, sol));
       if (correct && !ev && state.streak === before && !isLast())
         fb.append(el('p', 'tag', 'Le chemin avance quand tu trouves du premier coup, sans la boussole, et sans traîner.'));
       if (ev === 'up') fb.prepend(el('div', 'banner pop', 'Cap sur l\'île ' + state.level + ' !'));

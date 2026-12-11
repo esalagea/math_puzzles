@@ -62,7 +62,7 @@ ul{padding-left:1.2em}li{margin:4px 0}
 <p class="meta">Status as of 11 December 2026. Written as a handover brief, so another assistant can discuss next steps. Built for home use by a parent and an 11-year-old co-designer (Emma), who sets most product requirements.</p>
 <p><button class="copy" type="button" id="copy">Copy this brief as text</button> <span class="meta" id="copied" aria-live="polite"></span></p>
 <nav class="scroll" aria-label="Sections">
-<a href="#product">Product</a><a href="#progression">Moving up islands</a><a href="#stars">Stars</a><a href="#screens">Screens</a><a href="#tech">Code and data</a><a href="#content">Puzzles</a><a href="#list">Full puzzle list</a><a href="#gaps">Untested and known gaps</a><a href="#next">Open ideas</a>
+<a href="#product">Product</a><a href="#progression">Moving up islands</a><a href="#economy">Stars and games</a><a href="#stars">Stars</a><a href="#screens">Screens</a><a href="#tech">Code and data</a><a href="#content">Puzzles</a><a href="#list">Full puzzle list</a><a href="#gaps">Untested and known gaps</a><a href="#next">Open ideas</a>
 </nav>
 
 <h2 id="product">1. The product in one screen</h2>
@@ -256,6 +256,21 @@ ul{padding-left:1.2em}li{margin:4px 0}
 </table>
 </div>
 
+<h2 id="economy">Stars, and the games room</h2>
+<p>The decisions are in <code>docs/decisions.md</code>; this is how the code follows them. <strong>Keeping those rules is part of the contract</strong> — a future change that breaks them should say why.</p>
+<div class="card">
+<h3>What a star is</h3>
+<p>Each puzzle carries <code>stars: 1|2|3</code> in <code>problems.json</code>, next to its text. On islands 1–2 it equals the tier (40/26/21 on island 1, 12/15/18 on island 2); islands 3–7 all carry 2 until they are sorted. <code>Engine.valueOf(p)</code> reads it (missing or invalid → 2), and <code>Engine.starsFor(outcome, p)</code> is the only function that turns a solve into currency: full value for any correct answer, 0 for a miss. A puzzle pays once — <code>history[id].earnedThis</code> records it — and <code>state.earned</code> keeps the total ever earned so the notebook can say "X étoiles gagnées" while the balance goes down.</p>
+<h3>Spending</h3>
+<p><code>Engine.spend(state, price)</code> is the only code that removes stars, and it can never go below zero. It is called from exactly one place: <code>payAndPlay()</code> in <code>app.js</code>, after the confirmation screen. A test asserts that there is exactly one call site.</p>
+<h3>A game is one file</h3>
+<p><code>games.js</code> defines the plug-in format and the envelope <code>ffjm-game-&lt;id&gt;</code> → <code>{ v, progress, paused }</code>. A game declares <code>id, name, blurb, roundText, price, fresh(), mount(host, api)</code>; <code>api</code> gives it its own blob, a <code>save()</code>, a <code>finish(text)</code>, and nothing else — in particular no access to the star state. Unknown or corrupt saves are treated as absent, and storage that throws is survived. To add a game: copy <code>game-chasse.js</code>, change the id, the price, the round text and the drawing, register it, add the file to <code>index.html</code>. It appears in the room with no other change.</p>
+<h3>Pause and resume</h3>
+<p>Leaving a round freezes it (<code>blob.paused</code> holds the remaining time and the board) and the room offers "Reprendre ma manche". The clock also freezes when the tab is hidden. The record is a personal best updated on every find, so abandoning a round keeps the score.</p>
+<h3>What the old rule said, and what changed</h3>
+<p>Stars used to be <code>(3 − hint − second try) × island</code>, so the same clean answer paid 3 on island 1 and 21 on island 7. That is gone: prices could not mean anything across islands. Balances are kept as they are; <code>upgrade()</code> starts <code>earned</code> from the old balance when the field is missing.</p>
+</div>
+
 <h2 id="stars">3. Stars</h2>
 <p>Each puzzle earns 0 to 3 stars, multiplied by the puzzle's island number, so harder puzzles are worth more. Emma asked for both rules.</p>
 <ul>
@@ -283,24 +298,29 @@ ul{padding-left:1.2em}li{margin:4px 0}
 <table class="stack">
 <thead><tr><th>File</th><th>Role</th></tr></thead>
 <tbody>
-<tr><td><code>index.html</code></td><td>Shell: header (stars, island label, map button), meter, <code>&lt;main id="app"&gt;</code>; loads <code>engine.js</code> then <code>app.js</code>.</td></tr>
-<tr><td><code>engine.js</code></td><td>Pure logic with no DOM; runs in the browser (<code>window.Engine</code>) or Node. Constants <code>MAX_LEVEL = 7</code>, <code>NEED = 3</code>, <code>DROP_AFTER = 3</code>, <code>TYPICAL_MS</code>. Functions <code>fresh, load, save, reset, step, settle, pick, check, starsFor, autoHint, mark, record, stats</code>.</td></tr>
+<tr><td><code>index.html</code></td><td>Shell: header (stars, island label, map button), meter, <code>&lt;main id="app"&gt;</code>; loads <code>engine.js</code>, <code>games.js</code>, <code>game-chasse.js</code>, then <code>app.js</code>.</td></tr>
+<tr><td><code>engine.js</code></td><td>Pure logic with no DOM; runs in the browser (<code>window.Engine</code>) or Node. Constants <code>MAX_LEVEL = 7</code>, <code>NEED = 3</code>, <code>DROP_AFTER = 3</code>, <code>STAR_DEFAULT = 2</code>, <code>TYPICAL_MS</code>. Functions <code>fresh, load, save, reset, step, settle, pick, check, valueOf, starsFor, spend, autoHint, mark, record, stats</code>.</td></tr>
+<tr><td><code>games.js</code></td><td>The games plug-in format: registration, the <code>ffjm-game-&lt;id&gt;</code> envelope (<code>{ v, progress, paused }</code>), safe load/save/clear per game. No DOM.</td></tr>
+<tr><td><code>game-chasse.js</code></td><td>The first game, and the model for the next ones: <code>id, name, blurb, roundText, price, fresh(), mount(host, api)</code>.</td></tr>
 <tr><td><code>app.js</code></td><td>All screens, the keypad, the SVG map and meter, the “Ma carte” puzzle board, confetti and pirate, storage with an in-memory fallback. Fetches <code>problems.json</code> at start.</td></tr>
 <tr><td><code>style.css</code></td><td>The treasure theme, a single light palette.</td></tr>
 <tr><td><code>problems.json</code></td><td>363 puzzles, one JSON record per line.</td></tr>
 </tbody></table>
 </div>
 <h3>Puzzle record</h3>
-<pre class="card"><code>{ "id": "n1-billes", "level": 1, "theme": "nombres" | "logique" | "géométrie" | "dénombrement",
+<pre class="card"><code>{ "id": "n1-billes", "level": 1, "stars": 1 | 2 | 3,      (what the puzzle pays; islands 3-7: 2)
+  "tier": 1 | 2 | 3,                                        (islands 1-2 only)
+  "theme": "nombres" | "logique" | "géométrie" | "dénombrement",
   "titre": "...", "enonce": "...", "figure": "&lt;svg…&gt;" | null,
   "type": "entier" | "choix", "choix": ["…"]  (choix only), "reponse": 9 | "Max",
   "indice": "...", "explication": "...", "source": "FFJM · demi-finale 2025"  (optional) }</code></pre>
 <p><code>check()</code> parses <code>entier</code> answers as whole numbers (spaces ignored) and compares <code>choix</code> answers exactly. There are no decimal, fraction, multi-value or grid answers yet.</p>
 <h3>Saved state</h3>
-<pre class="card"><code>localStorage["ffjm-proto-v1"] = { v: 1, level, streak, missStreak, turn, stars, keypad,
+<pre class="card"><code>localStorage["ffjm-proto-v1"] = { v: 1, level, streak, missStreak, turn, stars, earned, keypad,
   tier, ev, evQ, evTier,          // islands 1-2: tier 1-3, evidence score, its two counters
   probe, probeAsked, quiet,       // a belt in progress, islands already offered, a note for next time
-  history: { [id]: { tries, correct, hintUsed, solved, lastSeen, ms, bestStars } } }</code></pre>
+  history: { [id]: { tries, correct, hintUsed, solved, lastSeen, ms, bestStars, earnedThis } } }
+localStorage["ffjm-game-chasse-nombres"] = { v: 1, progress: { v, best }, paused: { left, score, ... } | null }</code></pre>
 
 <h2 id="content">6. The puzzles</h2>
 <div class="key"><span>Original puzzles</span><span class="g">From the FFJM 2025 semi-final</span><span class="m">Mental maths, from the Ceintures booklet</span></div>
@@ -695,6 +715,9 @@ ul{padding-left:1.2em}li{margin:4px 0}
 <li><strong>Nobody has seen the pages render from this side.</strong> The builder cannot view the browser, so all layout checks were done by reading the code. The users reported once that they could not see the map (when it sat on the home screen); it was then moved behind the header icon, and that version has not been confirmed either.</li>
 <li><strong>The JavaScript tests have never run on the user's own machine</strong>; they run in this session's checkout (<code>node math-app/tests/test-engine.js</code>: format and answer checks, the tier machine, the belt, the old streak rule, star tests, plus jsdom play-throughs of the interface). Puzzle data and answers were checked in Python instead.</li>
 <li>The English explainer page made earlier is out of date: it predates stars, the map, the keypad, confetti and the island changes.</li>
+<li><strong>The first game and its price are untested with children.</strong> 3 stars for a 60-second round, with puzzles paying 1–3, is a reasoned guess: it is roughly one puzzle's worth of work per round. Whether that feels fair, and whether the game itself is fun for a six-year-old, needs real play. The price is one line in <code>game-chasse.js</code>.</li>
+<li><strong>Only one game exists.</strong> The plug-in format is tested with a second dummy game in the test file, but a real second game may still want something the format does not offer (sound, a board bigger than the screen, a round that is not time-based). The format is meant to grow; that is the point of the next game.</li>
+<li><strong>Islands 3 to 7 all pay 2 stars</strong> because they are not sorted into 1/2/3 yet. Sorting them is a content task, like the tiers on islands 1–2.</li>
 <li><strong>The spoken statements were tested with a fake speech engine, not a real one.</strong> The text sent is checked (French voice picked, symbols turned into words, rate 0.92), but how the device voices actually sound — and whether a child finds them clear — has not been heard from this side.</li>
 <li><strong>The tier thresholds are guesses.</strong> 3 and 5 evidence points, ±4, 3 belt questions with 2 correct, and the 8-question retry gap were chosen by reasoning and a simulation, not measured on children. They live at the top of <code>engine.js</code> and are meant to be tuned after a few real sessions.</li>
 <li><strong>The tiers themselves are a judgement call.</strong> The 132 puzzles of islands 1–2 were sorted easy / core / hard by reading them, not by measuring how often children solve them.</li>
@@ -711,6 +734,8 @@ ul{padding-left:1.2em}li{margin:4px 0}
 <li><strong>Richer answer types</strong> to admit more FFJM puzzles: decimals, two numbers, “how many solutions + one solution”, and grid filling.</li>
 <li><strong>Star rules:</strong> fewer or no stars for re-solving, use <code>bestStars</code>, and a bigger celebration for a perfect answer or reaching a new island.</li>
 <li><strong>Adaptivity tuning:</strong> measure the tier thresholds on real play and move the numbers, per-island typical times, or a quick placement test so older players need not start at CP.</li>
+<li><strong>More games</strong>, and a first choice of which: a memory game, a target-number game with levels, a dominoes game. Each is one file; the room does not change.</li>
+<li><strong>Give islands 3 to 7 their 1/2/3 star values</strong> so the economy is uniform.</li>
 <li><strong>Extend the tiers past island 2</strong> (CE2 and up) once the CP/CE1 version has been played: the same code path only needs a <code>tier</code> on the puzzles and an entry in <code>TIERED</code>.</li>
 <li><strong>Multiple player profiles</strong> on one device, and a parent view.</li>
 <li><strong>Android:</strong> wrap with Capacitor (<code>npx cap init</code>, files in <code>www/</code>, <code>npx cap add android</code>) and check the keypad, fonts offline (bundle Chewy and Nunito) and storage.</li>

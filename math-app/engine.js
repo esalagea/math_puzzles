@@ -18,7 +18,7 @@
 
   function fresh() {
     return {
-      v: 1, level: 1, streak: 0, missStreak: 0, turn: 0, stars: 0, history: {},
+      v: 1, level: 1, streak: 0, missStreak: 0, turn: 0, stars: 0, earned: 0, history: {},
       tier: 1,                 // 1..3 inside a tiered island
       ev: 0,                   // evidence score (-4..+6), never reset by one miss
       evQ: 0, evTier: 0,       // how many questions / top-tier questions built the score
@@ -33,6 +33,9 @@
   function upgrade(s) {
     if (s.level > MAX_LEVEL) s.level = MAX_LEVEL;          // saves from when there were more islands
     if (typeof s.stars !== 'number') s.stars = 0;          // saves from before stars existed
+    // Older saves earned their balance under the `3 × island` rule. The balance is kept as
+    // it is (decisions.md, section 3); the earned total simply starts from it.
+    if (typeof s.earned !== 'number') s.earned = s.stars;
     if (!s.history) s.history = {};
     if (typeof s.tier !== 'number' || s.tier < 1 || s.tier > 3) s.tier = 1;
     if (typeof s.ev !== 'number') s.ev = 0;
@@ -122,10 +125,20 @@
 
   // Stars for one puzzle: 3 = first try without hint, 2 = one helper (hint or 2nd try), 1 = both, 0 = not solved.
   // Multiplied by the puzzle's level, so harder puzzles are worth more (level 3, perfect = 9 stars).
-  function starsFor(outcome, level) {
-    if (!outcome.correct) return 0;
-    const base = 3 - (outcome.hintUsed ? 1 : 0) - (outcome.tries > 1 ? 1 : 0);
-    return base * (level || 1);
+  const STAR_DEFAULT = 2;    // islands 3-7 are not sorted yet, so their puzzles pay this
+
+  // What a puzzle is worth: the puzzle's own value (docs/decisions.md, section 1).
+  // The value sits on the puzzle as `stars`; when it is missing, the default is used.
+  function valueOf(problem) {
+    const v = problem && problem.stars;
+    return (v === 1 || v === 2 || v === 3) ? v : STAR_DEFAULT;
+  }
+
+  // Stars for one solve. Full value, whichever way it was solved; nothing for a miss.
+  // A puzzle pays once: `history[id].earnedThis` records that it has paid.
+  function starsFor(outcome, problem) {
+    if (!outcome || !outcome.correct) return 0;
+    return valueOf(problem);
   }
 
   function autoHint(state) {
@@ -145,6 +158,15 @@
       if (!problems || problems.some(p => p.level === l)) return l;
     }
     return null;
+  }
+
+  // Spend stars for one round: the only code in the app that takes stars away. The games
+  // room calls it; a game never does. Returns false when the balance is too low.
+  function spend(state, price) {
+    const p = Math.round(Number(price));
+    if (!(p > 0) || (state.stars || 0) < p) return false;
+    state.stars -= p;
+    return true;
   }
 
   // The child picked this island on the map: they stay there, and failures bring them
@@ -245,8 +267,10 @@
     h.ms = outcome.ms;
     if (outcome.hintUsed) h.hintUsed += 1;
     if (outcome.correct) { h.correct += 1; h.solved = true; }
-    const earned = starsFor(outcome, problem.level);
+    const earned = (h.earnedThis || !outcome.correct) ? 0 : starsFor(outcome, problem);
+    if (earned) h.earnedThis = true;              // this puzzle has paid, once and for all
     state.stars = (state.stars || 0) + earned;
+    state.earned = (state.earned || 0) + earned;  // the total ever earned, for the notebook
     h.bestStars = Math.max(h.bestStars || 0, earned);
     state.history[problem.id] = h;
 
@@ -359,7 +383,8 @@
   }
 
   const Engine = { KEY, MAX_LEVEL, NEED, UP, DOWN, UP_FROM, PROBE_LEN, PROBE_PASS, PROBE_RETRY, tiered, tierOf, isClean,
-    fresh, load, save, reset, step, settle, pick, check, starsFor, autoHint, mark, record, stats,
+    fresh, load, save, reset, step, settle, pick, check, starsFor, valueOf, STAR_DEFAULT, spend,
+    autoHint, mark, record, stats,
     worth, WORTH, UP_FROM, homeOf, walkTo, probeOffer, probeIds, startProbe, takeQuiet };
   if (typeof module !== 'undefined' && module.exports) module.exports = Engine;
   else root.Engine = Engine;
