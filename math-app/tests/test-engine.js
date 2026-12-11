@@ -3,7 +3,7 @@ const E = require('../engine.js');
 const P = require('../problems.json');
 
 // Data checks
-assert.strictEqual(P.length, 83);
+assert.strictEqual(P.length, 103);
 const ids = new Set();
 for (const p of P) {
   for (const k of ['id', 'level', 'theme', 'titre', 'enonce', 'type', 'reponse', 'indice', 'explication']) assert(k in p, p.id + ' missing ' + k);
@@ -13,6 +13,56 @@ for (const p of P) {
   assert(E.check(p, p.type === 'entier' ? String(p.reponse) : p.reponse), p.id);
 }
 for (let l = 1; l <= 7; l++) assert.ok(P.filter(p => p.level === l).length > 0); // levels 1-7
+
+// --- Island 1 (CP): 20 visual puzzles added. Short text, always a drawing. ---
+const cp = P.filter(p => p.level === 1);
+assert.strictEqual(cp.length, 27, 'island 1 has 27 puzzles');
+const visual = P.filter(p => p.id.startsWith('cp-'));
+assert.strictEqual(visual.length, 20, '20 new CP puzzles');
+for (const p of visual) {
+  assert.ok(p.figure && p.figure.startsWith('<svg'), p.id + ' needs a figure');
+  assert.ok(p.enonce.length <= 60, p.id + ' statement too long: ' + p.enonce.length);
+  assert.ok(p.indice.length <= 60, p.id + ' hint too long: ' + p.indice.length);
+  // the figure must fit a phone: declared width never above 400 CSS px
+  const w = Number((p.figure.match(/width='(\d+)'/) || [0, 9999])[1]);
+  assert.ok(w > 0 && w <= 400, p.id + ' figure too wide: ' + w);
+  // numeric answers stay whole numbers below 100: CP only counts up to 100
+  if (p.type === 'entier') {
+    assert.ok(Number.isInteger(p.reponse) && p.reponse >= 0 && p.reponse <= 100, p.id + ' answer out of CP range');
+  } else {
+    assert.ok(p.choix.length >= 2 && p.choix.length <= 4, p.id + ' odd number of choices');
+  }
+}
+
+// Independent recomputation of the 20 new answers.
+const ans = Object.fromEntries(visual.map(p => [p.id, p.reponse]));
+const perm = a => a.length < 2 ? [a] : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(r => [x, ...r]));
+assert.strictEqual(ans['cp-suite2'], 11 + 4 * 2);                                     // +2 each step
+assert.strictEqual(ans['cp-ligne'], [...Array(7)].map((_, i) => 30 + i)[3]);           // 33
+assert.strictEqual(ans['cp-entre'], 28 + 1);                                           // between 28 and 30
+assert.strictEqual(ans['cp-dizunit'], 4 * 10 + 7);
+assert.strictEqual(ans['cp-2chiffres'], Math.max(...perm([3, 8]).map(d => d[0] * 10 + d[1])));
+assert.strictEqual(ans['cp-double'], 2 * 9);
+assert.strictEqual(ans['cp-moitie'], 16 / 2);
+assert.strictEqual(ans['cp-plus10'], 46 + 10);
+assert.strictEqual(ans['cp-deuxdes'], 4 + 5);
+assert.strictEqual(ans['cp-grand'], String(Math.max(79, 81, 78)));
+assert.strictEqual(ans['cp-balance'], 3 + 4 - 5);
+assert.strictEqual(ans['cp-tenframe'], 10 - 7);
+assert.strictEqual(ans['cp-moins'], 15 - 4);
+assert.strictEqual(ans['cp-billets'], 3 * 10 + 2);
+assert.strictEqual(ans['cp-partage'], 12 / 3);
+assert.strictEqual(ans['cp-etoiles'], 12);
+assert.strictEqual(ans['cp-cotes'], 6);                                                // 6 vertices drawn
+assert.strictEqual(ans['cp-perimetre'], 2 * (5 + 3));
+assert.strictEqual(ans['cp-heure'], '4 h');
+assert.strictEqual(ans['cp-paquets'], 30 / 10);
+// each new puzzle is reachable and answerable through the engine
+for (const p of visual) {
+  const st = { v: 1, level: 1, streak: 0, missStreak: 0, turn: 0, stars: 0, history: {} };
+  assert.strictEqual(E.check(p, p.type === 'entier' ? String(p.reponse) : p.reponse), true, p.id);
+  assert.strictEqual(E.pick(st, P, null).level, 1);
+}
 
 // Answer checks by computation
 assert.strictEqual(7 + 5 - 3, 9);
