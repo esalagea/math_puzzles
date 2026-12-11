@@ -67,6 +67,12 @@ button.link{background:none;box-shadow:none;color:var(--wood);font:800 16px Nuni
 button.kbd{width:62px;min-height:62px;padding:0;background:#fff;box-shadow:0 5px 0 var(--sandsh);display:grid;place-items:center}
 button.kbd[aria-pressed=true]{background:var(--gold)}
 button:disabled{opacity:.4;cursor:default}
+/* Icon-only tools (compass, home, back): the picture is the whole button, so it is big
+   enough for a child's finger and carries a word only for the screen reader (aria-label)
+   and the tooltip. Small kids do not read the text, so it is not there to read. */
+button.idbtn{flex:none;width:60px;min-width:60px;height:60px;min-height:60px;padding:0;display:inline-grid;place-items:center}
+button.idbtn svg{width:32px;height:32px;display:block}
+button.idbtn.hintbtn{background:#fff6dc;border:3px solid var(--wood);border-radius:50%;width:58px;min-width:58px;height:58px;min-height:58px}
 .dig{font-size:26px;min-height:58px}
 /* on-screen keypad */
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
