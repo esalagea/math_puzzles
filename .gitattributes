@@ -1,0 +1,2 @@
+# Preserve the Gradle wrapper's expected Windows line endings in the working tree.
+android/gradlew.bat text eol=crlf

@@ -1,0 +1,22 @@
+{
+  "name": "defis-maths-android",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Capacitor Android wrapper for the Défis maths app",
+  "scripts": {
+    "test": "node math-app/tests/test-engine.js",
+    "android:sync": "cap sync android",
+    "android:open": "cap open android",
+    "android:build:debug": "node scripts/build-android-debug.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3"
+  },
+  "overrides": {
+    "tar": "^8.1.7"
+  }
+}

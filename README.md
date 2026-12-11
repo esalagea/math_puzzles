@@ -13,7 +13,8 @@ The thresholds (3/5 points, 3 questions and 2 correct for the belt, ±4 for a de
   - `app.js`, `style.css`, `index.html`: the interface.
   - `problems.json`: the puzzles.
   - `tests/test-engine.js`: run with `node math-app/tests/test-engine.js`.
-- `docs/`: explainer pages and the implementation summary (`docs/implementation-summary.html`).
+- Android test app: Capacitor project at the repository root. See [`docs/android-build.md`](docs/android-build.md) for requirements and debug APK build/install steps. The app ID is provisional (`fr.defismaths.app`) and the debug APK is not for store release.
+- `docs/`: explainer pages, the implementation summary (`docs/implementation-summary.html`), and Android build instructions (`docs/android-build.md`).
 
 Some puzzles are adapted from the FFJM 2025 semi-final (marked with `source`); they are for home use and would need FFJM's permission for a public release.
 
