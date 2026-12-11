@@ -215,12 +215,19 @@ mirror, and the two bats at the bottom are the only thing that sends it back up.
   leaves at the same angle on the other side, at the same speed. Nothing is random: the
   same shot always gives the same bounce, so a child can *learn* the table. That is what
   makes a ball game teach anything.
+- **The bats are hinged on the side walls, and they are long.** The rounded end of each bat
+  sits against its wall: there is no outlane and no gap, so a ball can never fall *behind* a
+  bat. The only way past them is the drain between the two tips — and that drain is
+  deliberately narrow (about 27 px on a 320 px table, against a 14 px ball). Players said
+  the first table was too hard; a wide drain in the middle of the table was the reason, so
+  the bats grew from 80 to 136 units and their hinges moved to the walls.
 - **A bat at rest is a slope, not a trampoline.** The bats rest sloping down toward the
-  middle. A ball that lands on a bat nobody lifted loses its bounce and runs down the slope
-  into the drain; only a flipped bat throws the ball back up the table. This is the rule
-  that keeps the game a game, and it was measured, not assumed: with bouncy bats a table
-  nobody touches broke 9 to 12 bricks (about what a careful player does), with sliding bats
-  it breaks 4 against 15. The test asserts the ratio.
+  middle. A ball that lands on a bat nobody lifted loses most of its bounce and runs down
+  the slope into the drain; only a flipped bat throws the ball back up the table. The slide
+  starts from the ball's own speed, so landing on a bat spends the ball's energy instead of
+  resetting it. This is the rule that keeps the game a game, and it was measured, not
+  assumed: with bouncy bats a table nobody touches broke 9 to 12 bricks (about what a
+  careful player does); with sliding bats it breaks 4 against 16.
 - **One control per half.** Tap the left half of the table, or press the left arrow, and
   the left bat swings; the right half and the right arrow for the right bat. The space bar
   lifts both, so a child who presses "the big key" is never wrong. Two big buttons under
@@ -238,14 +245,16 @@ mirror, and the two bats at the bottom are the only thing that sends it back up.
   speed (gravity bends its path, then the speed is restored), and the challenge is aim. A
   careful player's round lasts about 20 to 25 seconds; nothing is timed, and a child can
   take as long as they like over a shot.
-- **A ball can never get stuck.** Three rules, all found by sweeping the physics rather
-  than by watching: a minimum bounce angle stops a ball sliding along a wall for ever; a
-  lost ball stops existing at once, so it can never sit under the floor counting lives
-  down; and a table that has seen no brick and no bat for five seconds throws the ball back
-  into play (`QUIET_MAX`), because a ball in a corner can settle into an orbit that bounces
-  between two walls for ever. That last one is a deliberate, visible help and it is rare:
-  in measurement it fired once in 200 long runs, and never in the first five seconds. The tests
-  check every frame of forty rounds for escapes, flat travel, speed drift and frozen balls.
+- **A ball can never get stuck.** Four rules, all found by sweeping the physics rather than
+  by watching: a minimum bounce angle stops a ball sliding along a wall for ever; a lost
+  ball stops existing at once, so it can never sit under the floor counting lives down; a
+  ball that has barely moved for 0.9 s is pushed back into play (a ball can come to rest
+  against the end of a bat); and a ball that keeps moving but has touched no brick and no
+  bat for five seconds is nudged too, because a corner orbit can bounce between two walls
+  for ever (`QUIET_MAX`). The two valves are deliberate, visible help and they are rare.
+  The tests check every frame of forty rounds for escapes, flat travel, speed drift and
+  frozen balls, and assert that a ball left on a resting bat is lost in under two seconds
+  while giving the player at least half a second to react.
 - **The table is drawn on a canvas** in a fixed 320x420 space, scaled by CSS; the tile
   picture and the snapshot stay inline SVG, like every other game. The physics lives in
   pure functions (startRound, advance, simulate) above the drawing code, which is how the
@@ -253,6 +262,9 @@ mirror, and the two bats at the bottom are the only thing that sends it back up.
 - **A table is portrait, so a phone suits it.** It is capped at 340 px wide and its height
   is capped by the viewport, so it fills a phone and stays a table on a laptop: no
   rotation, no sideways bats, no controls moving under a thumb.
+- **A ball is lost the moment it is through the drain**, under the tips, and the hole is
+  drawn there. It does not slide on for another seventy pixels: a ball that visibly vanished
+  somewhere else reads as a bug, not as a rule.
 - **The palette is the app's own**: cream playfield, wooden frame, coral bats, gold ball.
   The room is a children's book, not an arcade cabinet.
 - **Switching app freezes the ball; leaving ends the round** (section 4).

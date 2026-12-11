@@ -791,14 +791,23 @@ F.PATTERNS.forEach(p => F.layout(p).forEach(b => {
   assert(b.y + b.h < F.FLIP_Y - 100, p + ': bricks sit well above the bats');
 }));
 
-// the bats sit inside the table, at rest and raised, and leave a drain between them
+// The bats are hinged on the edges of the table and long enough that the drain between
+// their tips is the only way past them: nothing can fall behind a bat.
 const at = up => { const s = F.startRound('rows'); s.targets = { l: up, r: up }; F.stepFlippers(s, 0.5); return s; };
 [false, true].forEach(up => ['l', 'r'].forEach(side => {
   const t = F.flipperTip(at(up), side);
   assert(t.x > F.WALL && t.x < F.W - F.WALL && t.y > 0 && t.y < F.H, 'a bat stays on the table');
 }));
+// the hinge sits on the wall, so no ball can slip between a bat and the edge
+assert.strictEqual(F.PIVOT_L.x, F.WALL + F.FLIP.thick / 2, 'the left bat is hinged on the wall');
+assert.strictEqual(F.PIVOT_R.x, F.W - F.WALL - F.FLIP.thick / 2, 'the right bat is hinged on the wall');
+assert(F.WALL + F.BALL_R > F.PIVOT_L.x - F.FLIP.thick / 2, 'no gap behind a bat');
 const rest = at(false);
-assert(F.flipperTip(rest, 'r').x - F.flipperTip(rest, 'l').x > 40, 'the drain between the tips is open');
+// the drain is open, but only just: narrower than a comfortable miss, wider than the ball
+const drain = F.flipperTip(rest, 'r').x - F.flipperTip(rest, 'l').x;
+assert(drain < 40, 'the drain is narrow (' + drain.toFixed(0) + ' px)');
+assert(drain > 2 * F.BALL_R + 8, 'the ball can still get through (' + drain.toFixed(0) + ' px)');
+assert(drain < 2 * F.BALL_R + 22, 'and it is a small target, not half the table');
 assert(F.flipperTip(rest, 'l').y > F.flipperTip(at(true), 'l').y + 40, 'a flip lifts the tip');
 
 // a bat that is not being played stays down: no creeping up on its own
@@ -889,6 +898,30 @@ for (let i = 0; i < 60; i++) {
   worst = Math.max(worst, F.simulate(F.PATTERNS[i % F.PATTERNS.length], null, 400).seconds);
 }
 assert(worst < 120, 'no untouched table runs away (' + worst.toFixed(0) + ' s)');
+
+// a ball landing on a bat nobody lifted runs down it, slowly enough to flip, and is lost
+// through the drain — never stuck, never in a corner behind the bat
+const drop = F.startRound('rows');
+drop.bricks = [];
+drop.waiting = 0;
+const midBat = { x: (F.PIVOT_R.x + F.flipperTip(drop, 'r').x) / 2,
+                 y: (F.PIVOT_R.y + F.flipperTip(drop, 'r').y) / 2 };
+drop.ball = { x: midBat.x, y: midBat.y - 70, vx: 0, vy: 0 };
+let tDrop = 0;
+while (tDrop < 4 && drop.ball) { F.advance(drop, 1 / 60); tDrop += 1 / 60; }
+assert(!drop.ball, 'a ball left on a resting bat is lost');
+assert(tDrop > 0.4 && tDrop < 2, 'but it takes long enough to react (' + tDrop.toFixed(2) + ' s)');
+assert.strictEqual(drop.balls, F.BALLS - 1, 'exactly one ball is charged');
+
+// a ball pinned against a bat is nudged, not left shaking
+const pinned = F.startRound('rows');
+pinned.bricks = [];
+pinned.waiting = 0;
+const tipR = F.flipperTip(pinned, 'r');
+pinned.ball = { x: tipR.x + 2, y: tipR.y - 9, vx: 0, vy: 0 };
+let tPin = 0;
+while (tPin < 3 && pinned.balls === F.BALLS && !pinned.nudges) { F.advance(pinned, 1 / 60); tPin += 1 / 60; }
+assert(pinned.nudges > 0 || pinned.balls < F.BALLS, 'a pinned ball is freed or falls, never left');
 
 // a lost ball is gone: the next one is served, and the round ends on the third
 const three = F.simulate('rows', null, 200);
