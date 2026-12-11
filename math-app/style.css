@@ -28,6 +28,21 @@ h1,h2,.big{font-family:Chewy,Nunito,cursive;font-weight:400;line-height:1.05;tex
 /* parchment card */
 .page{background:var(--parch);border-radius:10px 30px 10px 30px;padding:24px 22px;box-shadow:0 6px 0 var(--sandsh)}
 .tag{font-size:14px;font-weight:800;color:var(--wood2);margin:0 0 6px}
+/* read out loud: one speaker next to the statement, one inside the hint */
+.qline{display:flex;align-items:flex-start;gap:10px}
+.qline .q{flex:1;margin:0}
+button.speaker{flex:none;width:46px;height:46px;min-height:46px;padding:0;display:inline-flex;align-items:center;
+  justify-content:center;background:#fff6dc;border:3px solid var(--wood);border-radius:50%;box-shadow:0 4px 0 var(--sandsh);
+  cursor:pointer}
+button.speaker:hover{background:#ffe9b8}
+button.speaker:active{transform:translateY(2px);box-shadow:0 2px 0 var(--sandsh)}
+button.speaker.on{background:#ffd23f}
+button.speaker.qspeak{margin-top:2px}
+button.speaker.hspeak{width:34px;height:34px;min-height:34px;border-width:2px;box-shadow:0 3px 0 var(--sandsh);
+  vertical-align:-8px;margin-left:8px}
+button.speaker svg{display:block}
+button.speaker.hspeak svg{width:18px;height:18px}
+@media (prefers-reduced-motion: reduce){button.speaker:active{transform:none}}
 .page h2{font-size:clamp(32px,6vw,40px);color:var(--ink);margin-bottom:12px}
 .q{font-size:clamp(19px,2.6vw,21px);font-weight:600;margin:0 0 16px;max-width:60ch}
 .fig{display:flex;justify-content:center;margin:6px 0 18px;color:var(--ink)}

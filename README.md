@@ -8,6 +8,8 @@ Islands 3 to 7 still use the older rule: 3 clean answers in a row to move up, 3 
 
 **Choosing an island.** On the map the child (or a parent) can tap any island and go there. They stay: nothing lifts them back up on its own. If it turns out too hard, the usual failures move them down — one tier, then one island — quietly. Three clean answers in a row take them back up one island, but never above the island they chose; to go higher they pick it on the map (or pass a belt from the island below). Stars and solved puzzles are never lost by moving around.
 
+**Reading out loud.** Every question carries a small speaker button that reads the statement with the device's own French voice (Web Speech API): nothing is downloaded, no audio files sit in the repo. The hint gets its own speaker once it is shown. Symbols are turned into words first — "×" as "fois", "÷" as "divisé par", "=" as "égale", "12,45" as "douze virgule quarante-cinq", "°" as "degrés" — because devices disagree about reading symbols. If the device has no French voice, or no speech support at all, the buttons simply do not appear; nothing else changes. Voice quality is the device's, not ours: excellent on iOS, uneven on some Android tablets.
+
 The thresholds (3/5 points, 3 questions and 2 correct for the belt, ±4 for a demotion) are deliberate first guesses, to be tuned once children have actually played.
 
 - `math-app/`: the app (plain HTML/CSS/JS, no build step), 363 puzzles across the 7 islands. Serve the folder (for example `python3 -m http.server` inside it) and open `index.html`.

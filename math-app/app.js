@@ -31,6 +31,68 @@
   const ICON_KBD = '<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#3d2410" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M9 16h6"/></svg>';
   const ICON_DEL = '<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#3d2410" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11v14H9l-6-7z"/><path d="M12 9l5 6M17 9l-5 6"/></svg>';
   const STEPS = [[18, 50], [100, 40], [190, 22]];
+  const ICON_SPEAKER = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3d2410" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l5 4V6L7 10z" fill="#ffd23f"/><path d="M16 9.5a4 4 0 0 1 0 5"/><path d="M18.5 7a7.5 7.5 0 0 1 0 10"/></svg>';
+  // ---- reading out loud: the device's own French voice ---------------------
+  // No audio files, nothing to download. If the device has no French voice, or the
+  // browser has no speech support, the buttons simply do not appear.
+  const speech = window.speechSynthesis;
+  // Words rather than symbols: a device reading "7 fois 8 égale ?" is right far more often
+  // than one left to guess at "×" and "=".
+  const spoken = t => String(t)
+    .replace(/\s*×\s*/g, ' fois ')
+    .replace(/\s*÷\s*/g, ' divisé par ')
+    .replace(/\s*−\s*/g, ' moins ')
+    .replace(/\s*\/\s?/g, ' sur ')          // fractions and kilometres par heure
+    .replace(/\s*=\s*/g, ' égale ')
+    .replace(/° ?C\b/g, ' degrés Celsius').replace(/°/g, ' degrés')
+    .replace(/(\d)[.,](\d)/g, '$1 virgule $2')
+    .replace(/\s%\s?/g, ' pour cent ')
+    .replace(/…/g, ' et ainsi de suite ')
+    .replace(/→/g, ' donne ')
+    .replace(/≈/g, ' environ ')
+    .replace(/√/g, ' racine de ')
+    .replace(/²/g, ' au carré ').replace(/³/g, ' au cube ')
+    .replace(/⁵/g, ' puissance 5 ').replace(/π/g, ' pi ')
+    .replace(/[«»]/g, ' ')
+    .replace(/€/g, (m, i, s) => (/(^|\s)1\s?$/.test(s.slice(0, i)) ? ' euro ' : ' euros '))
+    .replace(/\(\s+/g, '(').replace(/\s+\)/g, ')')
+    .replace(/\s*≥\s*/g, ' au moins ').replace(/\s*≤\s*/g, ' au plus ')
+    .replace(/\s+/g, ' ').replace(/\s+([.,;:!?…])/g, '$1').trim();
+  let voice = null;
+  const pickVoice = () => {
+    const all = (speech && speech.getVoices) ? speech.getVoices() : [];
+    const fr = all.filter(v => /^fr/i.test(v.lang));
+    // a real French voice, preferring the ones that are not "novelty" remote voices
+    voice = fr.find(v => /Amélie|Audrey|Thomas|Google français|French/i.test(v.name)) || fr[0] || null;
+    return !!fr.length;
+  };
+  const canSpeak = () => !!speech && !!window.SpeechSynthesisUtterance;
+  if (canSpeak()) { pickVoice(); if (speech.addEventListener) speech.addEventListener('voiceschanged', pickVoice); }
+  let reading = false;                     // we are the ones speaking (not the phone's screen reader)
+  const stopReading = () => { if (speech && speech.cancel) { speech.cancel(); reading = false; } };
+  function read(text) {
+    if (!canSpeak() || !text) return false;
+    speech.cancel();                       // one voice at a time: pressing again starts over
+    const u = new SpeechSynthesisUtterance(spoken(text));
+    u.lang = 'fr-FR';
+    u.rate = 0.92;                         // a touch slower for young readers
+    u.pitch = 1.05;
+    if (!voice) pickVoice();
+    if (voice) u.voice = voice;
+    u.onend = u.onerror = () => { reading = false; };
+    reading = true;
+    speech.speak(u);
+    return true;
+  }
+  const speaker = (label, cls) => {
+    const b = btn('', cls || 'link speaker', () => {});
+    b.innerHTML = ICON_SPEAKER;
+    b.setAttribute('aria-label', label);
+    b.title = label;
+    return b;
+  };
+
+
 
   // Map: one step per clean win toward the next island, the chest at the end. Red dots: misses in a row.
   function meter() {
@@ -357,6 +419,7 @@
   }
 
   function home() {
+    stopReading();
     cur = null; badge(); app.replaceChildren();
     const page = el('section', 'page hero pop');
     page.append(el('p', 'tag', 'Ton île'), el('div', 'big', String(state.level)), el('h2', null, NAMES[state.level]), el('p', 'grade', GRADES[state.level]));
@@ -415,11 +478,25 @@
 
   // Play one given puzzle (chosen on the map instead of drawn by the engine).
   function openPuzzle(p) {
+    stopReading();
     lastId = p.id;
     cur = { p, tries: 0, hintUsed: false, start: Date.now(), done: false, probe: !!state.probe };
     badge(); app.replaceChildren();
     const page = el('section', 'page pop');
-    page.append(el('p', 'tag', 'Énigme · ' + themeLabel(p.theme) + (p.source ? ' · ' + p.source : '')), el('h2', null, p.titre), el('p', 'q', p.enonce));
+    page.append(el('p', 'tag', 'Énigme · ' + themeLabel(p.theme) + (p.source ? ' · ' + p.source : '')), el('h2', null, p.titre));
+    const qLine = el('div', 'qline');
+    qLine.append(el('p', 'q', p.enonce));
+    // Read the question aloud, with the device's French voice. Only where the device has one.
+    if (canSpeak()) {
+      const b = speaker('Écouter l\'énigme', 'speaker qspeak');
+      b.addEventListener('click', () => {
+        if (!read(p.enonce)) return;
+        b.classList.add('on');
+        setTimeout(() => b.classList.remove('on'), 1200);
+      });
+      if (pickVoice()) qLine.append(b);
+    }
+    page.append(qLine);
     if (p.figure) { const f = el('div', 'fig'); f.innerHTML = p.figure; page.append(f); } // figures are our own SVG
     const hintBox = el('div'); page.append(hintBox);
     const zone = el('div'); page.append(zone);
@@ -429,7 +506,14 @@
 
     const showHint = () => {
       if (cur.hintUsed) return;
-      cur.hintUsed = true; hintBox.replaceChildren(el('p', 'hint', 'Boussole : ' + p.indice));
+      cur.hintUsed = true;
+      const line = el('p', 'hint', 'Boussole : ' + p.indice);
+      hintBox.replaceChildren(line);
+      if (canSpeak() && pickVoice()) {
+        const b = speaker('Écouter l\'indice', 'speaker hspeak');
+        b.addEventListener('click', () => read('Boussole. ' + p.indice));
+        line.append(b);
+      }
       hintBtn.disabled = true;
     };
     const hintBtn = btn('Regarder la boussole (indice)', 'link', showHint);
