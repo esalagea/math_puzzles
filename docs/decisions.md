@@ -296,7 +296,7 @@ target carried. So the arithmetic is the point, and the pistol is how the child 
   just before it left the top can still answer it, and one who put the tablet down does not
   come back to a frozen board.
 - **It uses the same pad as a puzzle card.** Under the picture, five columns, 1–9, delete,
-  0, OK, and the same rule as section 6f below: the soft keyboard never covers the board.
+  0, OK, and the same rule as section 6f: the soft keyboard never covers the board.
   The number being typed shows next to its sum ("15 − 4 = 1?"), so the child can see the
   calculation and their answer at once.
 - **The sums are CP and CE1 sums, written in digits** (section 7): one operation, a whole
@@ -308,6 +308,58 @@ Ruled out: a moving pistol dragged with a finger (a child drags it too far and l
 where it is — it pivots in place and points where the finger touches); targets that fall from
 the sky (a target coming down toward the child reads as something to dodge, not to shoot);
 and any scoring where a wrong sum costs a life.
+
+## 6g. The fifth game: la méduse, or a game with no maths in it at all
+
+**The request was a shooting game with nothing to calculate, and it is exactly that.** A
+little boat slides along the shore; jellyfish come down the water toward it; the child slides
+the boat under one and holds the trigger. One finger left, one finger right, one thumb on the
+fire button. There is no sum on the board, nothing to type, and nothing to read: three hearts
+and a count of jellyfish soaked.
+
+- **A game may be only a game.** Every other game in the room has arithmetic inside it, which
+  is the point of the room. This one is the exception a child is allowed to ask for: a few
+  minutes of reflexes, bought with stars earned by working. It costs the same 2 stars as the
+  other short games, so it is not a cheaper way to spend a break than the games that teach.
+- **The jellyfish come down, not up.** The first version had them rise from under the boat,
+  and the measurements killed it: the boat sits on the shore, so a jellyfish surfaced within
+  a second of the hull and the child had no time to react at all (a bot that aims perfectly
+  lost the round in five seconds). Coming down, each one appears at the top of the board with
+  the whole height of the screen to cross — four to seven seconds — and that crossing IS the
+  aiming time. "Move, aim, shoot, clear the sky" is also the loop a six-year-old already
+  knows from every game they have played.
+- **Aim is required, and aim is possible.** The jellyfish is 22 px wide against a 46 px boat,
+  so being roughly in the area is not enough; a jet fired beside one misses, and the tests
+  assert both the hit and the miss. The jet itself is a short segment, tested as a segment, so
+  a fast shot can never step over a jellyfish between two frames.
+- **Fire is a rhythm, not a hose.** Holding the trigger fires every 0.42 s; tapping gets every
+  shot it asks for. A held thumb therefore becomes a metronome the child can aim with, and
+  the game never turns into a spray that wins by itself.
+- **One heart per arrival, and the arrival is visible.** A jellyfish that reaches the
+  waterline splashes red where it landed, and the board goes red for a moment; the flash is
+  also a moment of grace, so two arriving together cost one heart, never two. This is the
+  same rule as a target escaping on the island of targets, so the two games punish the same
+  mistake in the same way.
+- **One round is twenty jellyfish.** The round ends when they have all been dealt with, or
+  when the third heart is gone; the waits between arrivals shorten and the water admits one
+  more as the round goes on (three at first, five at the end). Measured: a child who aims
+  beats all twenty without losing a heart in about 21 s, a sloppy one soaks around twelve,
+  and a child who never fires loses in eleven seconds. A round must end, and it does.
+- **It is the same toy pistol as on the island of targets**: fat blue barrel, bright jet,
+  splash. Nothing in this app hurts anything, and a soaked jellyfish is not a dead one — it
+  splashes and is gone. Each jellyfish is drawn with a face, so it is a character and not a
+  target.
+- **Three buttons under the board: ◀, fire, ▶**, each held down rather than tapped, with the
+  words kept in `aria-label` (section 6f's rule about icons). The arrow keys and A/D work too,
+  a tap on the water puts the boat under the finger, and Space (or Up) fires.
+- **The record is the best number of jellyfish soaked**, kept between visits (section 5); a
+  round is never resumed (section 4).
+
+Ruled out: jellyfish rising from under the boat (no reaction time, see above); a score with
+levels or a finish line in the middle of the round (the round ends by itself, that is the
+whole shape of a game here); jellyfish that home in on the boat (a dodge must always be a side
+step, never a guess); and a heart lost per frame while a jellyfish sits on the hull (one
+arrival, one heart).
 
 ## 6f. How a child answers, and how the card ends
 
