@@ -101,17 +101,14 @@ button.mapbtn{width:52px;padding:0;background:var(--parch);box-shadow:0 5px 0 va
 .dot span{position:relative;z-index:1}
 .dot.solved{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--greensh),inset 0 -3px 0 rgba(0,0,0,.12)}
 .dot.missed{background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #b88a00,inset 0 -3px 0 rgba(0,0,0,.12)}
-.dot.new{background:#fff;color:var(--wood);box-shadow:0 4px 0 var(--sandsh);border:3px dashed var(--wood2)}
+.dot.new{background:var(--sand);color:var(--wood);box-shadow:0 4px 0 #b9985a;border:3px dashed var(--wood)}
 .dot{transition:transform .12s}
 .mf-grid .cell:hover .dot,.dot:focus-visible{transform:translateY(-4px) scale(1.06)}
 /* the same dot, tiny, used in the note and the legend */
 .mf-tip i.dot,.mf-legend i.dot{width:16px;height:16px;min-height:0;border-radius:50%;box-shadow:none;border:0;display:inline-block;flex:none}
 .mf-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;font-size:14px;font-weight:800;color:var(--wood)}
 .mf-legend span{display:flex;align-items:center;gap:6px}
-@media(prefers-reduced-motion:no-preference){
-  .mf-grid .cell{animation:dotin .3s ease-out both;animation-delay:calc(var(--i,0)*25ms)}
-  @keyframes dotin{from{opacity:0;transform:translateY(8px) scale(.7)}to{opacity:1}}
-}
+
 @media(max-width:430px){.dot{width:56px;height:56px;min-height:56px;font-size:21px}
   .mf-grid{grid-template-columns:repeat(auto-fit,minmax(58px,1fr))}}
 .hero p.grade{display:inline-block;margin:6px auto 0;padding:2px 14px;border-radius:999px;background:var(--sea);color:#fff;font:400 22px Chewy,cursive}

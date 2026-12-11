@@ -165,7 +165,6 @@
     mine.forEach((p, i) => {
       const st = E.mark(state, p.id);
       const wrap = el('div', 'cell');
-      wrap.style.setProperty('--i', String(i));          // staggered pop-in
       const b = btn('', 'dot ' + st, () => openDot(p));
       const word = st === 'solved' ? 'trouvée' : st === 'missed' ? 'déjà vue' : 'pas encore vue';
       b.setAttribute('aria-label', 'Énigme ' + (i + 1) + ' sur ' + mine.length + ' : ' + p.titre + ' (' + word + ')');
