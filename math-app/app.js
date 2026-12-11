@@ -487,7 +487,7 @@
     const resetRow = el('div', 'row');
     resetRow.append(btn('Retour', 'alt', home));
     const wipe = btn('Effacer les jeux', 'link', () => {
-      resetRow.replaceChildren(el('span', null, 'Effacer le record et les manches en cours ?'),
+      resetRow.replaceChildren(el('span', null, 'Effacer les records des jeux ?'),
         btn('Oui, effacer', '', () => { Games.all().forEach(g => Games.clearGame(g, store)); gamesRoom(); }),
         btn('Non', 'alt', gamesRoom));
     });

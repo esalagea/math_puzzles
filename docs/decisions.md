@@ -162,6 +162,35 @@ puzzle figures. A card of French prose is a card for the parent, not for the chi
 - A paused round is marked on the tile ("manche en cours"), and an unaffordable game is
   dimmed but still visible, with the shortfall spelled out.
 
+## 6c. The second game, and what makes a game a game
+
+**A game must be playable with one finger, without reading, and must end by itself.** The
+second game is *Le petit dino*: a dinosaur runs, cacti come at him, tap to jump. One round
+is one run with three hearts; the run ends when the hearts are gone.
+
+- **Two ways to fail, no timer.** The first game is a clock the child races; this one is a
+  reaction the child learns. Both end a round without anyone having to watch the clock.
+- **Three hearts, not one mistake.** A child who mistimes once still has a round. Losing
+  costs a heart, and the cactus that was hit is cleared so the same mistake is not charged
+  twice.
+- **The jump is forgiving.** The hitbox is shrunk on both sides, so a child who *just*
+  clears a cactus clears it. A game that punishes the last pixel teaches nothing.
+- **Difficulty is speed, and speed is bounded.** Cacti get faster and closer for 75
+  seconds, then the run stays at that speed: a child can always catch up, and a long run
+  cannot become impossible. Cacti are spaced in *seconds*, not pixels, so a faster run
+  never asks for a jump the dino cannot make (a jump lasts ~0.6 s; the gap never drops
+  below 0.8 s).
+- **It is drawn on a canvas**, in a fixed 480x200 space scaled by CSS: physics in those
+  units, so it feels the same on a phone and on a laptop. The tile icon and the snapshot
+  stay inline SVG like every other game's.
+- **One control, repeated three ways**: tap the field, press Space (or Z / W / Up), or use
+  the Sauter button. The button exists for a child who does not guess that tapping works.
+- **Switching app freezes the run, leaving ends it.** A notification must not cost a life;
+  walking away must still end the round (section 4).
+
+The price is 2 stars: cheaper than the first game because a round is shorter and ends
+sooner.
+
 ## 7. What is deliberately left open
 
 - Sorting islands 3 to 7 into 1/2/3 (they currently all pay 2).
@@ -171,7 +200,9 @@ puzzle figures. A card of French prose is a card for the parent, not for the chi
 - Whether the arcade needs a time cap or a parent switch. Not built.
 - Whether the notebook should show stars spent as well as earned. Not built.
 - The first game's price (3 stars) and round length (60 seconds): first guesses, to be
-  adjusted once children have played.
+  adjusted once children have played. Same for the dino's 2 stars and three hearts.
+- Whether the dino ever gets more than cacti (birds to duck, gaps to jump). Not built: one
+  obstacle is enough for a first real game.
 
 ---
 
