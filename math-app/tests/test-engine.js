@@ -659,6 +659,12 @@ assert.strictEqual(Games.loadGame(other, store2).blob.progress.x, 1, 'and leaves
 // two games can never share an id
 assert.throws(() => Games.register({ id: 'chasse-nombres', fresh() {}, mount() {} }));
 
+// asking to play replaces the question instead of stacking panels (one per click, forever)
+const uiSource = require('fs').readFileSync(require('path').join(__dirname, '../app.js'), 'utf8');
+const ask = uiSource.slice(uiSource.indexOf('function confirmThenPlay'), uiSource.indexOf('function payAndPlay'));
+assert(/\.gm-confirm'\)\.forEach/.test(ask) || /gm-confirm.*forEach/.test(ask), 'the question clears the previous one');
+assert.strictEqual((ask.match(/page\.append\(asked\)/g) || []).length, 1, 'a single panel is appended');
+
 // the game can never touch the stars: it is not given the state, only its own blob
 const roomSource = require('fs').readFileSync(require('path').join(__dirname, '../app.js'), 'utf8');
 assert(!/state\.stars\s*-=/.test(roomSource) || /E\.spend/.test(roomSource), 'stars are spent through Engine.spend only');
