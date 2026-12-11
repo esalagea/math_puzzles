@@ -201,7 +201,43 @@ is one run with three hearts; the run ends when the hearts are gone.
 The price is 2 stars: cheaper than the first game because a round is shorter and ends
 sooner.
 
-## 7. What is deliberately left open
+## 7. What a puzzle card looks like
+
+**A picture first, words second.** A child of six reads slowly and counts fast; every
+card should say as little as possible and show the rest. When a card can be drawn, it is
+drawn: the statement shrinks to the question, and the situation lives in the figure.
+
+**The rule that decides what a figure may show: a figure must never hand over its answer.**
+
+- What the child is meant to **count** is drawn singly, large, and few: four sweets in an
+  open bag, seven beads, three hens.
+- A quantity that must be **worked out** is never drawn one by one. Either it sits in a
+  **closed container carrying a number** (a bag marked 10, a box marked 60, a packet
+  marked "9 paires"), or it is drawn **too densely to count** (a full ten-frame, a
+  ten-rod whose ten sticks are hatched, a block of sixty beads in one tight grid). Either
+  way the number is read or calculated, not counted.
+- **The worked example** (the card the parent was shown): *"Tom a 3 sachets. Dans chaque
+  sachet, il y a 4 bonbons. Combien de bonbons a-t-il en tout ?"* becomes **one open bag
+  with its 4 sweets drawn**, then a plus sign and **three closed bags**, then "=" and "?".
+  The child sees what a bag holds, sees that there are three bags, and multiplies. It
+  cannot arrive at 12 by counting.
+- **Operations are drawn as operations**: × 2 with one set showing, ÷ 10 with one packet
+  showing and the total in a closed box. The picture carries the reasoning, not just the
+  numbers.
+- **A figure is never a second copy of the statement.** Names, question marks and numbers
+  that the text already says are left out, unless the puzzle needs them laid out (a row of
+  cards to rank, a ladder to read).
+- **Any figure prints no number that answers the question on its own.** It may show the
+  numbers to choose from (four cards to pick the even one), never the computed result.
+- **All text in the figure is in French, and the figure has a spoken label** (`aria-label`)
+  saying what it shows, for a screen reader.
+
+A card whose statement is still a paragraph and whose answer is not a drawing waits for a
+later pass: reworking a card means redesigning its picture, checking that counting cannot
+give the answer, and shortening its words. About twenty cards per session is the honest
+rate.
+
+## 8. What is deliberately left open
 
 - Sorting islands 3 to 7 into 1/2/3 (they currently all pay 2).
 - Whether to add more games, and whether a long game should cost more than a short one
@@ -211,6 +247,9 @@ sooner.
 - Whether the notebook should show stars spent as well as earned. Not built.
 - The first game's price (3 stars) and round length (60 seconds): first guesses, to be
   adjusted once children have played. Same for the dino's 2 stars and three hearts.
+- Which remaining prose cards get a picture next: the CP and CE1 cards that still read as
+  a paragraph (the red-and-blue socks riddle is drawn; the rest of island 2's word
+  problems are next).
 - Whether the dino ever gets more than cacti (birds to duck, gaps to jump). Not built: one
   obstacle is enough for a first real game.
 - Whether a perfect run should ever end on its own (a finish line, a distance). Today the
@@ -218,7 +257,7 @@ sooner.
 
 ---
 
-## 8. Rules that must survive any future change
+## 9. Rules that must survive any future change
 
 1. **One place decides what a puzzle pays.** No screen or game computes its own star value.
 2. **One place decides what a game costs.** The game declares it; the games room reads it.

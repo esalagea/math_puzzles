@@ -750,4 +750,36 @@ const roomSource = require('fs').readFileSync(require('path').join(__dirname, '.
 assert(!/state\.stars\s*-=/.test(roomSource) || /E\.spend/.test(roomSource), 'stars are spent through Engine.spend only');
 assert.strictEqual((roomSource.match(/E\.spend\(/g) || []).length, 1, 'exactly one call site spends stars');
 
+// ---- figures must not hand over the answer -----------------------------------
+// The rule (docs/decisions.md, section 7): what the child is meant to COUNT is drawn
+// singly and large; a quantity that must be WORKED OUT is either inside a closed
+// container with a number on it, or drawn too densely to count one by one.
+const worked = ['n1-bonbons','n1-billes','n1-pattes','n1-escargot','n2-pieces','n3-animaux',
+  'cp-double','cp-double7','cp-sixdizaines','cp-dizaines2','cp-paquets','cp-paquets',
+  'cp-compte14','cp-moins','cp-partage','cp-rang','n1-taille','n1-suite5','n1-pair','n1-mystere'];
+for (const id of worked) {
+  const p = P.find(x => x.id === id);
+  assert(p, id + ' is missing');
+  assert(p.figure && p.figure.startsWith('<svg'), id + ' must be drawn, not written');
+  // a picture is not a paragraph: the words shrink when the picture grows
+  assert(p.enonce.length <= 62, id + ' statement still too long: ' + p.enonce.length);
+  assert(p.figure.includes("role='img'") || p.figure.includes('role="img"'), id + ' figure is described');
+  assert(/aria-label="[^"]+"/.test(p.figure), id + ' needs a spoken label');
+  // and it must not print its own answer as a number
+  const texts = [...p.figure.matchAll(/>([^<>]+)</g)].map(m => m[1].trim());
+  const numbers = texts.filter(t => /^[0-9]+$/.test(t));
+  const answer = String(p.reponse);
+  // A picture may show a set of numbers to choose from; what it must not do is hand over
+  // a single computed answer as a lone number.
+  const leaks = /^[0-9]+$/.test(answer) && numbers.includes(answer) && new Set(numbers).size < 3;
+  assert(!leaks, id + ' figure prints its own answer: ' + answer);
+}
+// the statement of a drawn card is shorter than the prose it replaced
+const wasLong = { 'n1-billes': 105, 'n1-pattes': 81, 'n3-animaux': 132, 'n1-bonbons': 90,
+  'cp-partage': 54, 'cp-sixdizaines': 47, 'n1-escargot': 101 };
+for (const [id, before] of Object.entries(wasLong)) {
+  const p = P.find(x => x.id === id);
+  assert(p.enonce.length < before, id + ' did not get shorter');
+}
+
 console.log('all tests passed');
