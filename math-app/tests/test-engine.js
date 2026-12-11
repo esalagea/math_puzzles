@@ -14,6 +14,13 @@ for (const p of P) {
 }
 for (let l = 1; l <= 7; l++) assert.ok(P.filter(p => p.level === l).length > 0); // levels 1-7
 
+// --- Map marks: the three dot states on "Ma carte" ---
+assert.strictEqual(E.mark({ history: {} }, 'n1-billes'), 'new');
+assert.strictEqual(E.mark({ history: { 'n1-billes': { solved: false } } }, 'n1-billes'), 'missed');
+assert.strictEqual(E.mark({ history: { 'n1-billes': { solved: true } } }, 'n1-billes'), 'solved');
+// a solved puzzle that was also failed before stays "solved"
+assert.strictEqual(E.mark({ history: { x: { solved: true, tries: 3 } } }, 'x'), 'solved');
+
 // --- Island 1 (CP): 20 visual puzzles added. Short text, always a drawing. ---
 const cp = P.filter(p => p.level === 1);
 assert.strictEqual(cp.length, 27, 'island 1 has 27 puzzles');

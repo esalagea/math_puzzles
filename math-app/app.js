@@ -98,25 +98,112 @@
   }
 
   // Full-screen map, opened from the map icon in the header.
+  // "Ma carte": the archipelago at the top, then this island's puzzle board, one dot per puzzle.
+  // A dot opens its puzzle; hovering or focusing it shows the puzzle title in a small note.
   const mapBtn = document.getElementById('mapbtn');
   function openMap() {
     if (document.querySelector('.mapfull')) return;
+    const mine = problems.filter(p => p.level === state.level);
+    const dots = [];        // { b, p } for the keyboard walk
     const ov = el('div', 'mapfull pop');
     ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Ma carte');
+    const shut = () => { ov.remove(); document.body.style.overflow = ''; };
+    const shutBack = () => { shut(); mapBtn.focus(); };   // closing from inside the map
+
     const head = el('div', 'mf-head');
-    const close = btn('Fermer', 'alt', () => { ov.remove(); document.body.style.overflow = ''; mapBtn.focus(); });
-    head.append(el('h2', null, isleName(state.level)), close);
+    head.append(el('h2', null, isleName(state.level)), btn('Fermer', 'alt', shutBack));
     ov.append(head);
-    ov.insertAdjacentHTML('beforeend', islandMap());
+
+    // The archipelago stays, folded into a strip so the puzzles get the room.
+    const arch = el('details', 'mf-arch');
+    arch.append(el('summary', null, 'Les 7 îles'));
+    const strip = el('div', 'mf-scroll');        // scrolls rather than squeezing the drawing
+    strip.innerHTML = islandMap();
+    arch.append(strip);
+    const centrer = () => {                      // put the current island in the middle of the strip
+      const svg = strip.querySelector('.islands');
+      if (svg) strip.scrollTop = svg.clientHeight * isleXY(state.level)[1] / MAP_H - strip.clientHeight / 2;
+    };
+    arch.addEventListener('toggle', () => { if (arch.open) centrer(); });
+    ov.append(arch);
+
+    // The board: a ragged grid of `per` columns, like islands seen from above.
+    const board = el('section', 'mf-board');
+    const count = { solved: 0, missed: 0, new: 0 };
+    mine.forEach(p => { count[E.mark(state, p.id)] += 1; });
+    const title = el('div', 'mf-title');
+    title.append(el('b', null, 'Les énigmes de l\'île'),
+      el('span', null, plural(mine.length, 'énigme') + ' · ' +
+        (count.solved ? count.solved + (count.solved > 1 ? ' trouvées' : ' trouvée') : 'aucune trouvée')));
+    board.append(title);
+
+    // Hover / focus note. Placed above the grid so it never covers the dot being read.
+    const tip = el('p', 'mf-tip');
+    tip.setAttribute('aria-live', 'polite');
+    const setTip = p => {
+      tip.replaceChildren();
+      if (!p) { tip.append(el('span', 'wait', mine.length + ' points, une énigme par point : touche un point pour la jouer.')); return; }
+      tip.append(el('i', 'dot ' + E.mark(state, p.id)), el('b', null, p.titre),
+        el('span', 'th', '· ' + p.theme));
+    };
+    board.append(tip);
+
+    const grid = el('div', 'mf-grid');
+    // Touch screens cannot hover: the first tap shows the name, the second opens the puzzle.
+    const touchFirst = matchMedia('(hover: none)').matches;
+    const named = new Set();   // dots whose name the player has already seen (touch only)
+
+    const openDot = p => {
+      if (touchFirst && !named.has(p.id)) {
+        named.add(p.id); setTip(p);
+        tip.append(el('span', 'wait', 'Touche encore le point pour jouer.'));
+        return;
+      }
+      shut(); openPuzzle(p);
+    };
+
+    mine.forEach((p, i) => {
+      const st = E.mark(state, p.id);
+      const wrap = el('div', 'cell');
+      wrap.style.setProperty('--i', String(i));          // staggered pop-in
+      const b = btn('', 'dot ' + st, () => openDot(p));
+      const word = st === 'solved' ? 'trouvée' : st === 'missed' ? 'déjà vue' : 'pas encore vue';
+      b.setAttribute('aria-label', 'Énigme ' + (i + 1) + ' sur ' + mine.length + ' : ' + p.titre + ' (' + word + ')');
+      b.append(el('span', null, String(i + 1)));
+      wrap.append(b);
+      if (!touchFirst) wrap.addEventListener('pointerenter', () => setTip(p));
+      wrap.addEventListener('focusin', () => setTip(p));
+      grid.append(wrap);
+      dots.push({ b, p });
+    });
+    board.append(grid);
+
+    const legend = el('div', 'mf-legend');
+    [['solved', 'trouvée'], ['missed', 'déjà vue'], ['new', 'pas encore vue']].forEach(([k, lab]) => {
+      const it = el('span');
+      it.append(el('i', 'dot ' + k), document.createTextNode(' ' + lab));
+      legend.append(it);
+    });
+    board.append(legend);
+    ov.append(board);
     ov.append(el('p', 'mf-note', !isLast()
-      ? 'Trouve le trésor de ton île : la brume se lèvera sur l\'île suivante !'
+      ? '3 énigmes du premier coup : la brume se lève sur l\'île suivante !'
       : 'Toutes les îles sont découvertes. Bravo, capitaine !'));
-    ov.addEventListener('keydown', e => { if (e.key === 'Escape') close.click(); });
+
+    // Escape closes; left / right walk the dots so the keyboard can hear every title.
+    ov.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); return shutBack(); }
+      const cur = document.activeElement, at = dots.findIndex(d => d.b === cur);
+      if (at < 0 || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+      e.preventDefault();
+      const nx = dots[(at + (e.key === 'ArrowRight' ? 1 : dots.length - 1)) % dots.length];
+      nx.b.focus({ preventScroll: true });
+      if (nx.b.scrollIntoView) nx.b.scrollIntoView({ block: 'nearest' });
+    });
+
     document.body.append(ov); document.body.style.overflow = 'hidden';
-    close.focus();
-    // Scroll so the current island is in the middle of the screen.
-    const svg = ov.querySelector('.islands');
-    if (svg) ov.scrollTop = svg.offsetTop + svg.clientHeight * isleXY(state.level)[1] / MAP_H - ov.clientHeight / 2;
+    setTip(null);
+    ov.querySelector('.mf-head button').focus();
   }
   if (mapBtn) mapBtn.addEventListener('click', openMap);
 
@@ -147,7 +234,7 @@
       ? 'Résous ' + E.NEED + ' énigmes d\'affilée, du premier coup et sans boussole, pour trouver le trésor et partir vers l\'île suivante.'
       : 'Tu es sur la dernière île. Bravo, capitaine !';
     const row = el('div', 'row'); row.style.justifyContent = 'center';
-    row.append(btn('À l\'aventure !', '', play), btn('Mon carnet de bord', 'alt', progress));
+    row.append(btn('À l\'aventure !', '', play), btn('Ma carte', 'alt', openMap), btn('Mon carnet de bord', 'alt', progress));
     page.append(el('p', 'starline', 'Tu as ' + plural(state.stars, 'étoile') + ' ★'), el('p', null, msg), row);
     app.append(page);
   }
@@ -176,6 +263,12 @@
 
   function play() {
     const p = E.pick(state, problems, lastId);
+    lastId = p.id;
+    openPuzzle(p);
+  }
+
+  // Play one given puzzle (chosen on the map instead of drawn by the engine).
+  function openPuzzle(p) {
     lastId = p.id;
     cur = { p, tries: 0, hintUsed: false, start: Date.now(), done: false };
     badge(); app.replaceChildren();

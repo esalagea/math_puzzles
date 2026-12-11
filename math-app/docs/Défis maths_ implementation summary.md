@@ -24,6 +24,10 @@ Chosen by Emma from 4 mock-ups. Sea teal ground, parchment cards, wood-brown ink
 
 1 Mousse (CP), 2 Explorateur (CE1), 3 Capitaine (CE2), 4 Corsaire (CM1), 5 Légende (CM2), 6 Amiral (6e), 7 Roi des mers (5e et +). Island 7 is a catch-all for everything from 5e to lycée. The stated direction is to focus new work on the younger islands.
 
+### Choosing a puzzle yourself: “Ma carte”
+
+The map (header icon, and a “Ma carte” button on Home) shows the archipelago strip and then **one numbered dot per puzzle of the current island**. Dots are green when found, gold when seen but not solved, dashed when not seen yet. Hovering or focusing a dot shows its title and theme; clicking it closes the map and plays that puzzle directly, so the engine's choice is skipped (but results still count normally). On a touch screen the first tap reveals the name, a second opens it. Escape closes, ← and → walk the dots. `Engine.mark(state, id)` returns `new` / `missed` / `solved` for a dot.
+
 ## 2. How a player moves between islands
 
 The rules live in `engine.js`, a pure module with no page code. The player is always on one island and only gets puzzles from that island.

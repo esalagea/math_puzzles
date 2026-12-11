@@ -70,6 +70,13 @@
     return state.missStreak >= 2;
   }
 
+  // How a puzzle on the map reads: 'new' never seen, 'missed' seen but never solved, 'solved' found.
+  function mark(state, id) {
+    const h = state.history[id];
+    if (!h) return 'new';
+    return h.solved ? 'solved' : 'missed';
+  }
+
   // Nearest island in direction dir (+1 or -1) that has puzzles; empty islands are skipped. null if none.
   function step(level, dir, problems) {
     for (let l = level + dir; l >= 1 && l <= MAX_LEVEL; l += dir) {
@@ -132,7 +139,7 @@
     return out;
   }
 
-  const Engine = { KEY, MAX_LEVEL, NEED, fresh, load, save, reset, step, settle, pick, check, starsFor, autoHint, record, stats };
+  const Engine = { KEY, MAX_LEVEL, NEED, fresh, load, save, reset, step, settle, pick, check, starsFor, autoHint, mark, record, stats };
   if (typeof module !== 'undefined' && module.exports) module.exports = Engine;
   else root.Engine = Engine;
 })(typeof window !== 'undefined' ? window : globalThis);
