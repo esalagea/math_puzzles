@@ -27,14 +27,16 @@
   const BALL_SPEED = 235;                 // constant: this game is aim, not a race
   const GRAVITY = 190;                    // bends the ball's path toward the flippers
 
-  // The classic table: the bats rest sloping DOWN toward the middle, so a ball nobody hits
-  // rolls along them and drops between the tips, and a flip throws it back up. A ball that
-  // goes past a bat — the drain between them, or the narrow outlane beside a wall — is lost.
-  const FLIP = { len: 80, thick: 10, rest: 0.42, up: -0.30, ms: 120 };
-  const FLIP_Y = H - 132;
-  const PIVOT_L = { x: WALL + 40, y: FLIP_Y };
-  const PIVOT_R = { x: W - WALL - 40, y: FLIP_Y };
-  const FLOOR_Y = H - 16;                 // below the bats: nothing can save the ball
+  // The bats are hinged ON the side walls, so no ball can fall behind one: the rounded end
+  // of each bat sits against its wall and the gap is zero. They are long, and they rest
+  // sloping down toward the middle, so the only way past them is the drain between the two
+  // tips — a narrow gap, deliberately, because a wide one made the table feel unfair.
+  // Flipping lifts a tip and throws the ball back up; a bat left alone lets it slide down.
+  const FLIP = { len: 136, thick: 10, rest: 0.255, up: -0.26, ms: 130 };
+  const FLIP_Y = H - 132;                 // the hinge line, low enough to leave room to aim
+  const PIVOT_L = { x: WALL + FLIP.thick / 2, y: FLIP_Y };
+  const PIVOT_R = { x: W - WALL - FLIP.thick / 2, y: FLIP_Y };
+  const FLOOR_Y = H - 16;                 // a last line: below the bats nothing saves the ball
 
   // The ball never travels flatter than this: no endless slide along a wall.
   const MIN_ANGLE = 0.28;
@@ -121,7 +123,7 @@
     const state = {
       pattern: p, bricks: layout(p), balls: BALLS, score: 0, over: false,
       flip: { l: FLIP.rest, r: FLIP.rest }, targets: { l: 0, r: 0 },
-      ball: null, waiting: 0, lost: 0, quiet: 0, nudges: 0
+      ball: null, waiting: 0, lost: 0, quiet: 0, nudges: 0, stall: 0, lastX: null, lastY: null
     };
     serve(state);
     return state;
@@ -129,15 +131,20 @@
 
   // A fresh ball leaves from above a bat, on its way up and inward: the child sees the
   // ball climb into the bricks and understands the flippers sent it there.
-  // A ball can settle into a loop between a wall and a brick and bounce there for ever. Real
-// tables are tilted for exactly this reason; here the table pushes the ball back into play
-// after QUIET_MAX seconds without touching a brick or a bat.
+  // A ball can settle into a loop between a wall and a brick and bounce there for ever, or
+// wedge itself against the end of a bat. Real tables are tilted for exactly this reason;
+// here the table pushes the ball back into play: at once if it has stopped moving (0.9 s),
+// and after QUIET_MAX seconds if it keeps moving but touches nothing.
   const QUIET_MAX = 5;
 
   function nudge(state) {
     const b = state.ball;
     if (!b) return;
     state.nudges += 1;
+    state.stall = 0;
+    state.lastX = null;
+    state.lastY = null;
+    state.quiet = 0;
     // a small, repeatable spread of launches: up and toward the middle
     const spread = [0.36, -0.22, 0.12, -0.4, 0.28][state.nudges % 5];
     const inward = b.x < W / 2 ? 1 : -1;
@@ -157,6 +164,10 @@
       vx: Math.cos(a) * BALL_SPEED, vy: Math.sin(a) * BALL_SPEED
     };
     state.waiting = 400;
+    state.stall = 0;
+    state.lastX = null;
+    state.lastY = null;
+    state.quiet = 0;
   }
 
   function stepFlippers(state, dt) {
@@ -188,20 +199,26 @@
     ball.x = qx + nx * (reach + 0.6);
     ball.y = qy + ny * (reach + 0.6);
     state.quiet = 0;
+    state.stall = 0;
+    state.lastX = null;
     if (state.targets[side]) {
       // a bat in motion throws the ball up the table, slightly inward, so a good save
       // ends up in the bricks and not in a side wall
       ball.vy = -0.85 * BALL_SPEED;
       ball.vx = (side === 'l' ? 0.32 : -0.32) * BALL_SPEED;
     } else {
-      // A bat at rest is a slope, not a trampoline: the ball keeps its slide and loses its
-      // bounce, so it runs down the slope toward the drain. That is what makes flipping
-      // the price of keeping the ball alive, instead of a table that plays itself.
-      const speed = Math.hypot(ball.vx, ball.vy) || BALL_SPEED * 0.5;
+      // A bat at rest is a slope, not a trampoline: the ball loses most of its bounce and
+      // runs down the slope toward the drain. The slide starts from the ball's own speed
+      // (never slower than the bat's slope), so landing on a bat spends the ball's energy
+      // instead of resetting it — while a slow slide still gives a child a moment to flip.
+      const speed = Math.hypot(ball.vx, ball.vy);
+      const slide = Math.max(BALL_SPEED * 0.28, Math.min(BALL_SPEED * 0.5, speed * 0.5));
       const downhill = side === 'l' ? { x: Math.cos(FLIP.rest), y: Math.sin(FLIP.rest) }
                                     : { x: -Math.cos(FLIP.rest), y: Math.sin(FLIP.rest) };
-      ball.vx = downhill.x * speed * 0.62;
-      ball.vy = downhill.y * speed * 0.62;
+      // a slide, not a rattle: never faster than a slow bounce, so the ball visibly runs
+      // down the bat and a child has the moment they need to flip
+      ball.vx = downhill.x * slide;
+      ball.vy = downhill.y * slide;
     }
     return true;
   }
@@ -214,6 +231,18 @@
     if (state.waiting > 0) { state.waiting -= dt * 1000; return { lost: false, broken: 0 }; }
 
     state.quiet += dt;
+    // A ball pinned against a bat has no bounce to be given (the dot product says it is
+    // already leaving), so a stall needs its own valve: barely moving for a moment is
+    // enough for the table to give it a push.
+    const b0 = state.ball;
+    if (b0) {
+      if (state.lastX == null) { state.lastX = b0.x; state.lastY = b0.y; }
+      const moved = Math.abs(b0.x - state.lastX) + Math.abs(b0.y - state.lastY);
+      state.stall = moved < 0.5 ? state.stall + dt : 0;
+      state.lastX = b0.x; state.lastY = b0.y;
+      if (state.stall > 0.9) nudge(state);
+    }
+    // and a ball that keeps moving but touches nothing for five seconds (a corner orbit)
     if (state.quiet > QUIET_MAX) nudge(state);
 
     const ball = state.ball;
@@ -248,8 +277,18 @@
     if (ball.x + BALL_R > W - WALL) { ball.x = W - WALL - BALL_R; Object.assign(ball, offWall(ball, 'x')); }
     if (ball.y - BALL_R < WALL) { ball.y = WALL + BALL_R; Object.assign(ball, offWall(ball, 'y')); }
 
-    // below the bats: the ball is gone
-    if (ball.y - BALL_R > FLOOR_Y) {
+    // The drain is the only way past the bats, so the ball is lost the moment it is
+    // through the gap between the tips — not seventy pixels lower, where it would look
+    // like it vanished. The floor is a second line of defence, in case a ball is ever
+    // below a bat instead of through the drain.
+    const tipL = flipperTip(state, 'l'), tipR = flipperTip(state, 'r');
+    const gap0 = Math.min(tipL.x, tipR.x), gap1 = Math.max(tipL.x, tipR.x);
+    const drainY = Math.max(tipL.y, tipR.y);
+    // The gap is measured from the middle of the two tips, not from a ball's width below
+    // them: a ball that has slid into the gap should drop through, not rattle between the
+    // two rounded ends for a moment first.
+    const throughGap = ball.x > gap0 && ball.x < gap1 && ball.y + BALL_R * 0.5 > drainY;
+    if (throughGap || ball.y - BALL_R > FLOOR_Y) {
       state.balls -= 1; state.lost += 1;
       return { lost: true, broken: 0 };
     }
@@ -293,6 +332,7 @@
         if (state.balls <= 0) { state.over = true; break; }
         serve(state);
       }
+      if (state.bricks.length === 0) { state.over = true; state.cleared = true; break; }
       t += dt;
     }
     return { state, seconds: t, swings };
@@ -405,13 +445,16 @@
       api.save();
     };
 
-    function finishRound() {
+    // Wall of a table cleared: every brick gone is the end of the round, and it says so
+    // before the "out of balls" line can.
+    function finishRound(cleared) {
       if (state.over) return;
       const n = state.score;
       blob.paused = null;                  // a round is never carried over (section 4)
       if (n > blob.progress.best) blob.progress.best = n;
-      api.finish('Manche terminée : ' + n + ' brique' + (n > 1 ? 's' : '') +
-        ' cassée' + (n > 1 ? 's' : '') + '. Ton record : ' + blob.progress.best + '.');
+      const count = n + ' brique' + (n > 1 ? 's' : '') + ' cassée' + (n > 1 ? 's' : '');
+      api.finish((cleared ? 'Table finie ! ' + count : 'Manche terminée : ' + count) +
+        '. Ton record : ' + blob.progress.best + '.');
       stop();
     }
 
@@ -435,9 +478,10 @@
       ctx.strokeStyle = '#c9a96a';
       ctx.lineWidth = 3;
       ctx.strokeRect(WALL, WALL, W - 2 * WALL, H - WALL);
-      // a faint lane line under the drain, so the hole reads as the hole
+      // the hole is drawn just under the drain, so a child sees where a lost ball goes
       ctx.fillStyle = '#3d2410';
-      ctx.fillRect(W / 2 - 22, FLOOR_Y + 4, 44, 6);
+      rr(W / 2 - 16, Math.max(flipperTip(state, 'l').y, flipperTip(state, 'r').y) + 6, 32, 8, 4);
+      ctx.fill();
 
       state.bricks.forEach(b => {
         ctx.fillStyle = b.colour;
@@ -483,9 +527,10 @@
       if (r.broken) paintScore();
       if (r.lost) {
         paintBalls();
-        if (state.balls <= 0) { finishRound(); return; }
+        if (state.balls <= 0) { finishRound(false); return; }
         serve(state);
       }
+      if (state.bricks.length === 0 && state.balls > 0) { draw(); finishRound(true); return; }
       draw();
       raf = requestAnimationFrame(frame);
     }
