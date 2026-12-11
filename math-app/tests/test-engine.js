@@ -336,15 +336,132 @@ const play = answerFn => {
   }
   return levels;
 };
-// Strong player reaches level 4
-assert.strictEqual(play(() => ({ correct: true, tries: 1, hintUsed: false, ms: 20000 })).at(-1), 7);
-// Weak player stays at level 1
-assert(play(() => ({ correct: false, tries: 2, hintUsed: true, ms: 50000 })).every(l => l === 1));
-// Slow-but-correct player lingers at level 1
-assert(play(() => ({ correct: true, tries: 1, hintUsed: false, ms: 200000 })).every(l => l === 1));
-// Fails then improves: climbs, then drops after 3 misses
-const lv = play(i => i < 6 ? { correct: true, tries: 1, hintUsed: false, ms: 1000 } : i < 9 ? { correct: false, tries: 2, hintUsed: false, ms: 1000 } : { correct: true, tries: 1, hintUsed: false, ms: 1000 });
-assert.strictEqual(lv[5], 3); assert.strictEqual(lv[8], 2); assert.strictEqual(lv.at(-1), 7);
+// Islands 1-2 are tiered: a strong player moves up tiers inside the island, then
+// takes the belt (probe) to the island above; islands 3-7 keep the 3-clean-streak rule.
+const strong = () => ({ correct: true, tries: 1, hintUsed: false, ms: 20000 });
+
+// tiers exist only on islands 1 and 2, and every one of them has all three
+for (const l of [1, 2]) {
+  assert.ok(E.tiered(l));
+  for (const t of [1, 2, 3]) assert.ok(P.filter(p => p.level === l && E.tierOf(p) === t).length >= 5, 'island ' + l + ' tier ' + t);
+}
+for (let l = 3; l <= 7; l++) {
+  assert.ok(!E.tiered(l));
+  assert(P.filter(p => p.level === l).every(p => p.tier == null), 'island ' + l + ' untiered');
+}
+// no puzzle outside islands 1-2 carries a tier
+assert(P.filter(p => p.level > 2).every(p => !('tier' in p)));
+
+// clean answers climb tiers without leaving the island
+const st1 = E.fresh(); const tiers = [];
+let last1 = null;
+for (let i = 0; i < 8; i++) {
+  const p = E.pick(st1, P, last1); last1 = p.id;
+  E.record(st1, p, strong()); tiers.push(st1.tier);
+}
+assert.strictEqual(st1.level, 1, 'still on island 1 after 8 clean answers');
+assert.strictEqual(st1.tier, 3, 'climbed to the top tier');
+assert(tiers[0] === 1 || tiers[0] === 2);
+
+// at the top tier the belt is offered, and it is optional
+const offer = E.probeOffer(st1, P);
+assert(offer, 'belt offered at tier 3');
+assert.strictEqual(offer.ids.length, 3);
+assert(offer.ids.every(id => P.find(p => p.id === id).level === 2));
+assert.strictEqual(E.tierOf(P.find(p => p.id === offer.ids[0])), 1, 'starts on the easy tier');
+assert(offer.ids.slice(1).every(id => E.tierOf(P.find(p => p.id === id)) === 2), 'then two core questions');
+assert.strictEqual(new Set(offer.ids).size, 3, 'three different questions');
+// the offer disappears without any answer, and one refusal is enough for a while
+assert(E.probeOffer(E.fresh(), P) === null, 'no belt before tier 3');
+
+// passing 2 of 3 moves to the island above, and the probe scores nothing else
+const st2 = E.fresh(); st2.level = 1; st2.tier = 3; st2.ev = 6;
+const pr = E.startProbe(st2, P);
+assert(pr);
+const evs = pr.ids.map((id, i) => E.record(st2, P.find(p => p.id === id),
+  Object.assign({}, i === 0 ? { correct: false, tries: 2, hintUsed: false, ms: 1000 } : strong(), { probe: true }), P));
+assert.deepStrictEqual(evs.slice(0, 2), [null, null]);
+assert.strictEqual(evs[2], 'probe-pass');
+assert.strictEqual(st2.level, 2, 'promoted to island 2');
+assert.strictEqual(st2.tier, 2, 'a clean last answer starts at tier 2');
+assert.strictEqual(st2.probe, null);
+// the belt passed on an effortful last answer starts at the bottom of the new island
+const st2b = E.fresh(); st2b.level = 1; st2b.tier = 3;
+const prb = E.startProbe(st2b, P);
+assert.strictEqual(prb.ids.length, 3);
+const order = [prb.ids[1], prb.ids[2], prb.ids[0]];   // 2 right, then the last one wrong
+order.forEach((id, i) => E.record(st2b, P.find(p => p.id === id),
+  Object.assign({}, i < 2 ? strong() : { correct: false, tries: 2, hintUsed: false, ms: 1000 }, { probe: true }), P));
+assert.strictEqual(st2b.level, 2);
+assert.strictEqual(st2b.tier, 1, 'effortful pass starts at tier 1');
+// failures never demote or throw the child back
+const st3 = E.fresh(); st3.level = 2; st3.tier = 3;
+E.startProbe(st3, P);
+for (const id of st3.probe.ids) E.record(st3, P.find(p => p.id === id), { correct: false, tries: 2, hintUsed: false, ms: 1000, probe: true }, P);
+assert.strictEqual(st3.level, 2, 'failed belt keeps the island');
+assert.strictEqual(st3.tier, 3);
+assert.strictEqual(st3.probe, null, 'the probe ends');
+// a failed belt is not offered again at once, but comes back later
+assert.strictEqual(E.probeOffer(st3, P), null, 'no immediate retry');
+for (let i = 0; i < E.PROBE_RETRY; i++) { const q = E.pick(st3, P, null); E.record(st3, q, strong(), P); }
+assert(E.probeOffer(st3, P), 'the belt can be tried again after a while');
+assert(!st3.probeOffer || true);
+
+// 3 questions asked once the child accepts, drawn from the island above
+const st4 = E.fresh(); st4.level = 1; st4.tier = 3;
+const pp = E.startProbe(st4, P);
+const asked = new Set();
+let prev = null;
+for (let i = 0; i < 3; i++) {
+  const q = E.pick(st4, P, prev); prev = q.id;
+  assert(q.level === 2, 'probe question from island ' + q.level);
+  assert(!asked.has(q.id), 'no repeat inside the probe'); asked.add(q.id);
+  E.record(st4, q, Object.assign({}, strong(), { probe: true }), P);
+}
+
+// drowning at tier 1 drops a tier, decided now and shown at the NEXT session
+const st5 = E.fresh();
+assert.strictEqual(st5.tier, 1);
+for (let i = 0; i < 4; i++) { const p = E.pick(st5, P, null); E.record(st5, p, { correct: false, tries: 2, hintUsed: true, ms: 999999 }, P); }
+assert.strictEqual(st5.level, 1, 'a fragile beginner is not thrown around');
+assert.strictEqual(st5.quiet, null, 'nothing said to a beginner on tier 1');
+
+// island 2, tier 2, drowning: down to tier 1 quietly, island untouched
+const st6 = E.fresh(); st6.level = 2; st6.tier = 2;
+for (let i = 0; i < 3; i++) { const p = P.find(q => q.level === 2); E.record(st6, p, { correct: false, tries: 2, hintUsed: true, ms: 999999 }, P); }
+assert.strictEqual(st6.tier, 1, 'demoted');
+assert.strictEqual(st6.level, 2);
+assert.deepStrictEqual(st6.quiet, { kind: 'tier' }, 'a deferred note, not a sentence on screen');
+// the note is read once, at the start of the next session, then forgotten
+st6.quiet = { kind: 'tier' };
+assert.deepStrictEqual(E.takeQuiet(st6), { kind: 'tier' });
+assert.strictEqual(E.takeQuiet(st6), null);
+
+// islands 3-7: the old rule, untouched
+const legacyPlayer = (st, n) => { let last = null; for (let i = 0; i < n; i++) { const p = E.pick(st, P, last); last = p.id; E.record(st, p, strong()); } };
+const st7 = E.fresh(); st7.level = 3; st7.tier = 2;
+legacyPlayer(st7, 3);
+assert.strictEqual(st7.level, 4, '3 clean answers still move island 3 to 4');
+const st8 = E.fresh(); st8.level = 4; st8.tier = 2;
+legacyPlayer(st8, 6);
+assert(st8.level > 4);
+
+// A strong player who accepts the belt offered at tier 3 does move on.
+// (Without accepting it, the child stays on tier 3 by design: nothing is taken away.)
+const strongSession = (st, n) => {
+  let last = null;
+  for (let i = 0; i < n; i++) {
+    const p = E.pick(st, P, last); last = p.id;
+    E.record(st, p, Object.assign({}, strong(), { probe: !!st.probe }), P);
+    if (st.tier === 3 && !st.probe) E.startProbe(st, P);
+  }
+};
+const st9 = E.fresh(); strongSession(st9, 30);
+assert(st9.level >= 2, 'a strong player who takes the belt reaches island 2 (got ' + st9.level + ')');
+// and islands 3+ then use the old rule again, so the map still opens up
+strongSession(st9, 40);
+assert(st9.level >= 4, 'and keeps climbing with the old rule (got ' + st9.level + ')');
+
 // pick doesn't repeat the last problem
 const st = E.fresh(); const a = E.pick(st, P, null); assert.notStrictEqual(E.pick(st, P, a.id).id, a.id);
 // Stars

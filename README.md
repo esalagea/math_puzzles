@@ -1,6 +1,12 @@
 # Défis maths
 
-A French math-puzzle app for children, shaped as a treasure hunt across 7 islands (CP to "5e et +"). It stays on easy puzzles until the player wins cleanly 3 times in a row, and steps back after 3 misses.
+A French math-puzzle app for children, shaped as a treasure hunt across 7 islands (CP to "5e et +").
+
+**How a child moves on.** Islands 1 and 2 (CP and CE1) are *tiered*: each island's puzzles are sorted easy / core / hard, and the child plays the tier they are on until the evidence says they are ready for the tier above (a right answer is worth 1 to 3 points depending on the tier, a wrong one costs 1 to 2; the bar is 3 points on the easy tier, 5 on the core one, at least two of them earned on the current tier). Wrong answers never wipe the score. At the top tier, the app offers the *ceinture* of the next island: 3 questions from that island, 2 correct wins it. The belt is optional, never demotes, and can be tried again later. A child who slips back is moved down a tier — announced at the start of the next session, never in the middle of the game.
+
+Islands 3 to 7 still use the older rule: 3 clean answers in a row to move up, 3 misses in a row to step back. Clean means right on the first try, without the hint, and not too slow.
+
+The thresholds (3/5 points, 3 questions and 2 correct for the belt, ±4 for a demotion) are deliberate first guesses, to be tuned once children have actually played.
 
 - `math-app/`: the app (plain HTML/CSS/JS, no build step), 363 puzzles across the 7 islands. Serve the folder (for example `python3 -m http.server` inside it) and open `index.html`.
   - `engine.js`: adaptive rules, no DOM.

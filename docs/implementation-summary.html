@@ -75,6 +75,20 @@ ul{padding-left:1.2em}li{margin:4px 0}
 
 <h2 id="progression">2. How a player moves between islands</h2>
 <p>The rules live in <code>engine.js</code>, a pure module with no page code. The player is always on one island and only gets puzzles from that island.</p>
+<p><strong>Islands 1 and 2 (CP, CE1) are tiered.</strong> Their puzzles carry a <code>tier</code> (1 easy, 2 core, 3 hard), and the child moves up and down <em>inside</em> the island before changing island. Islands 3 to 7 keep the original streak rule, described further down.</p>
+
+<h3>Tiers and the belt, on islands 1 and 2</h3>
+<ul>
+<li><strong>The child is always on a tier.</strong> <code>pick()</code> draws from the current tier only: never-seen puzzles first, then seen-but-unsolved, then solved ones, oldest first, never the same puzzle twice in a row.</li>
+<li><strong>Evidence instead of a streak.</strong> Each answer moves a running score <code>ev</code>, kept in <code>[-4, +6]</code>. A clean win is worth <code>min(3, tier)</code> (1 on the easy tier, 3 on the hard one); a right answer that was helped, slow or on the second try is worth 1; a miss costs 1 on the easy tier and 2 above. One mistake never wipes the score.</li>
+<li><strong>Up a tier</strong> when <code>ev ≥ 3</code> on tier 1 or <code>ev ≥ 5</code> on tier 2, <em>and</em> at least 3 questions contributed, <em>and</em> at least 2 of them were on the tier the child is playing. That last condition stops a child from being promoted on the strength of easy questions only. Tier 3 never promotes by itself: the belt does.</li>
+<li><strong>Down a tier</strong> when <code>ev ≤ -4</code>: decided immediately but stored in <code>state.quiet</code> and announced <strong>at the start of the next session</strong>, never in the middle of the game. A child still on tier 1 gets no message at all.</li>
+<li><strong>The belt (ceinture).</strong> At tier 3 the feedback screen offers “Tenter la ceinture de l'île N ?”. Accepting draws <strong>3 questions from the island above</strong>: one easy one, then two core ones. <strong>2 correct out of 3</strong> opens that island. The belt is optional, the hint is disabled during it, a failure never demotes and moves the child nowhere; the offer comes back after 8 more questions, so it can be tried again. A clean last answer starts the new island on tier 2, an effortful pass on tier 1.</li>
+</ul>
+<p class="cap">Why 2 out of 3 and not 2 out of 2: a child who answers half of that island correctly passes 2-of-2 only 25 % of the time, but 2-of-3 half the time; at 70 % the figures are 49 % against 78 %. Two out of three is a fairer gate with the same three questions.</p>
+<p><strong>Calibration.</strong> These numbers (3 and 5 points, ±4, 3 questions and 2 correct, the 8-question retry gap) are first guesses, not measurements. A simulation of children answering at a fixed accuracy on islands 1–2 gives: a 75 % child reaches island 2 after roughly 8 to 30 questions depending on luck, an 85 % child after 8 to 18, and a 55 % child mostly stays on island 1 — which is the intent: the easiest tier is not a waiting room, it is where a child who needs it plays comfortably. All of it should be re-tuned from real play.</p>
+
+<h3>The original rule, still used on islands 3 to 7</h3>
 <div class="fig" role="img" aria-label="Diagram: each answer is either a clean win, a helped or slow win, or a miss. Three clean wins in a row move the player up an island. Two misses in a row show the hint automatically; three misses in a row move the player down an island.">
 <svg viewBox="0 0 900 360" aria-hidden="true" font-family="Nunito,sans-serif">
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5 0 10z" fill="#7a4a1c"/></marker></defs>
@@ -105,13 +119,13 @@ ul{padding-left:1.2em}li{margin:4px 0}
 </g>
 </svg>
 </div>
-<p class="cap">Every answer goes one of three ways. Only clean wins fill the path to the next island.</p>
+<p class="cap">Islands 3 to 7 only. Every answer goes one of three ways; only clean wins fill the path to the next island.</p>
 
-<h3>The exact rules</h3>
+<h3>The exact rules (islands 3 to 7)</h3>
 <ul>
 <li><strong>Two tries per puzzle.</strong> A wrong first try shows “Presque ! Réessaie.”. A wrong second try ends the puzzle and shows the answer and the explanation.</li>
 <li><strong>Clean win</strong> means right on the first try, without opening the hint, and faster than 2× the island's typical time (table below). It adds 1 to <code>streak</code>.</li>
-<li><strong>Helped or slow win</strong> (second try, hint opened, or too slow): the puzzle counts as solved and earns stars, but <code>streak</code> does not change. It is not reset either. The feedback says: “Le chemin avance quand tu trouves du premier coup, sans la boussole.”</li>
+<li><strong>Helped or slow win</strong> (second try, hint opened, or too slow): the puzzle counts as solved and earns stars, but <code>streak</code> does not change. It is not reset either.</li>
 <li><strong>Miss:</strong> <code>streak</code> goes back to 0 and <code>missStreak</code> goes up by 1. Any win sets <code>missStreak</code> back to 0.</li>
 <li><strong>Up:</strong> when <code>streak</code> reaches <code>NEED = 3</code>, the player moves to the next island that has puzzles, and both counters reset. A gold “Cap sur l'île N !” banner appears. On the last island, <code>streak</code> stays at 3 and the chest on the path turns gold.</li>
 <li><strong>Auto hint:</strong> with <code>missStreak ≥ 2</code>, the next puzzle opens with the hint already shown. It counts as a hint used, so that puzzle cannot be a clean win and earns at most 2 stars.</li>
@@ -121,7 +135,7 @@ ul{padding-left:1.2em}li{margin:4px 0}
 </ul>
 
 <h3>Which puzzle comes next</h3>
-<p>From the current island only: first puzzles never seen, then puzzles seen but never solved, then solved ones, the oldest seen first. The same puzzle never comes twice in a row (unless the island has only one). There is no randomness, and solved puzzles do come back once an island is exhausted.</p>
+<p>From the current island only — and, on islands 1 and 2, from the current tier. First puzzles never seen, then puzzles seen but never solved, then solved ones, the oldest seen first. The same puzzle never comes twice in a row (unless the island or tier has only one). There is no randomness, and solved puzzles do come back once the pool is exhausted. While a belt is being attempted, the three probe questions are drawn in order instead.</p>
 
 <h3>Per-island numbers</h3>
 <div class="scroll">
@@ -263,6 +277,8 @@ ul{padding-left:1.2em}li{margin:4px 0}
 <p><code>check()</code> parses <code>entier</code> answers as whole numbers (spaces ignored) and compares <code>choix</code> answers exactly. There are no decimal, fraction, multi-value or grid answers yet.</p>
 <h3>Saved state</h3>
 <pre class="card"><code>localStorage["ffjm-proto-v1"] = { v: 1, level, streak, missStreak, turn, stars, keypad,
+  tier, ev, evQ, evTier,          // islands 1-2: tier 1-3, evidence score, its two counters
+  probe, probeAsked, quiet,       // a belt in progress, islands already offered, a note for next time
   history: { [id]: { tries, correct, hintUsed, solved, lastSeen, ms, bestStars } } }</code></pre>
 
 <h2 id="content">6. The puzzles</h2>
@@ -273,7 +289,7 @@ ul{padding-left:1.2em}li{margin:4px 0}
 <li><strong>13 puzzles come from the FFJM 2025 semi-final</strong>, from PDFs the user supplied, with answers checked against the official solutions and by brute force. Some were reworded to fit a single answer: a count instead of a list, “the smallest of two solutions”, or the first of two numbers. “Pairs et impairs” became a multiple-choice question, and two figures were redrawn.</li>
 <li><strong>Left out from that paper:</strong> Équi-cercles, Sudoku-gommettes and Carré de carrés (they need grid input), Carré et trapèzes (decimal answer 9,62), and Les boîtes à nombres (not yet verified).</li>
 <li><strong>Copyright:</strong> the FFJM texts are fine for home use, but would need FFJM's permission, or removal, before any public release.</li>
-<li>Puzzles were reassigned to school years by judgement.</li>
+<li>Puzzles were reassigned to school years by judgement. The 132 puzzles of islands 1 and 2 also carry a <code>tier</code> (1 easy, 2 core, 3 hard), also by judgement: island 1 has 40/26/21 and island 2 has 12/15/18.</li>
 <li><strong>120 more puzzles, 20 on each of islands 1 to 6</strong> (island 7 kept its 27 original puzzles at the time). Every one has a hand-drawn SVG figure and a short statement, built from a small toolkit: number tiles and sequences, ten-frames and dot arrays, fractions as bars and pies, bar charts, clock faces, place-value tables, money, labelled polygons with angles, cubes and pavés, a rule, a number line, and two-column data tables. Island 1 (CP) now has 69 puzzles, so its board on the map is grouped by theme.</li>
 <li><strong>120 mental-calculation cards</strong> (“calcul mental”, theme <code>mental_math</code>) built on the skill list of the <em>Ceintures de calcul mental 5e</em> booklet by Sébastien COGEZ (CC BY-NC-SA 3.0 FR): tables, ×10/100/1000 and ÷10/100/1000, 10-50 %, conversions (L, m, g, m²), +9/19/29 and +11/21/31, doubling/halving, integer division with quotient and remainder, divisors, ×5/25/50, ×9/19/29, ×11/12/21/22, clever multiplications, complements to the next ten, framing a fraction, equal fractions, comparing decimals and orders of magnitude. The belts are spread over the islands: the 5e material dominates island 7 (34 cards), the easy belts sit lower. The cards are not page scans: each one is one line of calculation plus a small hand-drawn figure (place-value tiles, number tiles, a bar of fractions, packs of dots, a fraction panel), so the booklet's licence credit is a credit for the skills, not copied artwork.</li>
 <li><strong>30 more calcul-mental cards for CP and CE1</strong> (15 on island 1, 15 on island 2), made for those two levels: dice and dominoes to add, bundles of ten, a clock face, a pan balance, a shopping note, a garden to walk around, a grid of tiles, a staircase of numbers, a “halve the marbles” picture. Every one is a drawing first: the statement is 45 characters at most, often four or five words, and the answer is a whole number on the keypad (the two clock cards use three choices). To keep the young islands from being flooded, a few easy cards from the higher belts moved up a level, so island 1 now holds 20 mental-maths cards and island 2 holds 16.</li>
@@ -656,8 +672,10 @@ ul{padding-left:1.2em}li{margin:4px 0}
 <div class="card warn">
 <ul>
 <li><strong>Nobody has seen the pages render from this side.</strong> The builder cannot view the browser, so all layout checks were done by reading the code. The users reported once that they could not see the map (when it sat on the home screen); it was then moved behind the header icon, and that version has not been confirmed either.</li>
-<li><strong>The JavaScript tests have never run</strong>, because Node is not installed on the machine. A test script exists in the session's scratch folder: data checks, answer checks, and player simulations (strong, weak, slow, mixed) plus star tests. Puzzle data and answers were checked in Python instead.</li>
+<li><strong>The JavaScript tests have never run on the user's own machine</strong>; they run in this session's checkout (<code>node math-app/tests/test-engine.js</code>: format and answer checks, the tier machine, the belt, the old streak rule, star tests, plus jsdom play-throughs of the interface). Puzzle data and answers were checked in Python instead.</li>
 <li>The English explainer page made earlier is out of date: it predates stars, the map, the keypad, confetti and the island changes.</li>
+<li><strong>The tier thresholds are guesses.</strong> 3 and 5 evidence points, ±4, 3 belt questions with 2 correct, and the 8-question retry gap were chosen by reasoning and a simulation, not measured on children. They live at the top of <code>engine.js</code> and are meant to be tuned after a few real sessions.</li>
+<li><strong>The tiers themselves are a judgement call.</strong> The 132 puzzles of islands 1–2 were sorted easy / core / hard by reading them, not by measuring how often children solve them.</li>
 <li>Progress is per device only, with no accounts, no sync and no multiple players on one device.</li>
 <li>The puzzle order is fixed (no shuffling), and timing counts from when the puzzle appears, including any reading time.</li>
 <li>Stars can be farmed by replaying solved puzzles once an island is exhausted.</li>
@@ -670,7 +688,8 @@ ul{padding-left:1.2em}li{margin:4px 0}
 <li><strong>More CP–CM2 puzzles</strong>, CP first. A target of 10 or more per island would avoid early repeats.</li>
 <li><strong>Richer answer types</strong> to admit more FFJM puzzles: decimals, two numbers, “how many solutions + one solution”, and grid filling.</li>
 <li><strong>Star rules:</strong> fewer or no stars for re-solving, use <code>bestStars</code>, and a bigger celebration for a perfect answer or reaching a new island.</li>
-<li><strong>Adaptivity tuning:</strong> per-island typical times based on real play, a softer first island, or a quick placement test so older players need not start at CP.</li>
+<li><strong>Adaptivity tuning:</strong> measure the tier thresholds on real play and move the numbers, per-island typical times, or a quick placement test so older players need not start at CP.</li>
+<li><strong>Extend the tiers past island 2</strong> (CE2 and up) once the CP/CE1 version has been played: the same code path only needs a <code>tier</code> on the puzzles and an entry in <code>TIERED</code>.</li>
 <li><strong>Multiple player profiles</strong> on one device, and a parent view.</li>
 <li><strong>Android:</strong> wrap with Capacitor (<code>npx cap init</code>, files in <code>www/</code>, <code>npx cap add android</code>) and check the keypad, fonts offline (bundle Chewy and Nunito) and storage.</li>
 <li>Small ideas offered and not yet taken up: varied phrases or a name for the pirate, and an updated explainer.</li>
