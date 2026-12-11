@@ -58,7 +58,7 @@ ul{padding-left:1.2em}li{margin:4px 0}
 <body>
 <div class="wrap">
 <h1>Défis maths: what is built so far</h1>
-<p class="lede">A French math-puzzle app for children, shaped as a treasure hunt across 7 islands (CP to “5e et +”). It adapts to the player: it stays on easy puzzles until the player wins cleanly three times in a row, and steps back after three misses. It is a working web prototype with 83 puzzles, meant to become an Android app later.</p>
+<p class="lede">A French math-puzzle app for children, shaped as a treasure hunt across 7 islands (CP to “5e et +”). It adapts to the player: it stays on easy puzzles until the player wins cleanly three times in a row, and steps back after three misses. It is a working web prototype with 103 puzzles, meant to become an Android app later.</p>
 <p class="meta">Status as of 11 December 2026. Written as a handover brief, so another assistant can discuss next steps. Built for home use by a parent and an 11-year-old co-designer (Emma), who sets most product requirements.</p>
 <p><button class="copy" type="button" id="copy">Copy this brief as text</button> <span class="meta" id="copied" aria-live="polite"></span></p>
 <nav class="scroll" aria-label="Sections">
@@ -127,7 +127,7 @@ ul{padding-left:1.2em}li{margin:4px 0}
 <div class="scroll">
 <table class="stack">
 <thead><tr><th>Island</th><th>Name</th><th>Year</th><th class="n">Puzzles</th><th class="n">From FFJM</th><th class="n">Typical time</th><th class="n">Clean if under</th><th class="n">Max stars</th></tr></thead>
-<tbody><tr><td>1</td><td>Mousse</td><td>CP</td><td class="n">7</td><td class="n">0</td><td class="n">60 s</td><td class="n">120 s</td><td class="n">3</td></tr><tr><td>2</td><td>Explorateur</td><td>CE1</td><td class="n">9</td><td class="n">1</td><td class="n">75 s</td><td class="n">150 s</td><td class="n">6</td></tr><tr><td>3</td><td>Capitaine</td><td>CE2</td><td class="n">9</td><td class="n">2</td><td class="n">90 s</td><td class="n">180 s</td><td class="n">9</td></tr><tr><td>4</td><td>Corsaire</td><td>CM1</td><td class="n">10</td><td class="n">2</td><td class="n">120 s</td><td class="n">240 s</td><td class="n">12</td></tr><tr><td>5</td><td>Légende</td><td>CM2</td><td class="n">11</td><td class="n">1</td><td class="n">150 s</td><td class="n">300 s</td><td class="n">15</td></tr><tr><td>6</td><td>Amiral</td><td>6e</td><td class="n">10</td><td class="n">1</td><td class="n">180 s</td><td class="n">360 s</td><td class="n">18</td></tr><tr><td>7</td><td>Roi des mers</td><td>5e et +</td><td class="n">27</td><td class="n">6</td><td class="n">240 s</td><td class="n">480 s</td><td class="n">21</td></tr></tbody>
+<tbody><tr><td>1</td><td>Mousse</td><td>CP</td><td class="n">27</td><td class="n">0</td><td class="n">60 s</td><td class="n">120 s</td><td class="n">3</td></tr><tr><td>2</td><td>Explorateur</td><td>CE1</td><td class="n">9</td><td class="n">1</td><td class="n">75 s</td><td class="n">150 s</td><td class="n">6</td></tr><tr><td>3</td><td>Capitaine</td><td>CE2</td><td class="n">9</td><td class="n">2</td><td class="n">90 s</td><td class="n">180 s</td><td class="n">9</td></tr><tr><td>4</td><td>Corsaire</td><td>CM1</td><td class="n">10</td><td class="n">2</td><td class="n">120 s</td><td class="n">240 s</td><td class="n">12</td></tr><tr><td>5</td><td>Légende</td><td>CM2</td><td class="n">11</td><td class="n">1</td><td class="n">150 s</td><td class="n">300 s</td><td class="n">15</td></tr><tr><td>6</td><td>Amiral</td><td>6e</td><td class="n">10</td><td class="n">1</td><td class="n">180 s</td><td class="n">360 s</td><td class="n">18</td></tr><tr><td>7</td><td>Roi des mers</td><td>5e et +</td><td class="n">27</td><td class="n">6</td><td class="n">240 s</td><td class="n">480 s</td><td class="n">21</td></tr></tbody>
 </table>
 </div>
 
@@ -161,7 +161,7 @@ ul{padding-left:1.2em}li{margin:4px 0}
 <tr><td><code>engine.js</code></td><td>Pure logic with no DOM; runs in the browser (<code>window.Engine</code>) or Node. Constants <code>MAX_LEVEL = 7</code>, <code>NEED = 3</code>, <code>DROP_AFTER = 3</code>, <code>TYPICAL_MS</code>. Functions <code>fresh, load, save, reset, step, settle, pick, check, starsFor, autoHint, record, stats</code>.</td></tr>
 <tr><td><code>app.js</code></td><td>All screens, the keypad, the SVG map and meter, confetti and pirate, storage with an in-memory fallback. Fetches <code>problems.json</code> at start.</td></tr>
 <tr><td><code>style.css</code></td><td>The treasure theme, a single light palette.</td></tr>
-<tr><td><code>problems.json</code></td><td>83 puzzles, one JSON record per line.</td></tr>
+<tr><td><code>problems.json</code></td><td>103 puzzles, one JSON record per line.</td></tr>
 </tbody></table>
 </div>
 <h3>Puzzle record</h3>
@@ -176,17 +176,18 @@ ul{padding-left:1.2em}li{margin:4px 0}
 
 <h2 id="content">6. The puzzles</h2>
 <div class="key"><span>Original puzzles</span><span class="g">From the FFJM 2025 semi-final</span></div>
-<div class="card"><div class="brow"><b>1 · CP</b><span class="track"><span style="width:26%"><i style="width:0%"></i></span></span><em>7</em></div><div class="brow"><b>2 · CE1</b><span class="track"><span style="width:33%"><i style="width:11%"></i></span></span><em>9</em></div><div class="brow"><b>3 · CE2</b><span class="track"><span style="width:33%"><i style="width:22%"></i></span></span><em>9</em></div><div class="brow"><b>4 · CM1</b><span class="track"><span style="width:37%"><i style="width:20%"></i></span></span><em>10</em></div><div class="brow"><b>5 · CM2</b><span class="track"><span style="width:41%"><i style="width:9%"></i></span></span><em>11</em></div><div class="brow"><b>6 · 6e</b><span class="track"><span style="width:37%"><i style="width:10%"></i></span></span><em>10</em></div><div class="brow"><b>7 · 5e et +</b><span class="track"><span style="width:100%"><i style="width:22%"></i></span></span><em>27</em></div></div>
+<div class="card"><div class="brow"><b>1 · CP</b><span class="track"><span style="width:100%"><i style="width:0%"></i></span></span><em>27</em></div><div class="brow"><b>2 · CE1</b><span class="track"><span style="width:33%"><i style="width:11%"></i></span></span><em>9</em></div><div class="brow"><b>3 · CE2</b><span class="track"><span style="width:33%"><i style="width:22%"></i></span></span><em>9</em></div><div class="brow"><b>4 · CM1</b><span class="track"><span style="width:37%"><i style="width:20%"></i></span></span><em>10</em></div><div class="brow"><b>5 · CM2</b><span class="track"><span style="width:41%"><i style="width:9%"></i></span></span><em>11</em></div><div class="brow"><b>6 · 6e</b><span class="track"><span style="width:37%"><i style="width:10%"></i></span></span><em>10</em></div><div class="brow"><b>7 · 5e et +</b><span class="track"><span style="width:100%"><i style="width:22%"></i></span></span><em>27</em></div></div>
 <ul>
 <li><strong>Originals</strong> were written for this app, in the FFJM spirit, and every answer was checked by a small Python script (brute force for the logic and counting ones).</li>
 <li><strong>13 puzzles come from the FFJM 2025 semi-final</strong>, from PDFs the user supplied, with answers checked against the official solutions and by brute force. Some were reworded to fit a single answer: a count instead of a list, “the smallest of two solutions”, or the first of two numbers. “Pairs et impairs” became a multiple-choice question, and two figures were redrawn.</li>
 <li><strong>Left out from that paper:</strong> Équi-cercles, Sudoku-gommettes and Carré de carrés (they need grid input), Carré et trapèzes (decimal answer 9,62), and Les boîtes à nombres (not yet verified).</li>
 <li><strong>Copyright:</strong> the FFJM texts are fine for home use, but would need FFJM's permission, or removal, before any public release.</li>
-<li>Puzzles were reassigned to school years by judgement. Island 1 (CP) is the thinnest, with 7 puzzles, and is the stated priority for new content.</li>
+<li>Puzzles were reassigned to school years by judgement.</li>
+<li><strong>20 new CP puzzles</strong> (ids <code>cp-*</code>) were added to island 1, which is now the joint-largest island with 27 puzzles. They are drawn entirely with SVG: number tiles and sequences, a number line, tens-and-units rods, dice, a pan balance, a ten-frame, crossed-out counters, euro notes and coins, a clock face, a polygon with marked vertices, a tiled garden and an album of stamps. The statements and the hints are one line each (60 characters at most), so the picture carries the question; each one still has a short worked explanation.</li>
 </ul>
 
 <h2 id="list">7. Full puzzle list</h2>
-<p class="meta">Generated from <code>problems.json</code>. “(figure)” marks puzzles that come with a drawing.</p>
+<p class="meta">Generated from <code>problems.json</code>. “(figure)” marks puzzles that come with a drawing; all 20 <code>cp-*</code> puzzles have one.</p>
 <div class="scroll">
 <table class="stack">
 <thead><tr><th>Island</th><th>Id and title</th><th>Theme</th><th>Statement</th><th>Answer</th><th>Type</th><th>Source</th></tr></thead>
@@ -198,6 +199,26 @@ ul{padding-left:1.2em}li{margin:4px 0}
 <tr><td>1 · CP</td><td><code>n1-pair</code><br>Le nombre pair</td><td>nombres</td><td>Lequel de ces nombres est pair ?</td><td class="ans">18</td><td>choice: 7 / 13 / 18 / 21</td><td>original</td></tr>
 <tr><td>1 · CP</td><td><code>n1-formes</code><br>Ronds et carrés</td><td>géométrie</td><td>Sur ce dessin, il y a des ronds et des carrés. Combien de formes en tout ? (figure)</td><td class="ans">7</td><td>number</td><td>original</td></tr>
 <tr><td>1 · CP</td><td><code>n1-mystere</code><br>Le nombre caché</td><td>logique</td><td>Je pense à un nombre. Si j&#x27;ajoute 4, j&#x27;obtiens 10. À quel nombre est-ce que je pense ?</td><td class="ans">6</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-suite2</code><br>La suite</td><td>nombres</td><td>Quel nombre dans la case ? (figure)</td><td class="ans">19</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-ligne</code><br>La ligne</td><td>nombres</td><td>Quel nombre se cache sur la ligne ? (figure)</td><td class="ans">33</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-entre</code><br>Entre les deux</td><td>nombres</td><td>Quel nombre se cache entre les deux ? (figure)</td><td class="ans">29</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-dizunit</code><br>Les crayons</td><td>nombres</td><td>Combien de crayons en tout ? (figure)</td><td class="ans">47</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-2chiffres</code><br>Le plus grand</td><td>nombres</td><td>Écris le plus grand nombre possible. (figure)</td><td class="ans">83</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-double</code><br>Le double</td><td>nombres</td><td>Quel est le double de 9 ? (figure)</td><td class="ans">18</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-moitie</code><br>La moitié</td><td>nombres</td><td>Partage en deux tas égaux. (figure)</td><td class="ans">8</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-plus10</code><br>Plus dix</td><td>nombres</td><td>Ajoute 10. Quel nombre trouves-tu ? (figure)</td><td class="ans">56</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-deuxdes</code><br>Les deux dés</td><td>nombres</td><td>Combien de points en tout ? (figure)</td><td class="ans">9</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-grand</code><br>Le plus grand nombre</td><td>logique</td><td>Quel est le plus grand ? (figure)</td><td class="ans">81</td><td>choice: 79 / 81 / 78</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-balance</code><br>La balance</td><td>logique</td><td>La balance est en équilibre. Quel nombre manque ? (figure)</td><td class="ans">2</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-tenframe</code><br>Les cases vides</td><td>dénombrement</td><td>Combien de cases vides ? (figure)</td><td class="ans">3</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-moins</code><br>Les billes perdues</td><td>nombres</td><td>4 billes sont barrées. Combien en reste-t-il ? (figure)</td><td class="ans">11</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-billets</code><br>La tirelire</td><td>nombres</td><td>Combien d’euros en tout ? (figure)</td><td class="ans">32</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-partage</code><br>Le partage</td><td>dénombrement</td><td>Partage les pièces entre les 3 sacs. Combien par sac ? (figure)</td><td class="ans">4</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-etoiles</code><br>Les étoiles</td><td>dénombrement</td><td>Combien d’étoiles ? (figure)</td><td class="ans">12</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-cotes</code><br>Les côtés</td><td>géométrie</td><td>Combien de côtés a cette figure ? (figure)</td><td class="ans">6</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-perimetre</code><br>Le tour du jardin</td><td>géométrie</td><td>Fais le tour du jardin. Combien de petits côtés ? (figure)</td><td class="ans">16</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-heure</code><br>Quelle heure ?</td><td>nombres</td><td>Quelle heure est-il ? (figure)</td><td class="ans">4 h</td><td>choice: 3 h / 4 h / 5 h</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>cp-paquets</code><br>L’album</td><td>dénombrement</td><td>30 images, 10 par page. Combien de pages ? (figure)</td><td class="ans">3</td><td>number</td><td>original</td></tr>
 <tr><td>2 · CE1</td><td><code>n1-pattes</code><br>Dans la cour</td><td>nombres</td><td>Dans la cour de la ferme, il y a 3 poules et 2 chats. Combien de pattes en tout ?</td><td class="ans">14</td><td>number</td><td>original</td></tr>
 <tr><td>2 · CE1</td><td><code>n2-triangles</code><br>Les triangles</td><td>géométrie</td><td>Combien de triangles vois-tu sur ce dessin ? (figure)</td><td class="ans">3</td><td>number</td><td>original</td></tr>
 <tr><td>2 · CE1</td><td><code>n2-chaussettes</code><br>Les chaussettes</td><td>logique</td><td>Dans un tiroir tout noir, il y a des chaussettes rouges et des chaussettes bleues, bien mélangées. Combien faut-il en prendre, au minimum, pour être sûr d&#x27;avoir deux chaussettes de la même couleur ?</td><td class="ans">3</td><td>number</td><td>original</td></tr>
