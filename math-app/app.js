@@ -508,12 +508,15 @@
   function confirmThenPlay(g) {
     if (state.stars < g.price) return;
     const page = app.querySelector('.page');
+    // One panel at a time: asking again replaces the question instead of stacking it.
+    page.querySelectorAll('.gm-confirm').forEach(n => n.remove());
     const asked = el('div', 'gm-confirm pop');
     asked.append(el('p', null, g.name + ' : une manche coûte ' + g.price + ' étoiles.' +
       ' Il t’en restera ' + (state.stars - g.price) + '.'));
     const row = el('div', 'row');
     row.append(btn('Oui, je joue !', '', () => { asked.remove(); payAndPlay(g); }),
       btn('Non, plus tard', 'alt', () => asked.remove()));
+    asked.addEventListener('gm-close', () => asked.remove());
     asked.append(row);
     page.append(asked);
     row.querySelector('button').focus({ preventScroll: true });
@@ -550,7 +553,7 @@
         done.append(el('p', null, text));
         const row = el('div', 'row');
         row.append(
-          btn('Rejouer · ' + g.price + ' ★', '', () => confirmThenPlay(g)),
+          btn('Rejouer · ' + g.price + ' ★', '', () => { gamesRoom(); confirmThenPlay(g); }),
           btn('Retour aux jeux', 'alt', gamesRoom),
           btn('Retour aux énigmes', 'alt', home));
         const replay = row.querySelector('button');
