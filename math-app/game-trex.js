@@ -21,22 +21,29 @@
   const W = 480, H = 200;
   const GROUND = 168;                                  // the ground line
   const DINO = { x: 56, w: 42, h: 46 };
-  const PHYSICS = { vy: -540, g: 1750, boost: 800, boostMs: 160 };   // ~82 px jump, ~0.62 s
-  const FULL_SPEED_MS = 75000;                         // the run reaches top speed after 75 s
+  const PHYSICS = { vy: -540, g: 1400, boost: 600, boostMs: 160 };   // ~104 px jump, ~0.77 s
+  const START_SPEED = 120;                             // px/s: a quiet walking pace
+  const TOP_SPEED = 460;                               // px/s: only a very long run gets here
+  const FULL_SPEED_MS = 240000;                        // four minutes of play to get there
 
   // Forgiving: a child who just about clears a cactus should clear it.
-  const HITBOX = { dino: 7, ob: 5 };
+  const HITBOX = { dino: 9, ob: 5 };
 
   function fresh() {
     return { v: STATE_V, best: 0 };                    // progress only: the best run ever
   }
 
-  // Speed drifts up with the length of the run; this is the only difficulty dial.
-  function speedAt(ms) { return 200 + 180 * Math.min(1, ms / FULL_SPEED_MS); }
+  // Speed climbs with the length of the run, slowly at first; this is the only difficulty
+  // dial. It never jumps: between two cacti the child always gets a slightly faster pace.
+  function speedAt(ms) {
+    const k = Math.min(1, ms / FULL_SPEED_MS);
+    return START_SPEED + (TOP_SPEED - START_SPEED) * k * k;   // slow start, steady climb
+  }
 
   // Cacti are spaced in SECONDS, not pixels, so a faster run never asks for a jump the
   // dino cannot make: one jump lasts ~0.6 s, and the gap never drops below 0.8 s.
-  function gapAt(ms) { return speedAt(ms) * (1.5 - 0.7 * Math.min(1, ms / FULL_SPEED_MS)); }
+  // Gaps also close as the run goes on, but never below 0.8 s: one jump lasts ~0.6 s.
+  function gapAt(ms) { return speedAt(ms) * (1.7 - 0.9 * Math.min(1, ms / FULL_SPEED_MS)); }
 
   // Axis-aligned overlap, with each shape shrunk a little.
   function hits(dino, ob) {
@@ -52,8 +59,9 @@
     '<circle cx="158" cy="30" r="12" fill="#ffd23f"/>' +
     '<path d="M20 94h160" stroke="#c9a96a" stroke-width="4" stroke-linecap="round"/>' +
     '<g fill="#5b8c3f">' +
-    '<rect x="126" y="58" width="14" height="36" rx="6"/>' +
-    '<rect x="118" y="68" width="8" height="16" rx="4"/><rect x="140" y="64" width="8" height="16" rx="4"/>' +
+    '<rect x="122" y="40" width="22" height="54" rx="8"/>' +
+    '<rect x="104" y="58" width="22" height="9" rx="4.5"/><rect x="104" y="44" width="9" height="22" rx="4.5"/>' +
+    '<rect x="140" y="68" width="22" height="9" rx="4.5"/><rect x="153" y="52" width="9" height="24" rx="4.5"/>' +
     '</g>' +
     '<g fill="#7a4a1c">' +
     '<rect x="46" y="48" width="34" height="26" rx="11"/>' +
@@ -68,10 +76,12 @@
   // A real view of a run: hearts, score, ground, the dino in the air, a cactus.
   const snapshot = '<svg viewBox="0 0 320 200" aria-hidden="true" class="gm-shotsvg" xmlns="http://www.w3.org/2000/svg">' +
     '<rect width="320" height="200" rx="16" fill="#fdf0d2"/>' +
-    '<g fill="#e2412f"><path d="M16 22c-4-4-11 0-8 5l8 7 8-7c3-5-4-9-8-5z"/>' +
-    '<path d="M38 22c-4-4-11 0-8 5l8 7 8-7c3-5-4-9-8-5z"/>' +
-    '<path d="M60 22c-4-4-11 0-8 5l8 7 8-7c3-5-4-9-8-5z"/></g>' +
-    '<text x="304" y="30" text-anchor="end" font-family="Nunito,sans-serif" font-size="15" font-weight="800" fill="#a0612a">7</text>' +
+    '<g fill="#e2412f"><path d="M14 22c-4-4-11 0-8 5l8 7 8-7c3-5-4-9-8-5z"/>' +
+    '<path d="M34 22c-4-4-11 0-8 5l8 7 8-7c3-5-4-9-8-5z"/>' +
+    '<path d="M54 22c-4-4-11 0-8 5l8 7 8-7c3-5-4-9-8-5z"/></g>' +
+    '<circle cx="82" cy="20" r="12" fill="none" stroke="#e2412f" stroke-width="2.5"/>' +
+    '<text x="82" y="26" text-anchor="middle" font-family="Chewy,cursive" font-size="16" fill="#3d2410">3</text>' +
+    '<text x="304" y="34" text-anchor="end" font-family="Nunito,sans-serif" font-size="22" font-weight="800" fill="#a0612a">7</text>' +
     // the dino, in the air: body, head, snout, tail, legs, eye
     '<g fill="#7a4a1c">' +
     '<rect x="98" y="96" width="26" height="20" rx="9"/>' +
@@ -83,8 +93,9 @@
     '<circle cx="128" cy="90" r="2.8" fill="#fdf0d2"/>' +
     // the cactus, waiting
     '<g fill="#5b8c3f">' +
-    '<rect x="204" y="126" width="14" height="44" rx="6"/>' +
-    '<rect x="194" y="138" width="9" height="16" rx="4"/><rect x="219" y="134" width="9" height="18" rx="4"/>' +
+    '<rect x="196" y="104" width="26" height="66" rx="9"/>' +
+    '<rect x="176" y="124" width="26" height="10" rx="5"/><rect x="176" y="110" width="10" height="24" rx="5"/>' +
+    '<rect x="220" y="134" width="26" height="10" rx="5"/><rect x="236" y="118" width="10" height="26" rx="5"/>' +
     '</g>' +
     // the ground and its dashes
     '<path d="M10 170h300" stroke="#c9a96a" stroke-width="4" stroke-linecap="round"/>' +
@@ -133,6 +144,8 @@
     };
     let raf = 0, last = 0, stopped = false;
 
+    // Three hearts, the spent ones greyed out, and the number in a badge: a child who
+    // cannot count the hearts yet still reads "2".
     const paintLives = () => {
       livesEl.textContent = '';
       for (let i = 0; i < LIVES; i++) {
@@ -142,15 +155,39 @@
         h.innerHTML = '<path d="M10 17C4 13 2 10 2 7.5 2 5 4 3 6.5 3c1.5 0 2.7.7 3.5 1.9C10.8 3.7 12 3 13.5 3 16 3 18 5 18 7.5 18 10 16 13 10 17z" fill="currentColor"/>';
         livesEl.append(h);
       }
-      livesEl.setAttribute('aria-label', run.lives + ' vies sur ' + LIVES);
+      const num = el('b', 'gm-lives-n', String(run.lives));
+      num.setAttribute('aria-hidden', 'true');
+      livesEl.append(num);
+      livesEl.setAttribute('aria-label', run.lives + ' vie' + (run.lives > 1 ? 's' : '') + ' sur ' + LIVES);
+      livesEl.classList.toggle('danger', run.lives === 1);
     };
     const paintScore = () => { scoreEl.textContent = run.score + ' franchi' + (run.score > 1 ? 's' : ''); };
 
-    const obstacle = () => {
-      const tall = Math.random() < 0.35;
-      const h = tall ? 46 + Math.random() * 10 : 28 + Math.random() * 8;
-      const w = tall ? 20 + Math.random() * 8 : 16 + Math.random() * 6;
-      return { x: W + 20, y: GROUND - h, w, h };
+    // Big cacti: a tall one (52-58 px) stands above the dino, a short one (40-46 px) is
+    // chest-high. Widths are kept narrow, because the time a cactus takes to pass the dino
+    // must stay shorter than the time one jump spends above its height. The tests check
+    // that rule for every size and speed rather than trusting it.
+    const SHAPES = {
+      tall: () => ({ h: 52 + Math.random() * 6, w: 24 + Math.random() * 6 }),
+      short: () => ({ h: 40 + Math.random() * 6, w: 21 + Math.random() * 6 })
+    };
+    const obstacle = (x, shape) => {
+      const s = SHAPES[shape || (Math.random() < 0.45 ? 'tall' : 'short')]();
+      return { x, y: GROUND - s.h, w: s.w, h: s.h };
+    };
+    // Now and then two narrow cacti stand together: more of them on the road, still one
+    // jump over both.
+    const spawn = () => {
+      if (Math.random() < 0.3) {
+        const a = obstacle(W + 20, 'short');
+        a.w = 16 + Math.random() * 4;
+        run.obstacles.push(a);
+        const b = obstacle(a.x + a.w + 3, 'short');
+        b.w = 16 + Math.random() * 4;
+        run.obstacles.push(b);
+      } else {
+        run.obstacles.push(obstacle(W + 20));
+      }
     };
 
     const dinoBox = () => ({ x: DINO.x, y: GROUND - DINO.h + run.y, w: DINO.w, h: DINO.h });
@@ -163,6 +200,8 @@
 
     function loseLife() {
       run.lives -= 1; run.invuln = 1400;
+      // a short shake, so losing a heart is felt and not just noticed
+      stage.classList.remove('bump'); void stage.offsetWidth; stage.classList.add('bump');
       // The cactus that was hit is behind him now: clear it, so he is not hit twice.
       run.obstacles = run.obstacles.filter(o => o.x > DINO.x + 80);
       paintLives();
@@ -211,14 +250,19 @@
       roundRect(x + 44, y + 18, 4, 2.4, 1.2); ctx.fill();
     }
 
+    // A saguaro: a thick trunk and two arms that grow from the trunk and bend upward,
+    // sized from the cactus itself, so a big cactus looks like a big cactus.
     function drawCactus(o) {
+      const arm = Math.max(7, o.w * 0.28);              // arm thickness
+      const reach = o.w * 0.42;                          // how far an arm sticks out
+      const up = Math.min(o.h * 0.34, 26);               // how far an arm climbs
+      const mid = o.y + o.h * 0.5;
       ctx.fillStyle = '#5b8c3f';
-      roundRect(o.x + o.w * 0.28, o.y, o.w * 0.44, o.h, 5); ctx.fill();
-      const armY = o.y + o.h * 0.42;
-      roundRect(o.x, armY, o.w * 0.4, 7, 3.5); ctx.fill();
-      roundRect(o.x + o.w * 0.6, armY + 8, o.w * 0.4, 7, 3.5); ctx.fill();
-      roundRect(o.x, armY, 7, 16, 3.5); ctx.fill();
-      roundRect(o.x + o.w - 7, armY + 8, 7, 18, 3.5); ctx.fill();
+      roundRect(o.x + o.w * 0.3, o.y, o.w * 0.4, o.h, 6); ctx.fill();          // trunk
+      roundRect(o.x, mid, reach + arm, arm, arm / 2); ctx.fill();              // left arm, out
+      roundRect(o.x, mid - up, arm, up + arm, arm / 2); ctx.fill();            // left arm, up
+      roundRect(o.x + o.w - reach - arm, mid + 9, reach + arm, arm, arm / 2); ctx.fill();
+      roundRect(o.x + o.w - arm, mid + 9 - up, arm, up + arm, arm / 2); ctx.fill();
     }
 
     function draw() {
@@ -265,7 +309,7 @@
 
       // cacti
       run.nextIn -= run.speed * dt;
-      if (run.nextIn <= 0) { run.obstacles.push(obstacle()); run.nextIn = gapAt(run.elapsed) + Math.random() * 70; }
+      if (run.nextIn <= 0) { spawn(); run.nextIn = gapAt(run.elapsed) + Math.random() * 60; }
       const box = dinoBox();
       run.obstacles.forEach(o => { o.x -= run.speed * dt; });
       run.obstacles = run.obstacles.filter(o => {
@@ -346,6 +390,7 @@
   });
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { LIVES, PRICE, speedAt, gapAt, hits, PHYSICS, GROUND, DINO, FULL_SPEED_MS };
+    module.exports = { LIVES, PRICE, speedAt, gapAt, hits, PHYSICS, GROUND, DINO, FULL_SPEED_MS,
+      START_SPEED, TOP_SPEED, HITBOX };
   }
 })(typeof window !== 'undefined' ? window : globalThis);

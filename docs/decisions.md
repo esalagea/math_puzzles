@@ -172,14 +172,24 @@ is one run with three hearts; the run ends when the hearts are gone.
   reaction the child learns. Both end a round without anyone having to watch the clock.
 - **Three hearts, not one mistake.** A child who mistimes once still has a round. Losing
   costs a heart, and the cactus that was hit is cleared so the same mistake is not charged
-  twice.
+  twice. The hearts are **counted out**: three drawn hearts, the spent ones greyed, and the
+  number in a badge beside them — a child who cannot count the hearts yet still reads
+  "2". Losing a heart shakes the board for a quarter second, so it is felt, not missed.
 - **The jump is forgiving.** The hitbox is shrunk on both sides, so a child who *just*
   clears a cactus clears it. A game that punishes the last pixel teaches nothing.
-- **Difficulty is speed, and speed is bounded.** Cacti get faster and closer for 75
-  seconds, then the run stays at that speed: a child can always catch up, and a long run
-  cannot become impossible. Cacti are spaced in *seconds*, not pixels, so a faster run
-  never asks for a jump the dino cannot make (a jump lasts ~0.6 s; the gap never drops
-  below 0.8 s).
+- **Start slow, climb steadily, stop at a ceiling.** The run opens at 120 px/s — roughly
+  two cacti every three seconds — and rises along a gentle curve for four minutes to 460
+  px/s, then holds. There is no step, no level change, no surprise: between two cacti the
+  pace only ever gets a little faster. A child who is improving at the same rate as the
+  game never hits a wall, and the game never becomes impossible either.
+- **Every cactus must be clearable, and that is checked, not hoped.** A cactus is only
+  dangerous while it passes the dino, and one jump spends ~0.65 s above the tallest
+  cactus. Widths are capped so that the worst case (a paired cactus, at the slowest
+  speed) passes in less time than that. The tests sweep the speeds and assert it; a
+  simulated careful player clears 250 s and ~240 cacti, so the ceiling is human.
+- **Cacti are big, and sometimes paired.** A tall one stands above the dino, a short one
+  is chest-high; a fifth of the time two narrow ones stand side by side, which is one
+  jump. Size is what makes them read at a glance; the spacing is what keeps them fair.
 - **It is drawn on a canvas**, in a fixed 480x200 space scaled by CSS: physics in those
   units, so it feels the same on a phone and on a laptop. The tile icon and the snapshot
   stay inline SVG like every other game's.
@@ -203,6 +213,8 @@ sooner.
   adjusted once children have played. Same for the dino's 2 stars and three hearts.
 - Whether the dino ever gets more than cacti (birds to duck, gaps to jump). Not built: one
   obstacle is enough for a first real game.
+- Whether a perfect run should ever end on its own (a finish line, a distance). Today the
+  run only ends when the hearts are gone, which is what "until failure" means.
 
 ---
 
