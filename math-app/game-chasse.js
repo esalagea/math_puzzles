@@ -37,6 +37,30 @@
     '<text x="154" y="54" text-anchor="middle" font-family="Chewy,cursive" font-size="16" fill="#a0612a">7</text>' +
     '</svg>';
 
+
+  // A real snapshot of a round, drawn as an illustration: the clock, the score, and the
+  // grid with the number to catch. Shown in the panel when the child asks to play.
+  const snapshot = '<svg viewBox="0 0 320 200" aria-hidden="true" class="gm-shotsvg" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect width="320" height="200" rx="16" fill="#f6e9c9"/>' +
+    // the round bar: clock and stars
+    '<g transform="translate(16 14)"><circle cx="10" cy="10" r="9" fill="none" stroke="#a0612a" stroke-width="2.5"/>' +
+    '<path d="M10 10V5M10 10l4 3" stroke="#a0612a" stroke-width="2.5" stroke-linecap="round"/></g>' +
+    '<text x="42" y="28" font-family="Nunito,sans-serif" font-size="16" font-weight="800" fill="#a0612a">47 s</text>' +
+    '<text x="304" y="28" text-anchor="end" font-family="Nunito,sans-serif" font-size="16" font-weight="800" fill="#a0612a">★ 6</text>' +
+    // the 3x3 grid, the 9 gold in the middle
+    '<g stroke="#7a4a1c" stroke-width="3">' +
+    '<rect x="16" y="40" width="92" height="46" rx="12" fill="#fff6dc"/><rect x="114" y="40" width="92" height="46" rx="12" fill="#fff6dc"/><rect x="212" y="40" width="92" height="46" rx="12" fill="#fff6dc"/>' +
+    '<rect x="16" y="92" width="92" height="46" rx="12" fill="#fff6dc"/><rect x="114" y="92" width="92" height="46" rx="12" fill="#ffd23f"/><rect x="212" y="92" width="92" height="46" rx="12" fill="#fff6dc"/>' +
+    '<rect x="16" y="144" width="92" height="46" rx="12" fill="#fff6dc"/><rect x="114" y="144" width="92" height="46" rx="12" fill="#fff6dc"/><rect x="212" y="144" width="92" height="46" rx="12" fill="#fff6dc"/>' +
+    '</g>' +
+    '<g font-family="Chewy,cursive" font-size="26" text-anchor="middle" fill="#a0612a">' +
+    '<text x="62" y="73">5</text><text x="160" y="73">8</text><text x="258" y="73">3</text>' +
+    '<text x="62" y="125">2</text><text x="160" y="125" fill="#3d2410">9</text><text x="258" y="125">6</text>' +
+    '<text x="62" y="177">7</text><text x="160" y="177">4</text><text x="258" y="177">1</text>' +
+    '</g>' +
+    '<text x="160" y="20" text-anchor="middle" font-family="Nunito,sans-serif" font-size="13" font-weight="800" fill="#3d2410">Trouve 9</text>' +
+    '</svg>';
+
   function mount(host, api) {
     const blob = api.blob;
     // The room has already charged for this round. Walking away ends it (no resume),
@@ -72,7 +96,7 @@
 
     const paint = () => {
       const left = Math.max(0, Math.ceil(round.left / 1000));
-      timeEl.textContent = '⏱ ' + left + ' s';
+      timeEl.textContent = left + ' s';
       scoreEl.textContent = '★ ' + round.score;
       timeEl.classList.toggle('low', left <= 10);
       cells.forEach((c, i) => {
@@ -131,6 +155,7 @@
     name: 'La chasse aux nombres',
     blurb: 'Trouve le nombre demandé dans la grille.',
     art,
+    snapshot,
     roundText: 'une manche = 60 secondes',
     price: 3,
     fresh,

@@ -142,15 +142,19 @@ through files, it will not get done.
 ## 6b. How the games room looks
 
 **The room is a grid of tiles, and a tile is the game's own picture, its name and its
-price.** The picture — one small inline SVG, declared by the game — is the main thing;
+price. Asking to play shows a second, larger picture: a real snapshot of the game.** The picture — one small inline SVG, declared by the game — is the main thing;
 the text is reduced to a name, a price, and one short line (the record, the round, or how
 many stars are missing). No paragraph per game.
 
 Why: a child who cannot read yet picks a game by looking at it, exactly as with the
 puzzle figures. A card of French prose is a card for the parent, not for the child.
 
-- The picture is declared by the game (`art`), like its price, so adding a game still
-  means editing one file. A game without a picture fails a test.
+- The picture is declared by the game (`art`) and the snapshot too (`snapshot`), like its
+  price, so adding a game still means editing one file. A game without either fails a test.
+- The snapshot is a real view of the game (the clock, the score, the board as it looks),
+  drawn from the game's own palette — not the tile icon enlarged, and not a screenshot of
+  the app. It appears in the panel that asks for the price, so the child sees what the
+  stars buy before paying.
 - The picture must not carry a script, a link, or text that the tile itself already
   shows. It is decoration, not a second copy of the interface.
 - A paused round is marked on the tile ("manche en cours"), and an unaffordable game is

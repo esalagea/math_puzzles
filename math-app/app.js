@@ -502,6 +502,12 @@
     // One panel at a time: asking again replaces the question instead of stacking it.
     page.querySelectorAll('.gm-confirm').forEach(n => n.remove());
     const asked = el('div', 'gm-confirm pop');
+    // A real snapshot of the game, so the child sees what they are buying.
+    if (g.snapshot) {
+      const shot = el('div', 'gm-shot');
+      shot.innerHTML = g.snapshot;
+      asked.append(shot);
+    }
     asked.append(el('p', null, g.name + ' : une manche coûte ' + g.price + ' étoiles.' +
       ' Il t’en restera ' + (state.stars - g.price) + '.'));
     const row = el('div', 'row');
