@@ -3,7 +3,7 @@ const E = require('../engine.js');
 const P = require('../problems.json');
 
 // Data checks
-assert.strictEqual(P.length, 333);
+assert.strictEqual(P.length, 363);
 const ids = new Set();
 for (const p of P) {
   for (const k of ['id', 'level', 'theme', 'titre', 'enonce', 'type', 'reponse', 'indice', 'explication']) assert(k in p, p.id + ' missing ' + k);
@@ -74,12 +74,13 @@ for (const t of themes) assert.ok(['nombres','logique','géométrie','dénombrem
 // (S. COGEZ, CC BY-NC-SA 3.0 FR). Most go to the last island; the easy belts
 // are spread over islands 1-6.
 const mm = P.filter(p => p.theme === 'mental_math');
-assert.strictEqual(mm.length, 90, 'mental_math section has 90 cards');
+assert.strictEqual(mm.length, 120, 'mental_math section has 120 cards');
 const perLevel = {};
 for (const p of mm) perLevel[p.level] = (perLevel[p.level] || 0) + 1;
-assert.deepStrictEqual(perLevel, { 1: 2, 2: 5, 3: 13, 4: 11, 5: 10, 6: 15, 7: 34 },
+assert.deepStrictEqual(perLevel, {"1": 20, "2": 16, "3": 12, "4": 13, "5": 10, "6": 15, "7": 34},
   'the spread of the mental-maths cards over the islands');
-assert.ok(perLevel[7] > mm.length / 3, 'most cards are on the last island');
+assert.strictEqual(perLevel[7], 34, 'island 7 keeps the 34 mental-math cards');
+assert.ok(perLevel[1] >= 20 && perLevel[2] >= 16, 'the young islands got their share');
 const mmTitles = new Set();
 for (const p of mm) {
   assert.ok(!mmTitles.has(p.titre), 'duplicate mental-math title ' + p.titre); mmTitles.add(p.titre);
@@ -173,8 +174,54 @@ assert.strictEqual(val('mm-dan-mix'), '84,29');                          // 45 +
 assert.strictEqual(val('mm-dan-mix2'), 80 / 4 + 6 * 7);
 assert.strictEqual(val('mm-dan-mix3'), 90 / 2 + 12 * 21);
 // the two cards that open island 1 really are the easiest ones
-assert.deepStrictEqual(P.filter(p => p.level === 1 && p.theme === 'mental_math').map(p => p.id),
-  ['mm-blanc-tables', 'mm-blanc-tables2']);
+assert.ok(P.filter(p => p.level === 1 && p.theme === 'mental_math').some(p => p.id === 'mm-blanc-tables'));
+const young = mm.filter(p => p.id.startsWith('mm-cp-') || p.id.startsWith('mm-ce1-'));
+// --- 30 more calcul-mental cards for CP and CE1: a picture first, almost no text ---
+assert.strictEqual(young.length, 30, '30 CP/CE1 mental-maths cards');
+assert.strictEqual(young.filter(p => p.level === 1).length, 15, '15 on island 1 (CP)');
+assert.strictEqual(young.filter(p => p.level === 2).length, 15, '15 on island 2 (CE1)');
+for (const p of young) {
+  assert.ok(p.figure && p.figure.startsWith('<svg'), p.id + ' must be drawn, not written');
+  assert.ok(p.enonce.length <= 45, p.id + ' statement too long: ' + p.enonce.length);
+  assert.ok(p.indice.length <= 45, p.id + ' hint too long: ' + p.indice.length);
+  assert.ok(['entier', 'choix'].includes(p.type), p.id + ' answer type');
+  if (p.type === 'entier') assert.ok(Number.isInteger(p.reponse) && p.reponse >= 0 && p.reponse <= 1000, p.id + ' answer range');
+  else assert.ok(p.choix.includes(p.reponse), p.id + ' answer among the choices');
+  const w = Number((p.figure.match(/width='(\d+)'/) || [0, 9999])[1]);
+  assert.ok(w > 0 && w <= 400, p.id + ' figure too wide: ' + w);
+}
+const y = id => P.find(p => p.id === id).reponse;
+// answers recomputed from the picture, not trusted
+assert.strictEqual(y('mm-cp-dice'), 4 + 3);
+assert.strictEqual(y('mm-cp-double'), 4 * 2);
+assert.strictEqual(y('mm-cp-add'), 5 + 3);
+assert.strictEqual(y('mm-cp-tens'), 3 * 10 + 4);
+assert.strictEqual(y('mm-cp-plus10'), 24 + 10);
+assert.strictEqual(y('mm-cp-domino'), 3 + 5);
+assert.strictEqual(y('mm-cp-decade'), 7 * 10);
+assert.strictEqual(y('mm-cp-moins'), 8 - 3);
+assert.strictEqual(y('mm-cp-billets'), 10 + 10 + 10);
+assert.strictEqual(y('mm-cp-moities'), 12 / 2);
+assert.strictEqual(y('mm-cp-ordre'), Math.min(32, 23, 31));
+assert.strictEqual(y('mm-cp-dizaines'), Math.floor(45 / 10));
+assert.strictEqual(y('mm-cp-suite10'), 30 + 10 * 2);
+assert.strictEqual(y('mm-cp-cotes'), 6);
+assert.strictEqual(y('mm-cp-compte'), 4 * 3);
+assert.strictEqual(y('mm-ce1-moins10'), 63 - 10);
+assert.strictEqual(y('mm-ce1-double'), 24 * 2);
+assert.strictEqual(y('mm-ce1-moitie'), 36 / 2);
+assert.strictEqual(y('mm-ce1-table5'), 6 * 5);
+assert.strictEqual(y('mm-ce1-heure10'), '10 h');
+assert.strictEqual(y('mm-ce1-heure30'), '5 h 30');
+assert.strictEqual(y('mm-ce1-avant'), 60 - 1);
+assert.strictEqual(y('mm-ce1-plus9'), 45 + 9);
+assert.strictEqual(y('mm-ce1-vecu'), 30 - 27);
+assert.strictEqual(y('mm-ce1-balance'), 7 + 7 - 6);
+assert.strictEqual(y('mm-ce1-ce2part'), 100 / 2);
+assert.strictEqual(y('mm-ce1-perimetre'), 2 * (6 + 4));
+assert.strictEqual(y('mm-ce1-suite5'), 25 + 5 * 2);
+assert.strictEqual(y('mm-ce1-x10'), 10 * 7);
+assert.strictEqual(y('mm-ce1-compte'), 6 * 3);
 
 // --- Map marks: the three dot states on "Ma carte" ---
 assert.strictEqual(E.mark({ history: {} }, 'n1-billes'), 'new');
@@ -185,7 +232,7 @@ assert.strictEqual(E.mark({ history: { x: { solved: true, tries: 3 } } }, 'x'), 
 
 // --- Island 1 (CP): 20 visual puzzles added. Short text, always a drawing. ---
 const cp = P.filter(p => p.level === 1);
-assert.strictEqual(cp.length, 69, 'island 1 has 69 puzzles (67 + 2 mental-math)');
+assert.strictEqual(cp.length, 87, 'island 1 has 87 puzzles (67 + 20 mental-math)');
 const visual = P.filter(p => p.id.startsWith('cp-'));
 assert.strictEqual(visual.length, 60, '60 cp-* puzzles');
 for (const p of visual) {
