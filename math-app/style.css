@@ -222,7 +222,8 @@ button.mapbtn{width:52px;padding:0;background:var(--parch);box-shadow:0 5px 0 va
 /* Game 2: le petit dino. The board is a fixed 480x200 stage, scaled by CSS. */
 .gm-trex{display:flex;flex-direction:column;gap:10px;width:100%;max-width:560px}
 .gm-bar .gm-lives{display:flex;align-items:center;gap:5px;color:var(--red)}
-.gm-life{width:26px;height:26px;color:var(--red);transition:color .2s}
+.gm-life{display:inline-flex;width:28px;height:28px;color:var(--red);transition:color .2s}
+.gm-life svg{display:block;width:100%;height:100%}
 .gm-life.gone{color:#d9cba8}
 /* the number of lives, so a child who cannot count the hearts still reads it */
 .gm-lives-n{font:400 22px Chewy,cursive;color:var(--ink);background:#fff6dc;border:2px solid var(--red);
@@ -238,3 +239,13 @@ button.mapbtn{width:52px;padding:0;background:var(--parch);box-shadow:0 5px 0 va
 .gm-trex-hint.bye{opacity:0}
 button.gm-jump{min-height:52px;min-width:140px;font-size:18px}
 .row.centre{justify-content:center}
+/* Game 3: le flipper. A tall 320x420 board, so it is capped and centred: on a phone it
+   fills the width, on a laptop it stays a table rather than a poster. */
+.gm-flip{display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;margin:0 auto}
+.gm-flip .gm-stage{border-color:#3d2410;background:#3d2410;box-shadow:0 5px 0 #d9c39a}
+.gm-flip .gm-canvas{max-height:calc(100vh - 250px);object-fit:contain;margin:0 auto}
+.gm-ball{color:var(--red)}
+.gm-ball.gone{color:#d9cba8}
+.gm-flip .row{gap:10px;margin:0}
+.gm-flip button.gm-jump{min-width:0;flex:1;font-size:16px;min-height:46px}
+.gm-flip .gm-trex-hint{font-size:14px}

@@ -633,6 +633,12 @@ assert.strictEqual(trex.price, 2, 'its price is declared by itself');
 assert(/3 vies/.test(trex.roundText), 'and it says what a round is');
 assert.deepStrictEqual(trex.fresh(), { v: 1, best: 0 }, 'it starts from a clean record');
 assert(trex.art !== trex.snapshot, 'tile icon and snapshot are two drawings');
+// its lives are really drawn: three SVG hearts, in the SVG namespace, with a real viewBox
+// (a createElement('svg') would make an HTML element whose children never draw)
+const trexSrc = require('fs').readFileSync(require('path').join(__dirname, '../game-trex.js'), 'utf8');
+assert(!/createElement\(\s*['"]svg['"]/.test(trexSrc.replace(/\/\/[^\n]*/g, '')), 'the dino never creates an svg as an HTML element');
+assert(/gm-life/.test(trexSrc) && /viewBox/.test(trexSrc), 'the hearts are drawn from markup, with a viewBox');
+assert.strictEqual((trexSrc.match(/gm-life/g) || []).length >= 1, true);
 // the physics: a jump must clear a cactus, and a gap must be jumpable
 assert(T.PHYSICS.vy < 0 && T.PHYSICS.g > 0);
 const airtime = -2 * T.PHYSICS.vy / T.PHYSICS.g;             // seconds in the air
@@ -697,7 +703,7 @@ assert.strictEqual(again.blob.paused.left, 41000, 'the envelope still round-trip
 const appSrc = require('fs').readFileSync(require('path').join(__dirname, '../app.js'), 'utf8');
 assert(!/Reprendre/.test(appSrc), 'no resume button anywhere');
 assert(!/reprends où tu l/.test(appSrc), 'and no promise of a resume');
-['game-chasse.js', 'game-trex.js'].forEach(f => {
+['game-chasse.js', 'game-trex.js', 'game-flipper.js'].forEach(f => {
   const gameSrc = require('fs').readFileSync(require('path').join(__dirname, '../' + f), 'utf8');
   assert(!/blob\.paused\s*=\s*(freshRound|\{)/.test(gameSrc), f + ': a game never stores a round to resume');
   assert(/blob\.paused\s*=\s*null/.test(gameSrc), f + ': it clears the unused slot when a round ends');
@@ -749,6 +755,157 @@ assert(pageHtml.indexOf('id="mapbtn"') < pageHtml.indexOf('id="gamesbtn"'), 'the
 const roomSource = require('fs').readFileSync(require('path').join(__dirname, '../app.js'), 'utf8');
 assert(!/state\.stars\s*-=/.test(roomSource) || /E\.spend/.test(roomSource), 'stars are spent through Engine.spend only');
 assert.strictEqual((roomSource.match(/E\.spend\(/g) || []).length, 1, 'exactly one call site spends stars');
+
+// ---- the third game: le flipper -----------------------------------------------
+// A flipper is physics, so its rules are tested as physics: bounces that are mirrors,
+// a ball that cannot hide or fly off, a table that always ends, and a player who can win.
+const F = require('../game-flipper.js');
+const flip = Games.byId('flipper');
+assert(flip, 'the flipper is registered');
+assert.strictEqual(flip.price, 2, 'its price is declared by itself');
+assert(/3 balles/.test(flip.roundText), 'and it says what a round is');
+assert.deepStrictEqual(flip.fresh(), { v: 1, best: 0 }, 'it starts with a clean record');
+assert.strictEqual(F.BALLS, 3, 'three balls, then the round is over');
+assert(flip.art !== flip.snapshot, 'tile icon and snapshot are two drawings');
+assert(/<svg/.test(flip.art) && /<svg/.test(flip.snapshot) && !/script|onload|href=/i.test(flip.art + flip.snapshot));
+// it is the third game in the room, and the room lists it without new code
+assert.deepStrictEqual(Games.all().map(g => g.id).slice(0, 3), ['chasse-nombres', 'trex', 'flipper']);
+
+// a bounce off a wall is a mirror: same speed, one component flipped
+const bounce = F.offWall({ vx: 200, vy: 120 }, 'x');
+assert.strictEqual(bounce.vx, -200);
+assert.strictEqual(bounce.vy, 120);
+assert(Math.abs(Math.hypot(bounce.vx, bounce.vy) - Math.hypot(200, 120)) < 1e-9, 'and keeps its speed');
+// a ball can never travel flatter than the minimum angle: no endless slide along a wall
+const flat = F.clampFlat({ vx: 235, vy: 0 });
+assert(Math.abs(flat.vy) >= Math.sin(F.MIN_ANGLE) * F.BALL_SPEED - 1e-9, 'a flat ball is lifted');
+assert(Math.abs(Math.hypot(flat.vx, flat.vy) - F.BALL_SPEED) < 1e-6, 'without changing its speed');
+
+// the five patterns are all drawable shapes of a comparable size
+assert.strictEqual(F.PATTERNS.length, 5);
+const sizes = F.PATTERNS.map(p => F.layout(p).length);
+sizes.forEach((n, i) => assert(n >= 14 && n <= 22, F.PATTERNS[i] + ' has ' + n + ' bricks'));
+assert(Math.max(...sizes) - Math.min(...sizes) <= 6, 'no table is twice as long as another');
+F.PATTERNS.forEach(p => F.layout(p).forEach(b => {
+  assert(b.x >= F.WALL && b.x + b.w <= F.W - F.WALL, p + ': bricks stay off the walls');
+  assert(b.y + b.h < F.FLIP_Y - 100, p + ': bricks sit well above the bats');
+}));
+
+// the bats sit inside the table, at rest and raised, and leave a drain between them
+const at = up => { const s = F.startRound('rows'); s.targets = { l: up, r: up }; F.stepFlippers(s, 0.5); return s; };
+[false, true].forEach(up => ['l', 'r'].forEach(side => {
+  const t = F.flipperTip(at(up), side);
+  assert(t.x > F.WALL && t.x < F.W - F.WALL && t.y > 0 && t.y < F.H, 'a bat stays on the table');
+}));
+const rest = at(false);
+assert(F.flipperTip(rest, 'r').x - F.flipperTip(rest, 'l').x > 40, 'the drain between the tips is open');
+assert(F.flipperTip(rest, 'l').y > F.flipperTip(at(true), 'l').y + 40, 'a flip lifts the tip');
+
+// a bat that is not being played stays down: no creeping up on its own
+const idleBat = F.startRound('rows');
+F.stepFlippers(idleBat, 1);
+assert.strictEqual(idleBat.flip.l, F.FLIP.rest);
+assert.strictEqual(idleBat.flip.r, F.FLIP.rest);
+
+// the table keeps its ball: inside the walls, at the same speed, never frozen
+let frames = 0, escaped = 0, drifted = 0, frozenFor = 0, frozen = 0;
+for (let i = 0; i < 40; i++) {
+  const s = F.startRound(F.PATTERNS[i % F.PATTERNS.length]);
+  let px = null, py = null;
+  for (let f = 0; f < 60 * 90 && s.balls > 0; f++) {
+    const wasWaiting = s.waiting > 0;
+    F.advance(s, 1 / 60);
+    const b = s.ball;
+    if (!b) break;
+    frames++;
+    if (b.x < F.WALL - 1 || b.x > F.W - F.WALL + 1 || b.y < F.WALL - 1 || b.y > F.FLOOR_Y + 20) escaped++;
+    if (Math.abs(Math.hypot(b.vx, b.vy) - F.BALL_SPEED) > 3) drifted++;
+    if (wasWaiting || s.waiting > 0) { px = null; continue; }
+    if (px !== null && Math.abs(b.x - px) + Math.abs(b.y - py) < 0.05) {
+      frozenFor++;
+      if (frozenFor > 60) { frozen++; frozenFor = 0; }
+    } else frozenFor = 0;
+    px = b.x; py = b.y;
+  }
+}
+assert(frames > 3000, 'the table really runs');
+assert.strictEqual(escaped, 0, 'no ball leaves the table');
+assert.strictEqual(drifted, 0, 'the ball keeps a constant speed');
+assert.strictEqual(frozen, 0, 'no ball sits still for a second');
+
+// nobody playing means the round ends by itself, within a child's patience
+for (const p of F.PATTERNS) {
+  const r = F.simulate(p, null, 120);
+  assert.strictEqual(r.state.balls, 0, p + ': an untouched table does end');
+  assert(r.seconds < 120, p + ': and it ends in reasonable time');
+}
+
+// a child who watches the ball and lifts the right bat breaks bricks: the game is winnable
+const careful = s => {
+  const b = s.ball;
+  if (!b) return {};
+  const low = b.y > F.FLIP_Y - 70 && b.vy > 0;
+  return { l: low && b.x < F.W / 2 + 25, r: low && b.x > F.W / 2 - 25 };
+};
+const median = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
+const scores = [], noPlay = [];
+for (let i = 0; i < 60; i++) {
+  const p = F.PATTERNS[i % F.PATTERNS.length];
+  scores.push(F.simulate(p, careful, 240).state.score);
+  noPlay.push(F.simulate(p, null, 240).state.score);
+}
+scores.forEach(n => assert(n >= 5, 'a careful player breaks bricks (' + n + ')'));
+assert(scores.some(n => n >= 15), 'and the better tables can be cleared');
+// flipping is what earns the bricks: a table nobody plays stays far behind
+assert(median(scores) >= 3 * median(noPlay),
+  'flipping is worth doing (' + median(scores) + ' vs ' + median(noPlay) + ')');
+
+// a ball can never circle for ever: a table that sees none of its own action for five
+// seconds pushes the ball back into play (a real table is tilted for the same reason)
+assert(F.QUIET_MAX > 0 && F.QUIET_MAX <= 8, 'the table waits a few seconds, not forever');
+// a ball that can only loop: no bricks left, and a ball put back on the same orbit every
+// time the table nudges it, which is what a ball circling in a corner does
+const looped = F.startRound('rows');
+looped.bricks = [];
+looped.ball = { x: 160, y: 200, vx: 0, vy: -F.BALL_SPEED };
+let tLoop = 0;
+while (tLoop < 30 && looped.balls > 0 && !looped.nudges) {
+  F.advance(looped, 1 / 60);
+  tLoop += 1 / 60;
+  if (looped.ball && (looped.ball.y > 300 || looped.ball.vy > 0)) looped.ball = { x: 160, y: 200, vx: 0, vy: -F.BALL_SPEED };
+}
+assert(looped.nudges >= 1, 'a ball that can only loop is nudged, not left bouncing for ever');
+assert(tLoop > F.QUIET_MAX - 1.2 && tLoop < F.QUIET_MAX + 1.2, 'right after the quiet window');
+// until then the ball is left alone: no invisible hands in the first seconds
+const untouched = F.startRound('rows');
+untouched.bricks = [];
+untouched.ball = { x: 160, y: 200, vx: 0, vy: -F.BALL_SPEED };
+F.advance(untouched, F.QUIET_MAX - 1.5);
+assert.strictEqual(untouched.nudges, 0, 'and the table does not interfere early');
+
+// and with the nudge in place, no table left alone can run away
+let worst = 0;
+for (let i = 0; i < 60; i++) {
+  worst = Math.max(worst, F.simulate(F.PATTERNS[i % F.PATTERNS.length], null, 400).seconds);
+}
+assert(worst < 120, 'no untouched table runs away (' + worst.toFixed(0) + ' s)');
+
+// a lost ball is gone: the next one is served, and the round ends on the third
+const three = F.simulate('rows', null, 200);
+assert.strictEqual(three.state.lost, 3, 'three balls are lost, no more');
+assert.strictEqual(three.state.over, true, 'and the round is over');
+assert.strictEqual(three.state.balls, 0, 'with no ball left');
+
+// the game says which table it is playing, so the drawing and the physics agree
+assert(F.PATTERN_NAMES && F.PATTERNS.every(p => typeof F.PATTERN_NAMES[p] === 'string'));
+// mount() refuses cleanly instead of throwing when there is no canvas to draw on
+if (typeof document !== 'undefined') {
+  const host = document.createElement('div');
+  const bare = flip.mount(host, { blob: flip.fresh(), save() {}, finish() {} });
+  assert(bare && typeof bare.stop === 'function', 'a browser without canvas still gets a game that ends');
+  assert(/navigateur/.test(host.textContent), 'and is told so, in French');
+  bare.stop();
+}
 
 // ---- figures must not hand over the answer -----------------------------------
 // The rule (docs/decisions.md, section 7): what the child is meant to COUNT is drawn

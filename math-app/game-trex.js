@@ -146,13 +146,15 @@
 
     // Three hearts, the spent ones greyed out, and the number in a badge: a child who
     // cannot count the hearts yet still reads "2".
+    // NB: an SVG built with createElement('svg') is an HTML element and never draws. The
+    // hearts are built as markup inside a span, which the parser puts in the SVG namespace.
+    const heartSVG = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">' +
+      '<path d="M10 17C4 13 2 10 2 7.5 2 5 4 3 6.5 3c1.5 0 2.7.7 3.5 1.9C10.8 3.7 12 3 13.5 3 16 3 18 5 18 7.5 18 10 16 13 10 17z" fill="currentColor"/></svg>';
     const paintLives = () => {
       livesEl.textContent = '';
       for (let i = 0; i < LIVES; i++) {
-        const h = el('svg', 'gm-life' + (i < run.lives ? '' : ' gone'));
-        h.setAttribute('viewBox', '0 0 20 20');
-        h.setAttribute('aria-hidden', 'true');
-        h.innerHTML = '<path d="M10 17C4 13 2 10 2 7.5 2 5 4 3 6.5 3c1.5 0 2.7.7 3.5 1.9C10.8 3.7 12 3 13.5 3 16 3 18 5 18 7.5 18 10 16 13 10 17z" fill="currentColor"/>';
+        const h = el('span', 'gm-life' + (i < run.lives ? '' : ' gone'));
+        h.innerHTML = heartSVG;
         livesEl.append(h);
       }
       const num = el('b', 'gm-lives-n', String(run.lives));
