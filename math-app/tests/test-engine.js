@@ -619,6 +619,10 @@ assert(Games.all().every(g => typeof g.fresh === 'function' && typeof g.mount ==
 assert(Games.all().every(g => typeof g.art === 'string' && /^<svg/.test(g.art)), 'every game has its own little picture');
 assert(/<svg/.test(game.art) && /viewBox/.test(game.art), 'the picture is a responsive inline SVG');
 assert(!/script|onload|href=/i.test(game.art), 'and it carries no script or link');
+// the panel shown on "Jouer" carries a real snapshot of the game, not just the icon
+assert(Games.all().every(g => typeof g.snapshot === 'string' && /^<svg/.test(g.snapshot)), 'every game has a snapshot');
+assert(/viewBox/.test(game.snapshot) && !/script|onload|href=/i.test(game.snapshot), 'the snapshot is a plain responsive SVG');
+assert(game.snapshot !== game.art, 'the snapshot is its own drawing, not the tile icon');
 assert.strictEqual(Games.byId('nope'), null);
 
 // state is saved per game, in JSON, under the game's own key
@@ -671,6 +675,7 @@ const uiSource = require('fs').readFileSync(require('path').join(__dirname, '../
 const ask = uiSource.slice(uiSource.indexOf('function confirmThenPlay'), uiSource.indexOf('function payAndPlay'));
 assert(/\.gm-confirm'\)\.forEach/.test(ask) || /gm-confirm.*forEach/.test(ask), 'the question clears the previous one');
 assert.strictEqual((ask.match(/page\.append\(asked\)/g) || []).length, 1, 'a single panel is appended');
+assert(/g\.snapshot/.test(ask) && /gm-shot/.test(ask), 'the panel shows the game snapshot when there is one');
 
 // the game can never touch the stars: it is not given the state, only its own blob
 const roomSource = require('fs').readFileSync(require('path').join(__dirname, '../app.js'), 'utf8');

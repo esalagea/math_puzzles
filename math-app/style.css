@@ -210,3 +210,7 @@ button.mapbtn{width:52px;padding:0;background:var(--parch);box-shadow:0 5px 0 va
 .gm-done p{font-weight:800;color:var(--ink);margin:0 0 12px}
 .gm-done .row{justify-content:center;flex-wrap:wrap}
 @media (prefers-reduced-motion: reduce){.gm-cell.hit{transform:none}}
+/* the snapshot shown when a child asks to play: what the game actually looks like */
+.gm-shot{margin:0 0 10px;border-radius:12px;overflow:hidden;background:#f6e9c9;
+  border:2px solid var(--wood);line-height:0}
+.gm-shot svg{display:block;width:100%;height:auto}
