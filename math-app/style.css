@@ -75,6 +75,42 @@ button.mapbtn{width:52px;padding:0;background:var(--parch);box-shadow:0 5px 0 va
 .mf-head h2{font-size:clamp(26px,6vw,34px);color:#fff;text-shadow:0 3px 0 #0a4f5b}
 .islands{display:block;width:100%;max-width:480px;height:auto;background:#18a3b5;border-radius:20px;flex:none}
 .mf-note{margin:0;max-width:520px;text-align:center;color:#fff;font-weight:800}
+/* map: archipelago strip folded above the current island's puzzle board */
+.mf-arch{width:100%;max-width:520px;flex:none}
+.mf-arch summary{font:400 20px Chewy,cursive;color:#fff;cursor:pointer;padding:6px 2px;list-style:none}
+.mf-arch summary::-webkit-details-marker{display:none}
+.mf-arch summary::before{content:"▸ ";display:inline-block;transition:transform .2s}
+.mf-arch[open] summary::before{transform:rotate(90deg)}
+.mf-scroll{margin-top:6px;max-height:300px;overflow:auto;border-radius:20px;overscroll-behavior:contain}
+.mf-scroll .islands{max-width:none;border-radius:20px}
+.mf-board{width:100%;max-width:520px;flex:none;background:var(--parch);border-radius:10px 30px 10px 30px;
+  padding:16px 16px 14px;box-shadow:0 6px 0 var(--sandsh)}
+.mf-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mf-title b{font:400 24px Chewy,cursive;color:var(--ink)}
+.mf-title span{font-size:14px;font-weight:800;color:var(--wood2)}
+.mf-tip{display:flex;align-items:center;gap:8px;min-height:34px;margin:6px 0 10px;padding:6px 10px;
+  border-radius:10px;background:var(--sand);font-size:15px;font-weight:800;color:var(--ink);flex-wrap:wrap}
+.mf-tip .wait{font-weight:700;color:var(--wood)}
+.mf-tip .th{font-weight:700;color:var(--wood)}
+.mf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:4px;justify-items:center}
+.mf-grid .cell{display:grid;place-items:center;min-width:0}
+.mf-grid .cell:nth-child(2n){transform:translateY(9px)}       /* the sea is ragged, not a spreadsheet */
+.mf-grid .cell:nth-child(3n){transform:translateY(-5px)}
+.dot{position:relative;width:62px;height:62px;min-height:62px;padding:0;border-radius:50%;
+  display:grid;place-items:center;font:400 24px Chewy,cursive;box-shadow:0 4px 0 var(--sandsh),inset 0 -3px 0 rgba(0,0,0,.12)}
+.dot span{position:relative;z-index:1}
+.dot.solved{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--greensh),inset 0 -3px 0 rgba(0,0,0,.12)}
+.dot.missed{background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #b88a00,inset 0 -3px 0 rgba(0,0,0,.12)}
+.dot.new{background:var(--sand);color:var(--wood);box-shadow:0 4px 0 #b9985a;border:3px dashed var(--wood)}
+.dot{transition:transform .12s}
+.mf-grid .cell:hover .dot,.dot:focus-visible{transform:translateY(-4px) scale(1.06)}
+/* the same dot, tiny, used in the note and the legend */
+.mf-tip i.dot,.mf-legend i.dot{width:16px;height:16px;min-height:0;border-radius:50%;box-shadow:none;border:0;display:inline-block;flex:none}
+.mf-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;font-size:14px;font-weight:800;color:var(--wood)}
+.mf-legend span{display:flex;align-items:center;gap:6px}
+
+@media(max-width:430px){.dot{width:56px;height:56px;min-height:56px;font-size:21px}
+  .mf-grid{grid-template-columns:repeat(auto-fit,minmax(58px,1fr))}}
 .hero p.grade{display:inline-block;margin:6px auto 0;padding:2px 14px;border-radius:999px;background:var(--sea);color:#fff;font:400 22px Chewy,cursive}
 .hero p{margin:6px auto 16px;max-width:46ch}
 .bars{display:grid;gap:12px;margin:8px 0 18px}
