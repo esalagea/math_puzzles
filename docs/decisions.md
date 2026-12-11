@@ -271,6 +271,39 @@ mirror, and the two bats at the bottom are the only thing that sends it back up.
 
 The price is 2 stars, like the dino: a round lasts as long as three balls do.
 
+## 6e. How a child answers, and how the card ends
+
+Three decisions about the screen a puzzle is played on, all taken after watching a child
+play on a tablet: the on-screen number pad is **on from the start**, the way to the next
+puzzle is **brought into view**, and the celebration is **confetti only**.
+
+- **The number pad is on by default.** It used to be off, and to answer at all the child
+  had to find a small key, press it, and only then type. On a tablet that key was the
+  hardest thing on the screen to hit, and it was the one button that had to be hit first.
+  So `keypad` starts `true` and is saved with the progress: a child who prefers the
+  device's own keyboard can still close the pad, and the choice is remembered. An older
+  save that has no `keypad` field is upgraded to `true` — it was written when the pad was
+  off, but nobody asked for it to be off, and the pad is the rule now. With the pad open,
+  the field shows the number being typed as the biggest thing on the card (46 px), is
+  read-only, and asks for no phone keyboard; the "Creuser ici !" button hides while it is
+  open, so there is one place to type.
+- **The way on is brought into view, and each new card starts at its top.** The answer
+  panel (pad, correction, explanation) is taller than a tablet held upright, so the
+  "Énigme suivante" button was below the fold and a child had to scroll before *every*
+  question. The button is now a full-width bar, and after an answer it is scrolled into
+  sight by the smallest amount that shows it, clearing the sticky header. The next card
+  then scrolls back to its top, so a child never lands halfway down a statement they have
+  not read.
+- **No character in the celebration.** The little wave was removed, not hidden: the result
+  panel already says "Trésor trouvé !", and a figure standing over the page was one more
+  thing to read. Confetti only, which never blocks a tap.
+
+Ruled out: making the pad state a device setting rather than part of the save (it is the
+child's choice, and it has to survive a reload); skipping the scroll and shrinking the
+panel instead (the pad and the explanation both have to stay legible).
+
+---
+
 ## 7. What a puzzle card looks like
 
 **A picture first, words second.** A child of six reads slowly and counts fast; every
@@ -306,6 +339,26 @@ A card whose statement is still a paragraph and whose answer is not a drawing wa
 later pass: reworking a card means redesigning its picture, checking that counting cannot
 give the answer, and shortening its words. About twenty cards per session is the honest
 rate.
+
+**On islands 1 and 2, the statement is arithmetic written in digits.** A six-year-old
+reads "7 + 5 − 3 = ?" faster than "sept billes, plus cinq, moins trois", and the symbols are
+what they meet on paper at school. So on the CP and CE1 cards no number is spelled out in
+the statement or in the figure's spoken label, and every statement stays under about
+forty-five characters. The words that remain are the question ("Combien en tout ?"), a
+unit ("1 journée = ? heures"), or a situation the figure cannot carry on its own.
+
+- **The voice still gets a sentence.** A screen reader reading "7 + 5 − 3" aloud is
+  serviceable but dry, and symbols like ÷ are read badly or not at all. Each rewritten
+  card therefore carries a `spoken` field: the same question in words, used only by the
+  "Écouter l'énigme" button. The card itself never shows it.
+- **A unit of time, money or length keeps its word** ("1 heure = ? minutes"), because the
+  word *is* the thing being asked about.
+- Grammar decides the rest: "les 2 cases" is written with a digit, "les deux cases" is
+  read aloud as grammar. The hints keep their prose ("un nombre pair se partage en deux"),
+  but a number that is an operand in a hint is a digit too ("2 fois le même nombre").
+
+Ruled out: a global search-and-replace over every card, and the same treatment above CE1 —
+CE2 and up read word problems fluently, and those cards are prose on purpose.
 
 ## 8. What is deliberately left open
 

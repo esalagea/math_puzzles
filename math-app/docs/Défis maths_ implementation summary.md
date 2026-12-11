@@ -87,15 +87,15 @@ A small treasure map: a dashed path with 3 step circles (green check per clean w
 
 ### Puzzle
 
-A tag (“Énigme · theme”, plus the source for FFJM puzzles), title, statement and optional SVG figure. Number answers use a text field, or an on-screen keypad (1–9, delete, 0, OK) toggled by a keypad button; the choice is remembered. Multiple-choice answers are buttons. There is a hint button, “Regarder la boussole”, and an “Accueil” link.
+A tag (“Énigme · theme”, plus the source for FFJM puzzles), title, statement and optional SVG figure. Number answers open **with the on-screen keypad already showing** (1–9, delete, 0, OK) — no button to find first, and the number being typed is the biggest thing on the card. The keypad button closes it for a device keyboard, and that choice is remembered. On the CP and CE1 islands the statement is arithmetic in digits ("7 + 5 − 3 = ?"), never spelled out. Multiple-choice answers are buttons. There is a hint button, “Regarder la boussole”, and an “Accueil” link.
 
 ### Feedback
 
-A row of 3 stars with “× L (île L) = +N étoiles”, a message (“Trésor trouvé !”, “Bien joué, tu as trouvé !” or “Pas cette fois.”), the explanation, any island-change banner, then “Énigme suivante”.
+A row of 3 stars with “× L (île L) = +N étoiles”, a message (“Trésor trouvé !”, “Bien joué, tu as trouvé !” or “Pas cette fois.”), the explanation, any island-change banner, then “Énigme suivante” as a full-width bar that is scrolled into view (the panel is taller than a tablet, and the button used to sit below the fold). The next card starts at its own top.
 
 ### Win celebration
 
-Picked by Emma: about 5 seconds of confetti rain (up to 160 pieces in 7 colours), with a little pirate who rises from the bottom, waves and says “Bravo !”. It never blocks clicks, and it is skipped when the device asks for reduced motion.
+Picked by Emma: about 5 seconds of confetti rain (up to 160 pieces in 7 colours). Confetti only — the little pirate that used to rise and wave was removed on request; the result panel already says “Trésor trouvé !”. It never blocks clicks, and it is skipped when the device asks for reduced motion.
 
 ### Carnet de bord
 
@@ -114,7 +114,7 @@ Picked by Emma from 4 map proposals. Islands zigzag from 1 at the bottom to 7 at
 | --- | --- |
 | `index.html` | Shell: header (stars, island label, map button), meter, `<main id="app">`; loads `engine.js` then `app.js`. |
 | `engine.js` | Pure logic with no DOM; runs in the browser (`window.Engine`) or Node. Constants `MAX_LEVEL = 7`, `NEED = 3`, `DROP_AFTER = 3`, `TYPICAL_MS`. Functions `fresh, load, save, reset, step, settle, pick, check, starsFor, autoHint, record, stats`. |
-| `app.js` | All screens, the keypad, the SVG map and meter, confetti and pirate, storage with an in-memory fallback. Fetches `problems.json` at start. |
+| `app.js` | All screens, the keypad (on by default), the SVG map and meter, confetti, storage with an in-memory fallback. Fetches `problems.json` at start. |
 | `style.css` | The treasure theme, a single light palette. |
 | `problems.json` | 363 puzzles, one JSON record per line. |
 
@@ -170,69 +170,69 @@ Generated from `problems.json`. “(figure)” marks puzzles that come with a dr
 
 | Island | Id and title | Theme | Statement | Answer | Type | Source |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 · CP | `n1-billes` Les billes | nombres | Léa a 7 billes. À la récré, elle en gagne 5, puis elle en perd 3. Combien de billes a-t-elle maintenant ? | 9 | number | original |
-| 1 · CP | `n1-taille` Qui est le plus petit ? | logique | Tom est plus grand que Zoé. Zoé est plus grande que Max. Qui est le plus petit des trois ? | Max | choice: Tom / Zoé / Max | original |
-| 1 · CP | `n1-carres` Les carrés cachés | géométrie | Combien de carrés vois-tu sur ce dessin ? Attention, il y en a de plusieurs tailles ! (figure) | 5 | number | original |
-| 1 · CP | `n1-suite5` La suite | nombres | Quel nombre vient ensuite ?  5, 10, 15, 20, … | 25 | number | original |
-| 1 · CP | `n1-pair` Le nombre pair | nombres | Lequel de ces nombres est pair ? | 18 | choice: 7 / 13 / 18 / 21 | original |
-| 1 · CP | `n1-formes` Ronds et carrés | géométrie | Sur ce dessin, il y a des ronds et des carrés. Combien de formes en tout ? (figure) | 7 | number | original |
-| 1 · CP | `n1-mystere` Le nombre caché | logique | Je pense à un nombre. Si j'ajoute 4, j'obtiens 10. À quel nombre est-ce que je pense ? | 6 | number | original |
+| 1 · CP | `n1-billes` Les billes | nombres | 7 + 5 − 3 = ? (figure) | 9 | number | original |
+| 1 · CP | `n1-taille` Qui est le plus petit ? | logique | Qui est le plus petit ? (figure) | Max | choice: Tom / Zoé / Max | original |
+| 1 · CP | `n1-carres` Les carrés cachés | géométrie | Combien de carrés en tout ? (figure) | 5 | number | original |
+| 1 · CP | `n1-suite5` La suite | nombres | Quel nombre dans la case ? (figure) | 25 | number | original |
+| 1 · CP | `n1-pair` Le nombre pair | nombres | Quel nombre est pair ? (figure) | 18 | choice: 7 / 13 / 18 / 21 | original |
+| 1 · CP | `n1-formes` Ronds et carrés | géométrie | Combien de formes en tout ? (figure) | 7 | number | original |
+| 1 · CP | `n1-mystere` Le nombre caché | logique | Quel nombre dans la case ? (figure) | 6 | number | original |
 | 1 · CP | `cp-suite2` De deux en deux | nombres | Quel nombre dans la case ? (figure) | 19 | number | original |
 | 1 · CP | `cp-ligne` La ligne | nombres | Quel nombre se cache sur la ligne ? (figure) | 33 | number | original |
-| 1 · CP | `cp-entre` Entre les deux | nombres | Quel nombre se cache entre les deux ? (figure) | 29 | number | original |
+| 1 · CP | `cp-entre` Entre les deux | nombres | Quel nombre se cache entre les 2 cases ? (figure) | 29 | number | original |
 | 1 · CP | `cp-dizunit` Les crayons | nombres | Combien de crayons en tout ? (figure) | 47 | number | original |
 | 1 · CP | `cp-2chiffres` Le plus grand | nombres | Écris le plus grand nombre possible. (figure) | 83 | number | original |
-| 1 · CP | `cp-double` Le double | nombres | Quel est le double de 9 ? (figure) | 18 | number | original |
-| 1 · CP | `cp-moitie` La moitié | nombres | Partage en deux tas égaux. (figure) | 8 | number | original |
-| 1 · CP | `cp-plus10` Plus dix | nombres | Ajoute 10. Quel nombre trouves-tu ? (figure) | 56 | number | original |
+| 1 · CP | `cp-double` Le double | nombres | Le double de 9 = ? (figure) | 18 | number | original |
+| 1 · CP | `cp-moitie` La moitié | nombres | 16 ÷ 2 = ? (2 tas égaux) (figure) | 8 | number | original |
+| 1 · CP | `cp-plus10` Plus dix | nombres | 46 + 10 = ? (figure) | 56 | number | original |
 | 1 · CP | `cp-deuxdes` Les deux dés | nombres | Combien de points en tout ? (figure) | 9 | number | original |
 | 1 · CP | `cp-grand` Le plus grand nombre | logique | Quel est le plus grand ? (figure) | 81 | choice: 79 / 81 / 78 | original |
-| 1 · CP | `cp-balance` La balance | logique | La balance est en équilibre. Quel nombre manque ? (figure) | 2 | number | original |
+| 1 · CP | `cp-balance` La balance | logique | La balance est en équilibre : ? (figure) | 2 | number | original |
 | 1 · CP | `cp-tenframe` Les cases vides | dénombrement | Combien de cases vides ? (figure) | 3 | number | original |
-| 1 · CP | `cp-moins` Les billes perdues | nombres | 4 billes sont barrées. Combien en reste-t-il ? (figure) | 11 | number | original |
+| 1 · CP | `cp-moins` Les billes perdues | nombres | 15 − 4 = ? (4 billes barrées) (figure) | 11 | number | original |
 | 1 · CP | `cp-billets` La tirelire | nombres | Combien d’euros en tout ? (figure) | 32 | number | original |
-| 1 · CP | `cp-partage` Le partage | dénombrement | Partage les pièces entre les 3 sacs. Combien par sac ? (figure) | 4 | number | original |
+| 1 · CP | `cp-partage` Le partage | dénombrement | 12 ÷ 3 = ? (pièces par sac) (figure) | 4 | number | original |
 | 1 · CP | `cp-etoiles` Les étoiles | dénombrement | Combien d’étoiles ? (figure) | 12 | number | original |
 | 1 · CP | `cp-cotes` Les côtés | géométrie | Combien de côtés a cette figure ? (figure) | 6 | number | original |
-| 1 · CP | `cp-perimetre` Le tour du jardin | géométrie | Fais le tour du jardin. Combien de petits côtés ? (figure) | 16 | number | original |
+| 1 · CP | `cp-perimetre` Le tour du jardin | géométrie | Le tour du jardin : combien de petits côtés ? (figure) | 16 | number | original |
 | 1 · CP | `cp-heure` Quelle heure ? | nombres | Quelle heure est-il ? (figure) | 4 h | choice: 3 h / 4 h / 5 h | original |
-| 1 · CP | `cp-paquets` L’album | dénombrement | 30 images, 10 par page. Combien de pages ? (figure) | 3 | number | original |
+| 1 · CP | `cp-paquets` L’album | dénombrement | 30 ÷ 10 = ? (pages) (figure) | 3 | number | original |
 | 1 · CP | `cp-desc` À l’envers | nombres | Quel nombre dans la case ? (figure) | 16 | number | original |
 | 1 · CP | `cp-trois` De trois en trois | nombres | Quel nombre dans la case ? (figure) | 15 | number | original |
-| 1 · CP | `cp-somme` Les deux groupes | nombres | Combien de points en tout ? (figure) | 13 | number | original |
-| 1 · CP | `cp-moins10` Moins dix | nombres | Enlève 10. Quel nombre trouves-tu ? (figure) | 35 | number | original |
+| 1 · CP | `cp-somme` Les deux groupes | nombres | 6 + 7 = ? (figure) | 13 | number | original |
+| 1 · CP | `cp-moins10` Moins dix | nombres | 45 − 10 = ? (figure) | 35 | number | original |
 | 1 · CP | `cp-tours` Les deux tours | nombres | Quelle tour a le plus de cubes ? (figure) | La tour B | choice: La tour A / La tour B | original |
-| 1 · CP | `cp-double7` Le double de sept | nombres | Quel est le double de 7 ? (figure) | 14 | number | original |
-| 1 · CP | `cp-sixdizaines` Les paquets | nombres | 60 crayons, 10 par paquet. Combien de paquets ? (figure) | 6 | number | original |
+| 1 · CP | `cp-double7` Le double de sept | nombres | Le double de 7 = ? (figure) | 14 | number | original |
+| 1 · CP | `cp-sixdizaines` Les paquets | nombres | 60 ÷ 10 = ? (paquets de 10) (figure) | 6 | number | original |
 | 1 · CP | `cp-unite34` Dizaines et unités | nombres | Quel est le chiffre des unités de 34 ? (figure) | 4 | number | original |
-| 1 · CP | `cp-chaussettes` Les paires | dénombrement | Combien de chaussettes en tout ? (figure) | 8 | number | original |
-| 1 · CP | `cp-compte14` Les deux grilles | dénombrement | Combien de points en tout ? (figure) | 14 | number | original |
-| 1 · CP | `cp-rang` La troisième carte | logique | Quelle carte est la 3e en partant de la gauche ? (figure) | 7 | number | original |
+| 1 · CP | `cp-chaussettes` Les paires | dénombrement | 4 paires = ? chaussettes (figure) | 8 | number | original |
+| 1 · CP | `cp-compte14` Les deux grilles | dénombrement | 10 + 4 = ? (figure) | 14 | number | original |
+| 1 · CP | `cp-rang` La troisième carte | logique | Quelle carte est la 3e ? (figure) | 7 | number | original |
 | 1 · CP | `cp-jour` Le jour d’après | logique | Quel jour vient juste après mardi ? (figure) | mercredi | choice: lundi / mercredi / jeudi | original |
 | 1 · CP | `cp-horloge8` Huit heures | nombres | Quelle heure est-il ? (figure) | 8 h | choice: 7 h / 8 h / 9 h | original |
 | 1 · CP | `cp-euros` Trois pièces | nombres | Combien d’euros en tout ? (figure) | 5 | number | original |
 | 1 · CP | `cp-regle` Le crayon | géométrie | Combien mesure le crayon ? (en cm) (figure) | 5 | number | original |
-| 1 · CP | `cp-sudoku` Chacun son tour | logique | Chaque nombre de 1 à 4, une seule fois. (figure) | 4 | number | original |
+| 1 · CP | `cp-sudoku` Chacun son tour | logique | 1 case vide dans la grille : quel nombre ? (figure) | 4 | number | original |
 | 1 · CP | `cp-motif` La suite de formes | logique | Quelle forme continue le dessin ? (figure) | rond | choice: triangle / carré / rond | original |
 | 1 · CP | `cp-triangles` Triangles en vrac | géométrie | Combien de triangles ? (figure) | 5 | number | original |
 | 1 · CP | `cp-quatre-cotes` Quatre côtés | géométrie | Quelle figure a 4 côtés ? (figure) | B | choice: A / B / C | original |
 | 1 · CP | `cp-impair` L’intrus | nombres | Quel nombre est impair ? (figure) | 15 | choice: 12 / 14 / 15 / 16 | original |
-| 1 · CP | `cp-compte7` Six et sept | dénombrement | Combien de fraises en tout ? (figure) | 12 | number | original |
+| 1 · CP | `cp-compte7` Six et sept | dénombrement | 3 rangées de 4 = ? (figure) | 12 | number | original |
 | 1 · CP | `cp-pair12` Un seul est pair | nombres | Quel nombre est pair ? (figure) | 12 | choice: 7 / 9 / 12 / 15 | original |
-| 1 · CP | `cp-plus5` Cinq de plus | nombres | Ajoute 5. Quel nombre trouves-tu ? (figure) | 28 | number | original |
+| 1 · CP | `cp-plus5` Cinq de plus | nombres | 23 + 5 = ? (figure) | 28 | number | original |
 | 1 · CP | `cp-ordre` Du plus petit au plus grand | logique | Quel nombre vient en premier ? (figure) | 8 | choice: 8 / 14 / 17 | original |
-| 1 · CP | `cp-dizaines2` Combien de dizaines | nombres | Combien de paquets de 10 dans 60 ? (figure) | 6 | number | original |
+| 1 · CP | `cp-dizaines2` Combien de dizaines | nombres | 60 ÷ 10 = ? (paquets de 10) (figure) | 6 | number | original |
 | 1 · CP | `cp-argent2` Le porte-monnaie | nombres | Combien d’euros en tout ? (figure) | 14 | number | original |
 | 1 · CP | `cp-heure6` Six heures | logique | Quelle heure est-il ? (figure) | 6 h | choice: 5 h / 6 h / 7 h | original |
 | 1 · CP | `cp-formes4` Les rectangles | géométrie | Combien de rectangles ? (figure) | 2 | number | original |
-| 1 · CP | `cp-temps2` Un jour entier | logique | Combien d’heures dans une journée ? (figure) | 24 | number | original |
+| 1 · CP | `cp-temps2` Un jour entier | logique | 1 journée = ? heures (figure) | 24 | number | original |
 | 1 · CP | `cp-suite10` De dix en dix | nombres | Quel nombre dans la case ? (figure) | 50 | number | original |
-| 1 · CP | `cp-moitie8` La moitié de huit | nombres | Quelle est la moitié de 8 ? (figure) | 4 | number | original |
+| 1 · CP | `cp-moitie8` La moitié de huit | nombres | La moitié de 8 = ? (figure) | 4 | number | original |
 | 1 · CP | `cp-compte9` Les fenêtres | dénombrement | Combien de fenêtres ? (figure) | 9 | number | original |
 | 1 · CP | `cp-cote3` La figure à trois côtés | géométrie | Combien de côtés a cette figure ? (figure) | 3 | number | original |
-| 1 · CP | `cp-plus20` Deux dizaines de plus | nombres | Ajoute 20. Quel nombre trouves-tu ? (figure) | 55 | number | original |
+| 1 · CP | `cp-plus20` Deux dizaines de plus | nombres | 35 + 20 = ? (figure) | 55 | number | original |
 | 1 · CP | `cp-heure9` Neuf heures | nombres | Quelle heure est-il ? (figure) | 9 h | choice: 8 h / 9 h / 10 h | original |
-| 1 · CP | `cp-plus-moins` Plus trois, moins un | nombres | Quel nombre dans la case ? (figure) | 14 | number | original |
+| 1 · CP | `cp-plus-moins` Plus trois, moins un | nombres | 12 + 3 − 1 = ? (figure) | 14 | number | original |
 | 1 · CP | `cp-trois-cotes` Les angles | géométrie | Combien de coins a ce triangle ? (figure) | 3 | number | original |
 | 1 · CP | `cp-compte11` Presque douze | dénombrement | Combien de points ? (figure) | 10 | number | original |
 | 1 · CP | `cp-pair-impair2` Le pair et l’impair | nombres | Combien de nombres pairs ? (figure) | 2 | number | original |
@@ -244,52 +244,52 @@ Generated from `problems.json`. “(figure)” marks puzzles that come with a dr
 | 1 · CP | `mm-jaune-50` La moitié de soixante-six | mental_math | 50 % de 66 = ? (figure) | 33 | number | Ceintures CM |
 | 1 · CP | `mm-cp-dice` Les deux dés de Léo | mental_math | Combien de points en tout ? (figure) | 7 | number | Ceintures CM |
 | 1 · CP | `mm-cp-add` Cinq et trois | mental_math | Combien de points en tout ? (figure) | 8 | number | Ceintures CM |
-| 1 · CP | `mm-cp-tens` Les paquets de dix | mental_math | Combien de bâtons en tout ? (figure) | 34 | number | Ceintures CM |
+| 1 · CP | `mm-cp-tens` Les paquets de dix | mental_math | 3 × 10 + 4 = ? (figure) | 34 | number | Ceintures CM |
 | 1 · CP | `mm-cp-double` Le double des dés | mental_math | Combien de points ? (figure) | 8 | number | Ceintures CM |
 | 1 · CP | `mm-cp-plus10` Dix de plus | mental_math | Quel nombre dans la case ? (figure) | 34 | number | Ceintures CM |
 | 1 · CP | `mm-cp-domino` Le domino | mental_math | Combien de points sur ce domino ? (figure) | 8 | number | Ceintures CM |
 | 1 · CP | `mm-cp-decade` Le nombre rond | mental_math | Combien de bâtons en tout ? (figure) | 70 | number | Ceintures CM |
 | 1 · CP | `mm-cp-moins` Trois de moins | mental_math | Quel nombre dans la case ? (figure) | 5 | number | Ceintures CM |
 | 1 · CP | `mm-cp-billets` Les billets | mental_math | Combien d’euros en tout ? (figure) | 30 | number | Ceintures CM |
-| 1 · CP | `mm-cp-moities` La moitié des billes | mental_math | Combien de billes de chaque côté ? (figure) | 6 | number | Ceintures CM |
+| 1 · CP | `mm-cp-moities` La moitié des billes | mental_math | 12 ÷ 2 = ? (2 parts égales) (figure) | 6 | number | Ceintures CM |
 | 1 · CP | `mm-cp-ordre` Le plus petit nombre | mental_math | Quel est le plus petit nombre ? (figure) | 23 | number | Ceintures CM |
-| 1 · CP | `mm-cp-dizaines` Combien de dizaines ? | mental_math | Combien de paquets de dix dans 45 ? (figure) | 4 | number | Ceintures CM |
+| 1 · CP | `mm-cp-dizaines` Combien de dizaines ? | mental_math | Combien de paquets de 10 dans 45 ? (figure) | 4 | number | Ceintures CM |
 | 1 · CP | `mm-cp-suite10` L’escalier de dix | mental_math | Quel nombre dans la case ? (figure) | 50 | number | Ceintures CM |
 | 1 · CP | `mm-cp-cotes` Les côtés de l’hexagone | mental_math | Combien de côtés a cet hexagone ? (figure) | 6 | number | Ceintures CM |
 | 1 · CP | `mm-cp-compte` Compte les points | mental_math | Combien de points ? (figure) | 12 | number | Ceintures CM |
-| 2 · CE1 | `n1-pattes` Dans la cour | nombres | Dans la cour de la ferme, il y a 3 poules et 2 chats. Combien de pattes en tout ? | 14 | number | original |
+| 2 · CE1 | `n1-pattes` Dans la cour | nombres | Combien de pattes en tout ? (figure) | 14 | number | original |
 | 2 · CE1 | `n2-triangles` Les triangles | géométrie | Combien de triangles vois-tu sur ce dessin ? (figure) | 3 | number | original |
-| 2 · CE1 | `n2-chaussettes` Les chaussettes | logique | Dans un tiroir tout noir, il y a des chaussettes rouges et des chaussettes bleues, bien mélangées. Combien faut-il en prendre, au minimum, pour être sûr d'avoir deux chaussettes de la même couleur ? | 3 | number | original |
-| 2 · CE1 | `n1-bonbons` Les sachets | nombres | Tom a 3 sachets. Dans chaque sachet, il y a 4 bonbons. Combien de bonbons a-t-il en tout ? | 12 | number | original |
-| 2 · CE1 | `n1-escargot` L'escargot | nombres | Un escargot monte de 2 cm chaque jour sur un mur. Au bout de combien de jours aura-t-il monté 10 cm ? | 5 | number | original |
-| 2 · CE1 | `n2-pieces` Les pièces | dénombrement | Avec des pièces de 2 € et de 1 €, de combien de façons différentes peut-on faire 5 € ? | 3 | number | original |
-| 2 · CE1 | `n2-cubes` L'escalier de cubes | géométrie | Combien de cubes faut-il pour construire cet escalier ? (figure) | 6 | number | original |
-| 2 · CE1 | `n3-animaux` Qui a le chien ? | logique | Anna, Ben et Chloé ont chacun un animal : un chat, un chien ou un poisson. Anna n'a pas le chien. Ben a le poisson. Qui a le chien ? | Chloé | choice: Anna / Ben / Chloé | original |
-| 2 · CE1 | `f25-evolution` Évolution | géométrie | Lucas fait une construction avec de petits cubes. À chaque étape, il ajoute un cube au bout de chacune des 5 branches, comme sur le dessin. Combien de petits cubes aura-t-il utilisés pour construire l'étape 4 ? (figure) | 21 | number | FFJM 2025 |
+| 2 · CE1 | `n2-chaussettes` Les chaussettes | logique | Combien pour 2 chaussettes pareilles ? (figure) | 3 | number | original |
+| 2 · CE1 | `n1-bonbons` Les sachets | nombres | 1 sachet ouvert, 3 fermés : combien ? (figure) | 12 | number | original |
+| 2 · CE1 | `n1-escargot` L'escargot | nombres | Combien de jours pour monter 10 cm ? (figure) | 5 | number | original |
+| 2 · CE1 | `n2-pieces` Les pièces | dénombrement | Combien de façons de faire 5 € ? (figure) | 3 | number | original |
+| 2 · CE1 | `n2-cubes` L'escalier de cubes | géométrie | Combien de cubes pour cet escalier ? (figure) | 6 | number | original |
+| 2 · CE1 | `n3-animaux` Qui a le chien ? | logique | Qui a le chien ? (figure) | Chloé | choice: Anna / Ben / Chloé | original |
+| 2 · CE1 | `f25-evolution` Évolution | géométrie | Combien de cubes pour l'étape 4 ? (figure) | 21 | number | FFJM 2025 |
 | 2 · CE1 | `ce1-suites3` De quatre en quatre | nombres | Quel nombre vient ensuite ? (figure) | 20 | number | original |
-| 2 · CE1 | `ce1-moitie2` La moitié de 46 | nombres | Quelle est la moitié de 46 ? (figure) | 23 | number | original |
-| 2 · CE1 | `ce1-double2` Le double de 35 | nombres | Quel est le double de 35 ? (figure) | 70 | number | original |
-| 2 · CE1 | `ce1-soustraction2` Le grand écart | nombres | Combien de plus ? (figure) | 25 | number | original |
+| 2 · CE1 | `ce1-moitie2` La moitié de 46 | nombres | La moitié de 46 = ? (figure) | 23 | number | original |
+| 2 · CE1 | `ce1-double2` Le double de 35 | nombres | Le double de 35 = ? (figure) | 70 | number | original |
+| 2 · CE1 | `ce1-soustraction2` Le grand écart | nombres | 52 − 27 = ? (figure) | 25 | number | original |
 | 2 · CE1 | `ce1-perimetre2` Le tour du carré | géométrie | Quel est le périmètre ? (en cm) (figure) | 24 | number | original |
 | 2 · CE1 | `ce1-aire` Les carreaux | géométrie | Combien de carreaux ? (figure) | 18 | number | original |
-| 2 · CE1 | `ce1-temps3` Les minutes | logique | Combien de minutes dans une heure ? (figure) | 60 | number | original |
+| 2 · CE1 | `ce1-temps3` Les minutes | logique | 1 heure = ? minutes (figure) | 60 | number | original |
 | 2 · CE1 | `ce1-fraction2` La moitié du gâteau | nombres | Quelle part est coloriée ? (figure) | la moitié | choice: un quart / un tiers / la moitié | original |
 | 2 · CE1 | `ce1-lettres2` Dans le mot | dénombrement | Combien de lettres dans ce mot ? (figure) | 5 | number | original |
 | 2 · CE1 | `ce1-heure2` Trois heures et demie | logique | Quelle heure est-il ? (figure) | 3 h 30 | choice: 3 h / 3 h 30 / 4 h 30 | original |
-| 2 · CE1 | `ce1-ordre2` Le milieu | logique | Quel nombre est entre les deux ? (figure) | 50 | number | original |
-| 2 · CE1 | `ce1-dizaines3` Nombre de dizaines | nombres | Combien de dizaines dans 73 ? (figure) | 7 | number | original |
+| 2 · CE1 | `ce1-ordre2` Le milieu | logique | Quel nombre est entre les 2 cases ? (figure) | 50 | number | original |
+| 2 · CE1 | `ce1-dizaines3` Nombre de dizaines | nombres | 73 = ? dizaines + 3 unités (figure) | 7 | number | original |
 | 2 · CE1 | `ce1-argent2` Payer 27 € | nombres | Combien d’euros en tout ? (figure) | 27 | number | original |
-| 2 · CE1 | `ce1-paires2` Les chaussures | dénombrement | 9 paires de chaussures : combien de chaussures ? (figure) | 18 | number | original |
+| 2 · CE1 | `ce1-paires2` Les chaussures | dénombrement | 9 paires = ? chaussures (figure) | 18 | number | original |
 | 2 · CE1 | `ce1-cube2` Les faces du cube | géométrie | Combien de faces a un cube ? (figure) | 6 | number | original |
 | 2 · CE1 | `ce1-aretes` Les arêtes | géométrie | Combien d’arêtes a ce cube ? (figure) | 12 | number | original |
 | 2 · CE1 | `ce1-somme2` Trois nombres | nombres | Combien de points en tout ? (figure) | 28 | number | original |
 | 2 · CE1 | `ce1-suite2` La suite qui double | nombres | Quel nombre ensuite ? (figure) | 16 | number | original |
 | 2 · CE1 | `ce1-tiers` Un tiers | nombres | Quelle part est coloriée ? (figure) | un tiers | choice: la moitié / un tiers / un quart | original |
-| 2 · CE1 | `ce1-cent` Les centimes | nombres | Combien de centimes dans 1 € ? (figure) | 100 | number | original |
+| 2 · CE1 | `ce1-cent` Les centimes | nombres | 1 € = ? centimes (figure) | 100 | number | original |
 | 2 · CE1 | `mm-blanc-x100` Le glissement | mental_math | 18,43 × 100 = ? (figure) | 1843 | number | Ceintures CM |
 | 2 · CE1 | `mm-ce1-moins10` Dix de moins | mental_math | Quel nombre dans la case ? (figure) | 53 | number | Ceintures CM |
-| 2 · CE1 | `mm-ce1-double` Le double de 24 | mental_math | Quel est le double de 24 ? (figure) | 48 | number | Ceintures CM |
-| 2 · CE1 | `mm-ce1-moitie` La moitié de 36 | mental_math | Quelle est la moitié de 36 ? (figure) | 18 | number | Ceintures CM |
+| 2 · CE1 | `mm-ce1-double` Le double de 24 | mental_math | Le double de 24 = ? (figure) | 48 | number | Ceintures CM |
+| 2 · CE1 | `mm-ce1-moitie` La moitié de 36 | mental_math | La moitié de 36 = ? (figure) | 18 | number | Ceintures CM |
 | 2 · CE1 | `mm-ce1-table5` La table de cinq | mental_math | Combien de points ? (figure) | 30 | number | Ceintures CM |
 | 2 · CE1 | `mm-ce1-heure10` Dix heures | mental_math | Quelle heure est-il ? (figure) | 10 h | choice: 10 h / 9 h / 11 h | Ceintures CM |
 | 2 · CE1 | `mm-ce1-heure30` Cinq heures et demie | mental_math | Quelle heure est-il ? (figure) | 5 h 30 | choice: 5 h 30 / 5 h / 6 h 30 | Ceintures CM |
@@ -552,6 +552,6 @@ Generated from `problems.json`. “(figure)” marks puzzles that come with a dr
 - **Adaptivity tuning:** per-island typical times based on real play, a softer first island, or a quick placement test so older players need not start at CP.
 - **Multiple player profiles** on one device, and a parent view.
 - **Android:** wrap with Capacitor (`npx cap init`, files in `www/`, `npx cap add android`) and check the keypad, fonts offline (bundle Chewy and Nunito) and storage.
-- Small ideas offered and not yet taken up: varied phrases or a name for the pirate, and an updated explainer.
+- Small ideas offered and not yet taken up: an updated explainer, and a choice of confetti patterns for the celebration.
 
-Design artifacts made along the way: 4 interface mock-ups (treasure island chosen), 9 win animations (confetti rain chosen, made longer, pirate added) and 4 map proposals (mist chosen).
+Design artifacts made along the way: 4 interface mock-ups (treasure island chosen), 9 win animations (confetti rain chosen and made longer; the pirate added to it was later removed on request) and 4 map proposals (mist chosen).

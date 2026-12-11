@@ -618,7 +618,10 @@
     if (canSpeak()) {
       const b = speaker('Écouter l\'énigme', 'speaker qspeak');
       b.addEventListener('click', () => {
-        if (!read(p.enonce)) return;
+        // `spoken` is the same question in words, for the voice only: "7 + 5 − 3 = ?" is
+        // read as "7 plus 5 moins 3 égale ?" by a French voice, which is fine, but the
+        // worded form is what a voice reads best. The card itself shows digits.
+        if (!read(p.spoken || p.enonce)) return;
         b.classList.add('on');
         setTimeout(() => b.classList.remove('on'), 1200);
       });
@@ -631,6 +634,8 @@
     const fb = el('div'); page.append(fb);
     const tools = el('div', 'row'); page.append(tools);
     app.append(page);
+    // A new card starts at its top: the end of the previous one scrolled us down to its button.
+    if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
 
     const showHint = () => {
       if (cur.hintUsed) return;
@@ -660,11 +665,12 @@
       if (choiceBtn) choiceBtn.disabled = true;
       if (cur.tries < 2) {
         fb.replaceChildren(box('no', 'Presque ! Réessaie.', cur.hintUsed ? 'Relis bien la boussole.' : 'Tu peux regarder la boussole si tu veux.'));
-        if (inp) { inp.value = ''; if (!state.keypad) inp.focus(); }
+        if (inp) { inp.value = ''; if (!state.keypad) inp.focus(); }   // the pad keeps the focus
       } else finish(false);
     };
 
     if (p.type === 'choix') {
+      zone.classList.add('choices-zone');
       const g = el('div', 'choices');
       for (const c of p.choix) { const b = btn(c, '', () => submit(c, b)); g.append(b); }
       zone.append(g);
@@ -687,6 +693,9 @@
       function layout() {
         const on = !!state.keypad;
         pad.hidden = on ? false : true;
+        // The input is not only an input: with the pad open it is the display of the number
+        // being typed, so it has to look bigger than a letterbox.
+        zone.classList.toggle('withpad', on);
         dig.hidden = on;
         kbd.setAttribute('aria-pressed', String(on));
         inp.inputMode = on ? 'none' : 'numeric'; // no phone keyboard when the on-screen one is open
@@ -722,6 +731,7 @@
       if (ev === 'probe-pass') fb.prepend(el('div', 'banner pop', 'Ceinture passée : cap sur l\'île ' + state.level + ' !'));
       if (ev === 'probe-fail') fb.prepend(el('div', 'banner pop', 'La ceinture n\'est pas encore là. On reste sur l\'île ' + state.level + ', sans rien perdre.'));
       const next = btn(inProbe ? 'Question suivante' : 'Énigme suivante', '', play);
+      next.className = 'next';
       tools.replaceChildren(next, btn('Accueil', 'alt', home));
       // At the top tier, offer the belt of the island above (once per island).
       if (correct && !inProbe && !state.probe) {
@@ -736,24 +746,31 @@
         }
       }
       next.focus({ preventScroll: true });
+      // The answer panel is tall (pad, correction, explanation): the next-puzzle button was
+      // below the fold, so a child had to scroll before every single question. Bring it into
+      // view, then let the celebration cover the screen as it likes.
+      bringIntoView(next);
+    }
+  }
+
+  // Scroll the smallest amount that makes an element visible, and never leave it half cut.
+  function bringIntoView(node) {
+    if (!node || typeof node.getBoundingClientRect !== 'function') return;
+    const box = node.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (!vh) return;
+    const margin = 76;                       // clear of the sticky header
+    if (box.bottom > vh - 16) {
+      const by = box.bottom - (vh - 16);
+      window.scrollBy({ top: by, behavior: 'smooth' });
+    } else if (box.top < margin) {
+      window.scrollBy({ top: box.top - margin, behavior: 'smooth' });
     }
   }
 
   // Confetti rain over the whole screen (~5 s). Doesn't block clicks; skipped if the viewer asks for less motion.
   const CONF_COLORS = ['#ff4f8b', '#3a86ff', '#ffd23f', '#2fb36a', '#a35cff', '#ff8a3d', '#18c3d6'];
   let confLayer = null, confTimer = 0;
-  const PIRATE = '<svg width="150" height="170" viewBox="0 0 150 170" aria-hidden="true">' +
-    '<rect x="44" y="96" width="62" height="74" rx="20" fill="#fff"/>' +
-    '<path d="M46 112h58M46 128h58M46 144h58M46 160h58" stroke="#3a86ff" stroke-width="7"/>' +
-    '<rect x="20" y="104" width="30" height="16" rx="8" fill="#f2c09a" transform="rotate(25 35 112)"/>' +
-    '<g class="arm"><rect x="98" y="58" width="16" height="50" rx="8" fill="#f2c09a"/><circle cx="106" cy="54" r="11" fill="#f2c09a"/></g>' +
-    '<circle cx="75" cy="62" r="36" fill="#f2c09a"/>' +
-    '<path d="M38 56 q2 -34 37 -34 q35 0 37 34 z" fill="#e2412f"/><circle cx="114" cy="44" r="7" fill="#e2412f"/>' +
-    '<g fill="#fff"><circle cx="58" cy="40" r="4"/><circle cx="80" cy="34" r="4"/><circle cx="96" cy="44" r="4"/></g>' +
-    '<circle cx="62" cy="64" r="5" fill="#3d2410"/><circle cx="63.5" cy="62.5" r="1.6" fill="#fff"/>' +
-    '<path d="M80 58 l18 -4 v14 l-18 0z" fill="#3d2410"/><path d="M44 52 l36 6 l34 -10" stroke="#3d2410" stroke-width="2.5" fill="none"/>' +
-    '<circle cx="52" cy="76" r="6" fill="#ff9b9b" opacity=".7"/><circle cx="98" cy="76" r="6" fill="#ff9b9b" opacity=".7"/>' +
-    '<path d="M62 80 q13 14 26 0 z" fill="#9e2418"/></svg>';
   function celebrate() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !document.body.animate) return;
     if (confLayer) confLayer.remove();
@@ -776,27 +793,8 @@
         { transform: 'translate(' + (x - drift) + 'px,' + (H + 30) + 'px) rotate(' + spin + 'deg) rotateX(1080deg)' }
       ], { duration: rnd(2800, 4000), delay: rnd(0, 1600), easing: 'linear', fill: 'both' });
     }
-    // Little pirate pops up from the bottom, waves and says "Bravo !", then goes back down.
-    const kid = el('div', 'pirate');
-    kid.innerHTML = PIRATE;
-    const bubble = el('div', 'bubble', 'Bravo !');
-    kid.append(bubble);
-    layer.append(kid);
-    kid.animate([
-      { transform: 'translate(-50%,110%)' },
-      { transform: 'translate(-50%,-4%)', offset: .1 },
-      { transform: 'translate(-50%,0)', offset: .14 },
-      { transform: 'translate(-50%,0)', offset: .86 },
-      { transform: 'translate(-50%,110%)' }
-    ], { duration: 4200, easing: 'ease-in-out', fill: 'both' });
-    bubble.animate([
-      { opacity: 0, transform: 'scale(.3)' },
-      { opacity: 1, transform: 'scale(1.15)', offset: .5 },
-      { opacity: 1, transform: 'scale(1)' }
-    ], { duration: 400, delay: 500, easing: 'ease-out', fill: 'both' });
-    const arm = kid.querySelector('.arm');
-    arm.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(-35deg)' }, { transform: 'rotate(0deg)' }],
-      { duration: 450, delay: 450, iterations: 6, easing: 'ease-in-out' });
+    // Confetti only: no character pops up over the page (the request was explicit, and the
+    // result panel already says "Trésor trouvé !"). The layer never blocks a click.
     confTimer = setTimeout(() => { layer.remove(); if (confLayer === layer) confLayer = null; }, 6000);
   }
 
