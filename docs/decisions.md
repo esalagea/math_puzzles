@@ -1,0 +1,154 @@
+# Decisions log
+
+This file records the decisions taken with the owner, and *why*. It is the contract
+for future work on the app: read it before changing the star economy, the games room,
+or anything that spends what a child earned. Each entry says what was decided, what it
+rules out, and what is still free to change.
+
+Last updated: 2026-12-11, with the first version of the games room.
+
+---
+
+## 1. What a star is
+
+**A puzzle is worth 1, 2 or 3 stars, according to its own difficulty.** It is a property
+of the puzzle, next to its text, not something computed from the island.
+
+- 1 = easy, 2 = core, 3 = hard (the same scale as `tier` on islands 1 and 2).
+- Islands 3 to 7 are not sorted yet, so every puzzle there is worth the default, **2**.
+  Sorting them later is a content task, not a code change.
+
+**A solve pays the full value, once.** First time a puzzle is solved it pays its 1/2/3
+stars, whether or not a hint was used and however slow the answer was. A later replay of
+the same puzzle pays nothing.
+
+Why: the old rule paid `3 × island`, so the same clean answer paid 3 stars on island 1
+and 21 on island 7. That made any fixed game price meaningless — the same price was a
+fortune for a CP child and a rounding error for a CM2 child. With the value on the
+puzzle, a star is a star on every island and a price list can be written once.
+
+Consequences that are deliberate:
+
+- **Answering easy puzzles to earn stars is allowed and needs no policing.** It works,
+  and it is slow: 1 star per puzzle, with a replay paying nothing.
+- **A helped or slow solve pays the same as a clean one.** Difficulty lives in the
+  puzzle's value, not in how the answer was reached. This is simpler for a child to
+  understand and simpler to keep honest.
+
+Ruled out: an island multiplier, a hint penalty, a second-try penalty, bonuses, streaks
+of bonus stars, and any other rule that makes a puzzle pay something other than its value.
+**Raising game prices is the only correction mechanism**; earning values stay put so the
+balance keeps its meaning.
+
+---
+
+## 2. What a game costs, and what you buy
+
+**Each game declares its own price in stars, and its own definition of a round.**
+Paying the price buys exactly one round. What a round means belongs to the game ("une
+manche = 60 secondes", "un plateau", "un niveau"), and the game says so in one line under
+its name in the games room.
+
+- The price is written **where the game is written**, not in a separate price list, so
+  changing a game's length and forgetting its price is impossible.
+- Charged **when the round starts**. No refunds, no partial credit: a round started is a
+  round paid. The confirmation screen says so before the first purchase.
+- **Games never pay stars.** A flag, a sticker, a line in the notebook is fine; currency
+  is not, or the loop funds itself.
+
+Ruled out, for now: free play, a daily gift, a piggy bank, time-based pricing (so many
+stars per minute), per-level unlocking, and parent-set caps. Every one of those adds a
+concept a child must hold; they can be added later on top of this, but nothing in the
+current design depends on them.
+
+---
+
+## 3. The balance
+
+**The balance is kept; it is never reset.** Children keep every star already earned, even
+though those stars were earned under the old rule and are now worth more than they were.
+If the arcade feels too generous, **prices go up** — the balance and the earning values
+do not move.
+
+Two numbers are tracked separately:
+
+- `stars` — what can be spent.
+- `earned` — the total ever earned, so "X étoiles gagnées" in the notebook stays true
+  after a purchase.
+
+Spending happens **only in the games room**, at the start of a round. A game can report a
+score; it can never credit or debit stars itself.
+
+---
+
+## 4. What happens when a child leaves a round
+
+**A round is paused, not abandoned.** Leaving a round freezes it — including a running
+clock — and the games room offers "reprendre ta manche" when the child comes back. The
+star is already spent, so resuming it is fair, and a child called away mid-round does not
+lose the round.
+
+This is why the round's own state has to be saved, not just the game's progress.
+
+---
+
+## 5. Saved game state
+
+**Each game saves its own state on the device, as one JSON blob under a key named after
+the game.** The games room only reads and writes the blob; the shape inside is the game's
+own business.
+
+- Same storage mechanism as the app's progress (device storage, with the existing
+  fallback when storage is blocked).
+- Each blob carries a small version number. If a game changes its shape, it must ignore
+  or discard an old blob rather than crash on it.
+- Two kinds of state live inside the blob, and both are named explicitly:
+  - **progress** — best score, levels cleared, streak: permanent, belongs to the game;
+  - **paused round** — remaining time, the board as it was: temporary, dropped when played
+    to the end or abandoned from the games room.
+- Each game has its own "recommencer" that clears its own blob and nothing else.
+
+Ruled out: a shared cross-game save file, game state stored inside the app's main progress
+object, and any game writing to another game's key.
+
+---
+
+## 6. Where the numbers live
+
+Three kinds of number, three places, and no duplicates anywhere:
+
+1. **What a puzzle pays** — with the puzzle, in `math-app/problems.json`, as
+   `"stars": 1|2|3` (missing means 2). One function in `engine.js` turns that into
+   currency; nothing else computes a second copy.
+2. **What a game costs** — in the game's own file, in its declaration, beside its
+   definition of a round.
+3. **Interface rules that only look like numbers** (the round length of the first game,
+   its target score) — in the game's declaration too.
+
+The two dials a parent may want to turn are therefore two short, readable places: the
+`stars` field on a puzzle, and the `price` line in a game. If adjusting needs a hunt
+through files, it will not get done.
+
+---
+
+## 7. What is deliberately left open
+
+- Sorting islands 3 to 7 into 1/2/3 (they currently all pay 2).
+- Whether to add more games, and whether a long game should cost more than a short one
+  (it can: a game sets its own price).
+- Whether the arcade needs a time cap or a parent switch. Not built.
+- Whether the notebook should show stars spent as well as earned. Not built.
+- The first game's price (3 stars) and round length (60 seconds): first guesses, to be
+  adjusted once children have played.
+
+---
+
+## 8. Rules that must survive any future change
+
+1. **One place decides what a puzzle pays.** No screen or game computes its own star value.
+2. **One place decides what a game costs.** The game declares it; the games room reads it.
+3. **Only the games room spends stars**, and only at the start of a round.
+4. **No game ever credits stars.**
+5. **The balance is never reset, and earning values never move to fix a pricing problem.**
+6. **Game state is saved per game, in JSON, versioned, and never inside the main progress
+   object.**

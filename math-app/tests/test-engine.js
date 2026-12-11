@@ -543,12 +543,121 @@ w7.level = 6; assert.strictEqual(E.homeOf(w7), null);
 
 // pick doesn't repeat the last problem
 const st = E.fresh(); const a = E.pick(st, P, null); assert.notStrictEqual(E.pick(st, P, a.id).id, a.id);
-// Stars
-const sf = o => E.starsFor(Object.assign({ correct: true, tries: 1, hintUsed: false }, o));
-assert.strictEqual(sf({}), 3); assert.strictEqual(sf({ hintUsed: true }), 2);
-assert.strictEqual(sf({ tries: 2 }), 2); assert.strictEqual(sf({ tries: 2, hintUsed: true }), 1);
+// ---- stars: the puzzle's own value, paid once (docs/decisions.md, sections 1-3) ----
+assert(P.every(p => p.stars === 1 || p.stars === 2 || p.stars === 3), 'every puzzle declares 1/2/3 stars');
+assert.strictEqual(E.valueOf({ stars: 1 }), 1);
+assert.strictEqual(E.valueOf({ stars: 3 }), 3);
+assert.strictEqual(E.valueOf({}), 2, 'no declared value -> default');
+assert.strictEqual(E.valueOf({ stars: 9 }), 2, 'a broken value falls back to the default');
+assert.strictEqual(E.STAR_DEFAULT, 2);
+// islands 1-2 pay their tier; islands 3-7 pay the default until they are sorted
+for (const p of P) if (p.level <= 2) assert.strictEqual(p.stars, p.tier, p.id + ' pays its tier');
+for (const p of P) if (p.level > 2) assert.strictEqual(p.stars, 2, p.id + ' pays the default');
+
+// full value whatever the attempt: a hint or a second try does not cost a star
+const sf = (o, p) => E.starsFor(Object.assign({ correct: true, tries: 1, hintUsed: false }, o), p || { stars: 3 });
+assert.strictEqual(sf({}), 3);
+assert.strictEqual(sf({ hintUsed: true }), 3);
+assert.strictEqual(sf({ tries: 2 }), 3);
+assert.strictEqual(sf({ tries: 2, hintUsed: true }), 3);
 assert.strictEqual(sf({ correct: false }), 0);
-const s2 = E.fresh(); E.record(s2, P[0], { correct: true, tries: 1, hintUsed: false, ms: 1 }); assert.strictEqual(s2.stars, 3);
-assert.strictEqual(E.starsFor({ correct: true, tries: 1, hintUsed: false }, 3), 9);
-assert.strictEqual(E.starsFor({ correct: true, tries: 2, hintUsed: true }, 4), 4);
+assert.strictEqual(E.starsFor({ correct: true }, { stars: 1 }), 1);
+assert.strictEqual(E.starsFor({ correct: true }, undefined), 2);
+
+// one solve, one payment: a replay pays nothing, and neither does a miss
+const s2 = E.fresh();
+const pay1 = P.find(p => p.stars === 3);
+E.record(s2, pay1, { correct: true, tries: 1, hintUsed: false, ms: 1 });
+assert.strictEqual(s2.stars, 3);
+assert.strictEqual(s2.earned, 3);
+E.record(s2, pay1, { correct: true, tries: 1, hintUsed: false, ms: 1 });
+assert.strictEqual(s2.stars, 3, 'a replay pays nothing');
+assert.strictEqual(s2.earned, 3);
+E.record(s2, pay1, { correct: false, tries: 2, hintUsed: false, ms: 1 });
+assert.strictEqual(s2.stars, 3, 'a miss pays nothing');
+// a puzzle that was missed first still pays when it is solved later
+const s3 = E.fresh();
+const late = P.find(p => p.stars === 1);
+E.record(s3, late, { correct: false, tries: 2, hintUsed: false, ms: 1 });
+assert.strictEqual(s3.stars, 0);
+E.record(s3, late, { correct: true, tries: 1, hintUsed: false, ms: 1 });
+assert.strictEqual(s3.stars, 1, 'first solve pays, even after an earlier miss');
+
+// the balance is only spent through spend(), and never goes below zero
+const s4 = E.fresh();
+assert.strictEqual(E.spend(s4, 3), false, 'nothing to spend');
+s4.stars = 10;
+assert.strictEqual(E.spend(s4, 3), true);
+assert.strictEqual(s4.stars, 7);
+assert.strictEqual(E.spend(s4, 8), false, 'too expensive');
+assert.strictEqual(s4.stars, 7, 'a refused purchase changes nothing');
+assert.strictEqual(E.spend(s4, 0), false);
+assert.strictEqual(E.spend(s4, -5), false);
+assert.strictEqual(E.spend(s4, 7), true);
+assert.strictEqual(s4.stars, 0);
+
+// an older save keeps its balance, and its earned total starts from it
+const old = E.load({ getItem: () => JSON.stringify({ v: 1, level: 4, stars: 250, history: {} }) });
+assert.strictEqual(old.stars, 250, 'balances are never reset');
+assert.strictEqual(old.earned, 250);
+assert.strictEqual(E.load({ getItem: () => JSON.stringify({ v: 1, level: 1, stars: 12, earned: 40, history: {} }) }).earned, 40);
+
+
+// ---- the games plug-in format (docs/decisions.md, sections 2 and 5) ------------
+const Games = require('../games.js');
+const G = require('../game-chasse.js');
+const memStore = () => { const d = {}; return { getItem: k => (k in d ? d[k] : null), setItem: (k, v) => { d[k] = String(v); }, removeItem: k => { delete d[k]; }, _d: d }; };
+
+// the declared game, and its price living with it
+const game = Games.byId('chasse-nombres');
+assert(game, 'the first game is registered');
+assert.strictEqual(game.price, 3, 'price declared by the game');
+assert(/60/.test(game.roundText), 'and it says what a round is');
+assert.strictEqual(G.ROUND_MS, 60000);
+assert(Games.all().every(g => typeof g.fresh === 'function' && typeof g.mount === 'function'));
+assert.strictEqual(Games.byId('nope'), null);
+
+// state is saved per game, in JSON, under the game's own key
+const store1 = memStore();
+const s5 = Games.loadGame(game, store1);
+assert.deepStrictEqual(s5.blob.progress, { v: 1, best: 0 });
+assert.strictEqual(s5.blob.paused, null);
+s5.blob.progress.best = 7;
+s5.blob.paused = { left: 41000, score: 4 };
+s5.save();
+assert(Games.storageKey(game.id) !== Games.storageKey('autre'));
+assert.deepStrictEqual(JSON.parse(store1.getItem(Games.storageKey(game.id))), { v: Games.ENVELOPE_V, progress: { v: 1, best: 7 }, paused: { left: 41000, score: 4 } });
+const again = Games.loadGame(game, store1);
+assert.strictEqual(again.blob.progress.best, 7, 'progress survives a reload');
+assert.strictEqual(again.blob.paused.left, 41000, 'a paused round survives a reload');
+
+// a save from an unknown envelope version, or a broken one, is treated as absent
+store1.setItem(Games.storageKey(game.id), JSON.stringify({ v: 99, progress: { best: 5 } }));
+assert.strictEqual(Games.loadGame(game, store1).blob.progress.best, 0, 'a future save is ignored, not crashed on');
+store1.setItem(Games.storageKey(game.id), '{oops');
+assert.strictEqual(Games.loadGame(game, store1).blob.progress.best, 0, 'a corrupt save is ignored');
+store1.setItem(Games.storageKey(game.id), JSON.stringify({ v: 1, progress: null }));
+assert.strictEqual(Games.loadGame(game, store1).blob.progress.best, 0, 'a shapeless save is ignored');
+// storage that throws (blocked, full) must not break a game
+const broken = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); }, removeItem() { throw new Error('blocked'); } };
+const s6 = Games.loadGame(game, broken);
+s6.blob.progress.best = 3; s6.save(); Games.clearGame(game, broken);
+assert.strictEqual(s6.blob.progress.best, 3, 'the game still works with storage blocked');
+
+// resetting a game clears that game only
+const store2 = memStore();
+const a1 = Games.loadGame(game, store2); a1.blob.progress.best = 4; a1.save();
+const other = { id: 'autre', fresh: () => ({}), mount() {} };
+const b1 = Games.loadGame(other, store2); b1.blob.progress.x = 1; b1.save();
+Games.loadGame(game, store2).reset();
+assert.strictEqual(Games.loadGame(game, store2).blob.progress.best, 0, 'reset clears the game');
+assert.strictEqual(Games.loadGame(other, store2).blob.progress.x, 1, 'and leaves other games alone');
+// two games can never share an id
+assert.throws(() => Games.register({ id: 'chasse-nombres', fresh() {}, mount() {} }));
+
+// the game can never touch the stars: it is not given the state, only its own blob
+const roomSource = require('fs').readFileSync(require('path').join(__dirname, '../app.js'), 'utf8');
+assert(!/state\.stars\s*-=/.test(roomSource) || /E\.spend/.test(roomSource), 'stars are spent through Engine.spend only');
+assert.strictEqual((roomSource.match(/E\.spend\(/g) || []).length, 1, 'exactly one call site spends stars');
+
 console.log('all tests passed');

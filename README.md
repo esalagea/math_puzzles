@@ -10,10 +10,18 @@ Islands 3 to 7 still use the older rule: 3 clean answers in a row to move up, 3 
 
 **Reading out loud.** Every question carries a small speaker button that reads the statement with the device's own French voice (Web Speech API): nothing is downloaded, no audio files sit in the repo. The hint gets its own speaker once it is shown. Symbols are turned into words first — "×" as "fois", "÷" as "divisé par", "=" as "égale", "12,45" as "douze virgule quarante-cinq", "°" as "degrés" — because devices disagree about reading symbols. If the device has no French voice, or no speech support at all, the buttons simply do not appear; nothing else changes. Voice quality is the device's, not ours: excellent on iOS, uneven on some Android tablets.
 
-The thresholds (3/5 points, 3 questions and 2 correct for the belt, ±4 for a demotion) are deliberate first guesses, to be tuned once children have actually played.
+The thresholds (3/5 points, 3 questions and 2 correct for the belt, ±4 for a demotion) are deliberate first guesses, to be tuned once children have actually played. The first game's price (3 stars) and round length (60 s) are first guesses too.
+
+**Stars and the games room.** A puzzle is worth **1, 2 or 3 stars by its own difficulty** (the same scale as its tier on islands 1–2; islands 3–7 pay a flat 2 until they are sorted). A first solve pays the full value — a hint or a slow answer costs nothing, and a replay of the same puzzle pays nothing. The balance carries over from earlier versions and is **never reset**: if the room feels too generous, game prices go up, never the earnings.
+
+On the home screen, "La salle de jeux" lists the games. **Each game declares its own price and its own definition of a round**; paying the price buys exactly one round, charged when it starts. Leaving a round pauses it — clock included — and the room offers to resume it. Each game saves its own state on the device as one versioned JSON blob, and the record survives even if the round is abandoned. A game can never pay or spend stars: only the room spends, and only at the start of a round.
+
+**The decisions behind all this are written down in `docs/decisions.md`.** Read it before touching the economy or adding a game.
 
 - `math-app/`: the app (plain HTML/CSS/JS, no build step), 363 puzzles across the 7 islands. Serve the folder (for example `python3 -m http.server` inside it) and open `index.html`.
-  - `engine.js`: adaptive rules, no DOM.
+  - `engine.js`: adaptive rules and the star rules, no DOM.
+  - `games.js`: the games-room plug-in format, per-game saves. `game-chasse.js`: the first game.
+  - `games/`: not yet — each game is one file at the top of `math-app/` for now.
   - `app.js`, `style.css`, `index.html`: the interface.
   - `problems.json`: the puzzles.
   - `tests/test-engine.js`: run with `node math-app/tests/test-engine.js`.
