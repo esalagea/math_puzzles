@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Défis maths : animations de victoire</title>
+<meta name="claude:search" content="Une page pour choisir l'animation qui s'affiche quand on résout une énigme dans un jeu de maths pour enfants sur le thème de l'île au trésor. Neuf petites animations se rejouent d'un clic : pluie de pièces d'or, coffre qui s'ouvre, feu d'artifice d'étoiles, perroquet, tampon « Trouvé ! », canons à confettis, pluie de confettis, pluie de cupcakes et gâteau à bougies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joyful showcase for a child to pick from
+   IDEA: five little scenes on parchment, each one replayable like a toy
+   PICTURE: each animation playing in its own stage
+   COLOUR and TYPE: the app's sea, parchment, wood, cannon red and gold; Chewy + Nunito
+   LAYOUT: title, then a wrapping grid of cards with a big Rejouer button */
+:root{color-scheme:light;--sea:#18a3b5;--sand:#f6e3b4;--parch:#fff6dc;--sandsh:#c9a96a;--wood:#7a4a1c;--ink:#3d2410;--red:#e2412f;--redsh:#9e2418;--gold:#ffd23f;--green:#2fb36a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sea);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px) 56px}
+h1,h2{font-family:Chewy,cursive;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,50px);color:#fff;text-shadow:0 3px 0 #0e6f7c}
+.lede{color:#fff;font-weight:600;max-width:60ch;margin:8px 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px}
+.card{background:var(--parch);border-radius:10px 28px 10px 28px;padding:16px;box-shadow:0 6px 0 var(--sandsh);display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:28px}.card p{margin:0;font-size:15px}
+.num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--gold);font:400 20px Chewy,cursive;margin-right:8px;vertical-align:4px}
+.stage{position:relative;height:230px;border-radius:16px;background:var(--sand);overflow:hidden;box-shadow:inset 0 3px 0 rgba(0,0,0,.06)}
+.stage .msg{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:400 30px Chewy,cursive;color:var(--ink);opacity:0}
+button{font:400 22px Chewy,cursive;min-height:52px;border:0;border-radius:16px;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 5px 0 var(--redsh)}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--redsh)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.coin{position:absolute;top:0;width:30px;height:30px;border-radius:50%;background:var(--gold);border:3px solid #c99a00;
+  display:grid;place-items:center;font:400 16px Chewy,cursive;color:#a87a00}
+.spark{position:absolute;font-size:26px;line-height:1;color:var(--gold);text-shadow:0 2px 0 #b88a00}
+.center{position:absolute;left:50%;top:50%}
+.stamp{position:absolute;left:50%;top:44%;font:400 46px Chewy,cursive;color:var(--red);border:6px solid var(--red);border-radius:14px;padding:2px 18px;opacity:0;white-space:nowrap}
+.note{color:#fff;font-size:14px;margin-top:22px}
+.conf{position:absolute;left:0;top:0;width:9px;height:15px;border-radius:2px}
+.party{background:#fff4fb}
+.sec{font:400 30px Chewy,cursive;color:#fff;margin:34px 0 14px;text-shadow:0 3px 0 #0e6f7c}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Quelle animation quand on trouve ?</h1>
+  <p class="lede">Neuf idées pour fêter une énigme réussie. Appuie sur « Rejouer » pour revoir chacune, puis dis-nous ta préférée (ou un mélange).</p>
+  <div class="grid">
+    <article class="card">
+      <h2><span class="num">1</span>Pluie de pièces d'or</h2>
+      <p>Des pièces tombent du ciel et rebondissent dans le sable.</p>
+      <div class="stage" id="s1"><div class="msg">Bravo !</div></div>
+      <button type="button" data-play="1">Rejouer</button>
+    </article>
+    <article class="card">
+      <h2><span class="num">2</span>Le coffre s'ouvre</h2>
+      <p>Le couvercle saute et des étoiles s'envolent du trésor.</p>
+      <div class="stage" id="s2"><div class="msg">Trésor trouvé !</div></div>
+      <button type="button" data-play="2">Rejouer</button>
+    </article>
+    <article class="card">
+      <h2><span class="num">3</span>Feu d'artifice d'étoiles</h2>
+      <p>Une explosion d'étoiles part du centre, comme un feu d'artifice.</p>
+      <div class="stage" id="s3"><div class="msg">Super !</div></div>
+      <button type="button" data-play="3">Rejouer</button>
+    </article>
+    <article class="card">
+      <h2><span class="num">4</span>Le perroquet</h2>
+      <p>Un perroquet traverse l'écran en battant des ailes et dit bravo.</p>
+      <div class="stage" id="s4"></div>
+      <button type="button" data-play="4">Rejouer</button>
+    </article>
+    <article class="card">
+      <h2><span class="num">5</span>Le tampon « Trouvé ! »</h2>
+      <p>Un grand tampon rouge s'écrase sur la carte, qui tremble un peu.</p>
+      <div class="stage" id="s5"></div>
+      <button type="button" data-play="5">Rejouer</button>
+    </article>
+  </div>
+  <h2 class="sec">Plus de couleurs : confettis et gâteaux</h2>
+  <div class="grid">
+    <article class="card">
+      <h2><span class="num">6</span>Canons à confettis</h2>
+      <p>Deux canons tirent des confettis de toutes les couleurs depuis les coins.</p>
+      <div class="stage party" id="s6"><div class="msg">Génial !</div></div>
+      <button type="button" data-play="6">Rejouer</button>
+    </article>
+    <article class="card">
+      <h2><span class="num">7</span>Pluie de confettis</h2>
+      <p>Une grosse pluie de confettis qui tournoient en tombant doucement.</p>
+      <div class="stage party" id="s7"><div class="msg">Bravo !</div></div>
+      <button type="button" data-play="7">Rejouer</button>
+    </article>
+    <article class="card">
+      <h2><span class="num">8</span>Pluie de cupcakes</h2>
+      <p>Des cupcakes au glaçage rose, bleu, vert ou jaune tombent et rebondissent.</p>
+      <div class="stage party" id="s8"><div class="msg">Miam, bien joué !</div></div>
+      <button type="button" data-play="8">Rejouer</button>
+    </article>
+    <article class="card">
+      <h2><span class="num">9</span>Gâteau à bougies</h2>
+      <p>Un gâteau surgit, ses bougies s'allument et les confettis explosent.</p>
+      <div class="stage party" id="s9"></div>
+      <button type="button" data-play="9">Rejouer</button>
+    </article>
+  </div>
+  <p class="note">Chaque animation dure environ 2 secondes, pour ne pas ralentir le jeu.</p>
+</div>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const mk = (stage, cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; stage.append(d); return d; };
+  const clear = s => s.querySelectorAll('.tmp').forEach(n => n.remove());
+  const showMsg = (s, delay) => { const m = s.querySelector('.msg'); if (m) m.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.15)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 500, delay, fill: 'forwards', easing: 'ease-out' }); };
+  const hideMsg = s => { const m = s.querySelector('.msg'); if (m) m.getAnimations().forEach(a => a.cancel()); };
+  const STAR = '★';
+
+  const anims = {
+    1(s) { // coins
+      const W = s.clientWidth, H = s.clientHeight;
+      for (let i = 0; i < 18; i++) {
+        const c = mk(s, 'coin tmp', '★'); c.style.left = rnd(10, W - 40) + 'px';
+        c.animate([
+          { transform: 'translateY(-40px) rotate(0deg)' },
+          { transform: 'translateY(' + (H - 40) + 'px) rotate(' + rnd(180, 540) + 'deg)', offset: .6 },
+          { transform: 'translateY(' + (H - 80) + 'px) rotate(' + rnd(540, 720) + 'deg)', offset: .78 },
+          { transform: 'translateY(' + (H - 40) + 'px) rotate(720deg)' }
+        ], { duration: 1300, delay: i * 50, easing: 'ease-in', fill: 'both' });
+      }
+      showMsg(s, 900);
+    },
+    2(s) { // chest
+      const ch = mk(s, 'center tmp', '<svg width="120" height="100" viewBox="0 0 120 100" aria-hidden="true"><rect x="10" y="44" width="100" height="50" rx="6" fill="#a0612a"/><rect x="10" y="60" width="100" height="8" fill="#7a4a1c"/><rect x="54" y="52" width="12" height="16" rx="2" fill="#ffd23f"/><g class="lid"><path d="M10 46 q50 -40 100 0 z" fill="#7a4a1c"/><rect x="10" y="38" width="100" height="10" rx="3" fill="#7a4a1c"/></g><ellipse cx="60" cy="46" rx="44" ry="6" fill="#ffd23f" opacity="0" class="glow"/></svg>');
+      ch.style.transform = 'translate(-50%,-40%)';
+      const lid = ch.querySelector('.lid'); lid.style.transformOrigin = '110px 46px'; lid.style.transformBox = 'view-box';
+      ch.animate([{ transform: 'translate(-50%,-40%) scale(.9)' }, { transform: 'translate(-50%,-44%) scale(1.05)' }, { transform: 'translate(-50%,-40%) scale(1)' }], { duration: 400 });
+      lid.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(70deg)' }], { duration: 400, delay: 350, fill: 'forwards', easing: 'cubic-bezier(.3,1.6,.6,1)' });
+      ch.querySelector('.glow').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 450, fill: 'forwards' });
+      for (let i = 0; i < 10; i++) {
+        const sp = mk(s, 'spark center tmp', STAR);
+        const x = rnd(-120, 120), y = rnd(-120, -60);
+        sp.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: 'translate(' + x + 'px,' + y + 'px) scale(1.2)', opacity: 1, offset: .7 }, { transform: 'translate(' + x + 'px,' + (y - 20) + 'px) scale(1)', opacity: 0 }],
+          { duration: 1200, delay: 550 + i * 40, easing: 'ease-out', fill: 'both' });
+      }
+      showMsg(s, 900);
+    },
+    3(s) { // firework
+      for (let i = 0; i < 20; i++) {
+        const a = (i / 20) * Math.PI * 2, r = rnd(80, 120);
+        const sp = mk(s, 'spark center tmp', STAR);
+        sp.style.color = ['#ffd23f', '#e2412f', '#2fb36a', '#3a86ff'][i % 4];
+        sp.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * r + 'px,' + (Math.sin(a) * r - 20) + 'px) scale(1.1)', opacity: 1, offset: .6 }, { transform: 'translate(' + Math.cos(a) * r * 1.1 + 'px,' + (Math.sin(a) * r + 10) + 'px) scale(.8)', opacity: 0 }],
+          { duration: 1300, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'both' });
+      }
+      showMsg(s, 600);
+    },
+    4(s) { // parrot
+      const W = s.clientWidth;
+      const p = mk(s, 'tmp', '<svg width="90" height="90" viewBox="0 0 90 90" aria-hidden="true"><path d="M30 70 l-14 18 l20 -8z" fill="#3a86ff"/><ellipse cx="42" cy="52" rx="20" ry="24" fill="#e2412f"/><circle cx="50" cy="26" r="15" fill="#e2412f"/><circle cx="54" cy="23" r="5" fill="#fff"/><circle cx="55" cy="23" r="2.5" fill="#3d2410"/><path d="M62 26 q12 2 6 14 q-4 -6 -8 -6z" fill="#ffd23f"/><path class="wing" d="M36 44 q-26 -6 -30 16 q18 2 34 -6z" fill="#2fb36a"/></svg>');
+      p.style.cssText = 'position:absolute;left:0;top:60px';
+      p.animate([{ transform: 'translate(-100px,40px)' }, { transform: 'translate(' + (W / 2 - 45) + 'px,-10px)', offset: .5 }, { transform: 'translate(' + (W / 2 - 45) + 'px,-10px)', offset: .8 }, { transform: 'translate(' + (W + 100) + 'px,-60px)' }],
+        { duration: 2400, easing: 'ease-in-out', fill: 'both' });
+      const w = p.querySelector('.wing'); w.style.transformOrigin = '36px 48px'; w.style.transformBox = 'view-box';
+      w.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(-.6)' }, { transform: 'scaleY(1)' }], { duration: 260, iterations: 9 });
+      const b = mk(s, 'tmp', 'Bravo, matelot !');
+      b.style.cssText = 'position:absolute;left:50%;top:22px;background:#fff;border-radius:16px;padding:6px 14px;font:400 24px Chewy,cursive;white-space:nowrap;opacity:0';
+      b.animate([{ opacity: 0, transform: 'translateX(-50%) scale(.5)' }, { opacity: 1, transform: 'translateX(-50%) scale(1)' }], { duration: 300, delay: 1100, fill: 'forwards' });
+      b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 1900, fill: 'forwards', composite: 'replace' });
+    },
+    5(s) { // stamp
+      s.insertAdjacentHTML('beforeend', '<svg class="tmp" width="100%" height="100%" viewBox="0 0 300 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position:absolute;inset:0"><path d="M20 190 C80 120,120 200,170 130 S260 60,280 40" fill="none" stroke="#7a4a1c" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/><path d="M262 28l20 20M282 28l-20 20" stroke="#e2412f" stroke-width="5" stroke-linecap="round"/></svg>');
+      const st = mk(s, 'stamp tmp', 'Trouvé !');
+      st.animate([{ opacity: 0, transform: 'translate(-50%,-50%) rotate(-12deg) scale(3)' }, { opacity: 1, transform: 'translate(-50%,-50%) rotate(-12deg) scale(.95)', offset: .7 }, { opacity: 1, transform: 'translate(-50%,-50%) rotate(-12deg) scale(1)' }],
+        { duration: 450, delay: 200, easing: 'ease-in', fill: 'forwards' });
+      s.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-6px,3px)' }, { transform: 'translate(5px,-3px)' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(0,0)' }], { duration: 300, delay: 520 });
+    },
+    6(s) { // confetti cannons from both corners
+      const W = s.clientWidth, H = s.clientHeight;
+      for (let i = 0; i < 70; i++) {
+        const left = i % 2 === 0;
+        confetti(s, left ? 10 : W - 20, H - 10, left ? rnd(-80, -45) : rnd(-135, -100), rnd(420, 620), i * 8);
+      }
+      showMsg(s, 700);
+    },
+    7(s) { // confetti rain
+      const W = s.clientWidth, H = s.clientHeight;
+      for (let i = 0; i < 80; i++) {
+        const c = piece(s);
+        const x = rnd(0, W), drift = rnd(-40, 40), spin = rnd(360, 1080);
+        c.animate([
+          { transform: 'translate(' + x + 'px,-20px) rotate(0deg) rotateX(0deg)' },
+          { transform: 'translate(' + (x + drift) + 'px,' + (H / 2) + 'px) rotate(' + spin / 2 + 'deg) rotateX(360deg)' },
+          { transform: 'translate(' + (x - drift) + 'px,' + (H + 20) + 'px) rotate(' + spin + 'deg) rotateX(720deg)' }
+        ], { duration: rnd(1600, 2400), delay: rnd(0, 700), easing: 'linear', fill: 'both' });
+      }
+      showMsg(s, 900);
+    },
+    8(s) { // cupcake rain
+      const W = s.clientWidth, H = s.clientHeight;
+      for (let i = 0; i < 9; i++) {
+        const k = mk(s, 'tmp', cupcake(COLORS[i % COLORS.length]));
+        k.style.cssText = 'position:absolute;left:0;top:0';
+        const x = 8 + (i / 9) * (W - 50) + rnd(-6, 6), land = H - 58 - rnd(0, 8), tilt = rnd(-15, 15);
+        k.animate([
+          { transform: 'translate(' + x + 'px,-70px) rotate(' + (-tilt) + 'deg)' },
+          { transform: 'translate(' + x + 'px,' + land + 'px) rotate(' + tilt + 'deg)', offset: .55 },
+          { transform: 'translate(' + x + 'px,' + (land - 40) + 'px) rotate(0deg)', offset: .75 },
+          { transform: 'translate(' + x + 'px,' + land + 'px) rotate(0deg)' }
+        ], { duration: 1200, delay: i * 90, easing: 'ease-in', fill: 'both' });
+      }
+      showMsg(s, 1100);
+    },
+    9(s) { // birthday cake with candles + confetti burst
+      const W = s.clientWidth, H = s.clientHeight;
+      const cake = mk(s, 'tmp', '<svg width="150" height="140" viewBox="0 0 150 140" aria-hidden="true">' +
+        '<ellipse cx="75" cy="132" rx="70" ry="7" fill="#e7d3ea"/>' +
+        '<rect x="15" y="80" width="120" height="50" rx="10" fill="#ff7eb6"/>' +
+        '<path d="M15 90 q10 14 20 0 q10 14 20 0 q10 14 20 0 q10 14 20 0 q10 14 20 0 q10 14 20 0 v-6 h-120z" fill="#fff"/>' +
+        '<rect x="35" y="48" width="80" height="38" rx="8" fill="#8fd3ff"/>' +
+        '<path d="M35 56 q8 12 16 0 q8 12 16 0 q8 12 16 0 q8 12 16 0 q8 12 16 0 v-6 h-80z" fill="#fff"/>' +
+        '<g fill="#ffd23f"><circle cx="30" cy="112" r="3"/><circle cx="60" cy="118" r="3"/><circle cx="92" cy="110" r="3"/><circle cx="120" cy="117" r="3"/></g>' +
+        '<g fill="#fff" stroke="#3a86ff" stroke-width="2"><rect x="50" y="26" width="8" height="24" rx="2"/><rect x="71" y="22" width="8" height="28" rx="2"/><rect x="92" y="26" width="8" height="24" rx="2"/></g>' +
+        '<g class="flames" opacity="0"><path class="fl" d="M54 24 q-6 -8 0 -16 q6 8 0 16z" fill="#ff9f1c"/><path class="fl" d="M75 20 q-6 -8 0 -16 q6 8 0 16z" fill="#ff9f1c"/><path class="fl" d="M96 24 q-6 -8 0 -16 q6 8 0 16z" fill="#ff9f1c"/></g></svg>');
+      cake.style.cssText = 'position:absolute;left:50%;bottom:6px';
+      cake.animate([{ transform: 'translate(-50%,160px) scale(.8)' }, { transform: 'translate(-50%,-14px) scale(1.05)', offset: .7 }, { transform: 'translate(-50%,0) scale(1)' }],
+        { duration: 600, easing: 'ease-out', fill: 'both' });
+      const fl = cake.querySelector('.flames');
+      fl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 700, fill: 'forwards' });
+      cake.querySelectorAll('.fl').forEach((f, i) => { f.style.transformOrigin = 'center bottom'; f.style.transformBox = 'fill-box';
+        f.animate([{ transform: 'scale(1,1)' }, { transform: 'scale(.8,1.2)' }, { transform: 'scale(1.1,.9)' }, { transform: 'scale(1,1)' }], { duration: 400, delay: 700 + i * 70, iterations: 6 }); });
+      for (let i = 0; i < 50; i++) confetti(s, W / 2, H - 90, rnd(-160, -20), rnd(380, 560), 800 + i * 6);
+      const b = mk(s, 'tmp', 'Joyeux bravo !');
+      b.style.cssText = 'position:absolute;left:50%;top:10px;font:400 30px Chewy,cursive;color:#e0338a;white-space:nowrap;opacity:0';
+      b.animate([{ opacity: 0, transform: 'translateX(-50%) scale(.5)' }, { opacity: 1, transform: 'translateX(-50%) scale(1.1)' }, { opacity: 1, transform: 'translateX(-50%) scale(1)' }], { duration: 500, delay: 900, fill: 'forwards' });
+    }
+  };
+
+  const COLORS = ['#ff4f8b', '#3a86ff', '#ffd23f', '#2fb36a', '#a35cff', '#ff8a3d', '#18c3d6'];
+  function piece(s) {
+    const c = mk(s, 'conf tmp', '');
+    c.style.background = COLORS[Math.floor(Math.random() * COLORS.length)];
+    if (Math.random() < .3) { c.style.width = '10px'; c.style.height = '10px'; c.style.borderRadius = '50%'; }
+    return c;
+  }
+  // One confetti piece shot from (x0,y0) at an angle (degrees, -90 = straight up) with gravity.
+  function confetti(s, x0, y0, deg, speed, delay) {
+    const c = piece(s), a = deg * Math.PI / 180, vx = Math.cos(a) * speed, vy = Math.sin(a) * speed, g = 700, T = 1.6;
+    const frames = [];
+    for (let i = 0; i <= 8; i++) {
+      const t = (i / 8) * T, drag = 1 - i / 20;
+      frames.push({ transform: 'translate(' + (x0 + vx * t * .7 * drag) + 'px,' + (y0 + vy * t + .5 * g * t * t) + 'px) rotate(' + (i * 90) + 'deg)', opacity: i === 8 ? 0 : 1 });
+    }
+    c.animate(frames, { duration: T * 1000, delay, easing: 'linear', fill: 'both' });
+  }
+  function cupcake(color) {
+    return '<svg width="44" height="54" viewBox="0 0 44 54" aria-hidden="true">' +
+      '<path d="M6 28 h32 l-5 24 h-22z" fill="#f6c27a"/><path d="M14 28 l2 24 M22 28 v24 M30 28 l-2 24" stroke="#d99a45" stroke-width="2"/>' +
+      '<path d="M4 30 q-2 -10 8 -12 q2 -10 10 -10 q8 0 10 10 q10 2 8 12 z" fill="' + color + '"/>' +
+      '<circle cx="22" cy="6" r="5" fill="#e2412f"/><g fill="#fff"><rect x="10" y="20" width="4" height="2" rx="1"/><rect x="26" y="16" width="4" height="2" rx="1"/><rect x="30" y="24" width="4" height="2" rx="1"/></g></svg>';
+  }
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function play(n) {
+    const s = $('s' + n);
+    clear(s); hideMsg(s); s.getAnimations().forEach(a => a.cancel());
+    if (reduce) { showMsg(s, 0); return; }
+    anims[n](s);
+  }
+  document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => play(b.dataset.play)));
+  [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach((n, i) => setTimeout(() => play(n), 300 + i * 400));
+}
+</script>
+</body>
+</html>

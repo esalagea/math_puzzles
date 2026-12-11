@@ -1,0 +1,4 @@
+# FFJM competition papers: copyrighted, kept locally only
+*.pdf
+.DS_Store
+node_modules/

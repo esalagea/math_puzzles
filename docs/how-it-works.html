@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Défis maths: how the prototype works</title>
+<meta name="claude:search" content="An illustrated explainer of a children's math puzzle app prototype. It shows the four-level ladder, the rule for moving up or down a level, how hints work, how puzzles are chosen, and what is not built yet. Styled like a school exercise book with ink blue, red margin and yellow highlights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clear, friendly briefing for a teammate joining the project
+   IDEA: a page from the same school exercise book as the app
+   PICTURE: the level ladder with its up and down rules, then a worked game timeline
+   COLOUR and TYPE: paper, ink blue, margin red, highlighter yellow; Fredoka + Nunito
+   LAYOUT: one column up to 920px, figures full width, short sections with point-stating headings */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbfaf6,#10142a);--paper:light-dark(#fff,#161b36);
+  --ink:light-dark(#1b2a7a,#dfe5ff);--soft:light-dark(#5a64a0,#9aa4d8);
+  --rule:light-dark(#d6def5,#2a3260);--red:light-dark(#e0303b,#ff6b72);--hi:light-dark(#ffe45c,#f2c94c);
+  --ok:light-dark(#1f8a4c,#5ad18f);--okbg:light-dark(#e6f6ec,#14301f);--nobg:light-dark(#fdeaea,#3a1a1e);--hibg:light-dark(#fff8cc,#2e2a14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0 0 12px}
+h1{font-size:clamp(32px,5.5vw,48px)}h2{font-size:clamp(24px,3.6vw,30px);margin-top:8px}h3{font-size:19px}
+p{max-width:68ch;margin:0 0 12px}
+.wrap{max-width:920px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px) 56px}
+.lede{font-size:19px;color:var(--soft)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0 8px;padding:0;list-style:none;font-weight:700}
+.toc a{color:var(--ink);text-decoration-color:var(--rule);text-underline-offset:4px;min-height:32px;display:inline-block}
+section{background:var(--paper);border-radius:14px;padding:26px 22px 22px 58px;margin-top:22px;position:relative;
+  box-shadow:0 14px 34px -22px rgba(20,30,90,.4);
+  background-image:linear-gradient(90deg,transparent 40px,var(--red) 40px,var(--red) 42px,transparent 42px)}
+.note{font-size:14px;color:var(--soft)}
+/* ladder */
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;margin:18px 0 8px}
+.step{background:var(--hibg);border:2px solid var(--ink);border-radius:10px 10px 0 0;padding:12px 10px;text-align:center;display:flex;flex-direction:column;justify-content:flex-end}
+.step b{font:600 40px/1 Fredoka,sans-serif;color:var(--red)}
+.step span{font-weight:700}.step small{color:var(--soft);font-size:14px}
+.s1{height:140px}.s2{height:180px}.s3{height:220px}.s4{height:260px;background:var(--hi);color:#1b2a7a}.s4 small{color:#1b2a7a}
+.floor{height:6px;background:var(--ink);border-radius:3px;margin-bottom:16px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.rule{border-radius:10px;padding:14px 16px}
+.rule.up{background:var(--okbg)}.rule.down{background:var(--nobg)}.rule.floor2{background:var(--hibg)}
+.rule h3{display:flex;align-items:center;gap:8px}
+.arrow{font:600 22px Fredoka,sans-serif}
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:18px 0 6px}
+.t{text-align:center;font-size:13px}
+.chip{height:44px;border-radius:8px;display:grid;place-items:center;font:600 20px Fredoka,sans-serif;border:2px solid transparent}
+.c-ok{background:var(--okbg);color:var(--ok)}.c-hint{background:var(--hibg);color:var(--ink)}.c-no{background:var(--nobg);color:var(--red)}
+.c-auto{border-color:var(--hi)}
+.lv{margin-top:6px;font-weight:700}.ev{color:var(--red);font-weight:700;min-height:2.6em;line-height:1.25;margin-top:4px}
+.dots{display:flex;gap:3px;justify-content:center;margin-top:4px}.dots i{width:9px;height:9px;border-radius:50%;border:2px solid var(--ink)}.dots i.on{background:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend .chip{width:26px;height:26px;font-size:14px}
+/* flow */
+.flow{display:grid;gap:8px;margin:16px 0}
+.node{border:2px solid var(--ink);border-radius:10px;padding:10px 14px;background:var(--paper)}
+.node.hi{background:var(--hibg)}.node.ok{background:var(--okbg)}.node.no{background:var(--nobg)}
+.down{font:600 20px Fredoka,sans-serif;text-align:center;line-height:1;color:var(--soft)}
+.split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+ul{padding-left:1.2em;max-width:68ch}li{margin:4px 0}
+code{font-size:15px;background:var(--hibg);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+html{scroll-padding-top:20px}
+@media(max-width:640px){
+  section{padding:22px 14px 18px 34px;background-image:linear-gradient(90deg,transparent 20px,var(--red) 20px,var(--red) 22px,transparent 22px)}
+  .ladder{gap:5px}.step{padding:8px 4px}.step b{font-size:28px}.step small{font-size:12px}
+  .s1{height:110px}.s2{height:140px}.s3{height:170px}.s4{height:200px}
+  .tl{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:14px}
+  .split{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Défis maths: how the prototype works</h1>
+  <p class="lede">A French puzzle app for children (and anyone). It moves up a level only when the player finds the puzzles easy, and stays put or eases off when they struggle. This page explains what is built so far.</p>
+  <ul class="toc">
+    <li><a href="#levels">Levels</a></li><li><a href="#example">A game, step by step</a></li>
+    <li><a href="#hints">Hints</a></li><li><a href="#choice">Choosing puzzles</a></li><li><a href="#status">Built and not built</a></li>
+  </ul>
+
+  <section>
+    <h2>In one minute</h2>
+    <ul>
+      <li><b>20 puzzles</b> in French, in the spirit of the FFJM championship, written by us (not copied from FFJM). Themes: logic, numbers, geometry and counting. Some have a drawing.</li>
+      <li><b>4 levels</b> with 5 puzzles each, from about age 7 (level 1) to lower secondary school (level 4).</li>
+      <li><b>Two tries per puzzle.</b> After that, or after a success, the app shows a short explanation.</li>
+      <li><b>Progress is saved on the device</b> (level, streak, which puzzles were solved).</li>
+      <li>It runs as a web page today, built so it can be wrapped as an Android app later.</li>
+    </ul>
+  </section>
+
+  <section id="levels">
+    <h2>You move up only after 3 easy wins in a row</h2>
+    <div class="ladder" role="img" aria-label="Four levels drawn as rising steps">
+      <div class="step s1"><b>1</b><span>Débutant</span><small>age ~7–8</small></div>
+      <div class="step s2"><b>2</b><span>Explorateur</span><small>age ~9–10</small></div>
+      <div class="step s3"><b>3</b><span>Chercheur</span><small>age ~11–12</small></div>
+      <div class="step s4"><b>4</b><span>Champion</span><small>age 13+</small></div>
+    </div>
+    <div class="floor"></div>
+    <div class="rules">
+      <div class="rule up"><h3><span class="arrow">↑</span> Moving up</h3>
+        <p>3 <b>clean</b> answers in a row. Clean means: right on the <b>first try</b>, <b>no hint</b>, and <b>not too slow</b>.</p></div>
+      <div class="rule floor2"><h3><span class="arrow">→</span> Staying</h3>
+        <p>A right answer on the second try, with a hint, or slowly still counts as solved. The streak doesn't go up, but it isn't lost either.</p></div>
+      <div class="rule down"><h3><span class="arrow">↓</span> Moving down</h3>
+        <p>3 wrong answers in a row (both tries wrong) drops one level. Level 1 is the floor: a beginner is never pushed out of it.</p></div>
+    </div>
+    <h3 style="margin-top:18px">What "not too slow" means</h3>
+    <table>
+      <thead><tr><th>Level</th><th class="n">Typical time</th><th class="n">Clean if under</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td class="n">1 min</td><td class="n">2 min</td></tr>
+        <tr><td>2</td><td class="n">1 min 30</td><td class="n">3 min</td></tr>
+        <tr><td>3</td><td class="n">2 min</td><td class="n">4 min</td></tr>
+        <tr><td>4</td><td class="n">2 min 30</td><td class="n">5 min</td></tr>
+      </tbody>
+    </table>
+    <p class="note">These times are first guesses, to tune once children have played.</p>
+  </section>
+
+  <section id="example">
+    <h2>A game, step by step</h2>
+    <p>An imagined player's first 10 puzzles. The dots show the streak toward the next level (3 needed).</p>
+    <div class="tl" id="tl"></div>
+    <div class="legend">
+      <span><span class="chip c-ok">✓</span> clean win</span>
+      <span><span class="chip c-hint">✓</span> right, but with a hint, 2nd try or slow</span>
+      <span><span class="chip c-no">✗</span> wrong twice</span>
+      <span><span class="chip c-no c-auto">✗</span> hint was shown automatically</span>
+    </div>
+    <p style="margin-top:14px">Puzzle 3 was solved with a hint, so the streak stayed at 2. After puzzle 4 the player reached 3 clean wins and moved to level 2. Two misses in a row then switched on the automatic hint, and a third miss brought them back to level 1, where they start rebuilding.</p>
+  </section>
+
+  <section id="hints">
+    <h2>Hints help, but a helped answer doesn't count toward moving up</h2>
+    <div class="flow">
+      <div class="node">A puzzle appears.</div>
+      <div class="down">↓</div>
+      <div class="node hi"><b>Were the last 2 puzzles both missed?</b> Then the hint is already shown on screen. Otherwise the player can tap <b>« Un indice ? »</b> at any time.</div>
+      <div class="down">↓</div>
+      <div class="split">
+        <div class="node ok"><b>Right, first try, no hint, in time</b><br>Streak +1</div>
+        <div class="node hi"><b>Right, but helped or slow</b><br>Solved, streak unchanged</div>
+        <div class="node no"><b>Wrong twice</b><br>Streak back to 0, one more miss</div>
+      </div>
+      <div class="down">↓</div>
+      <div class="node">The explanation is shown, then « Défi suivant ».</div>
+    </div>
+    <p>Each puzzle has one hint, written to give a way in, not the answer. For example, for the staircase puzzle: "Start small: 1 step → 1 way, 2 steps → 2 ways, 3 steps → ? Look for the link."</p>
+  </section>
+
+  <section id="choice">
+    <h2>New and missed puzzles come first</h2>
+    <p>Within the player's level, the app picks the next puzzle in this order:</p>
+    <ol>
+      <li>puzzles never seen,</li>
+      <li>puzzles seen but not yet solved,</li>
+      <li>puzzles already solved, the longest-ago first.</li>
+    </ol>
+    <p>It never shows the same puzzle twice in a row. With only 5 per level, a player who lingers will see repeats fairly soon.</p>
+  </section>
+
+  <section id="status">
+    <h2>Built so far, and what is missing</h2>
+    <h3>Built</h3>
+    <ul>
+      <li>Home screen with level, streak dots and the rule in one sentence.</li>
+      <li>Puzzle screen: number keypad or multiple-choice buttons, two tries, hint, explanation.</li>
+      <li>"Ma progression" screen: puzzles solved per level, and a reset with a confirmation.</li>
+      <li>The adaptive rules above, saved on the device.</li>
+    </ul>
+    <h3>Not yet</h3>
+    <ul>
+      <li>More puzzles. 20 is enough to try the idea, not to play for long.</li>
+      <li>Real FFJM problems: these would need FFJM's permission before any public release.</li>
+      <li>Testing with children, to tune the levels and time limits.</li>
+      <li>Automated tests of the level rules: written, not run yet (Node isn't installed on our machine). Puzzle answers were checked.</li>
+      <li>Several players on one device, sound, an Android app.</li>
+    </ul>
+    <h3>Files</h3>
+    <p><code>problems.json</code> (the puzzles), <code>engine.js</code> (the level rules, no screen code), <code>app.js</code> (the screens), <code>style.css</code>, <code>index.html</code>. For Android, the plan is to wrap these same files with Capacitor.</p>
+  </section>
+</div>
+<script>
+{
+  // [mark, autoHint, level after, streak after, event]
+  const steps = [
+    ['ok',0,1,1,''],['ok',0,1,2,''],['hint',0,1,2,'hint used'],['ok',0,2,0,'up to level 2'],
+    ['ok',0,2,1,''],['no',0,2,0,''],['no',0,2,0,'next hint is automatic'],['no',1,1,0,'down to level 1'],
+    ['ok',0,1,1,''],['ok',0,1,2,'']
+  ];
+  const tl = document.getElementById('tl');
+  tl.innerHTML = steps.map((s, i) => {
+    const cls = s[0] === 'ok' ? 'c-ok' : s[0] === 'hint' ? 'c-hint' : 'c-no';
+    const dots = [0,1,2].map(d => '<i class="' + (d < s[3] ? 'on' : '') + '"></i>').join('');
+    return '<div class="t"><div>#' + (i + 1) + '</div><div class="chip ' + cls + (s[1] ? ' c-auto' : '') + '">' + (s[0] === 'no' ? '✗' : '✓') +
+      '</div><div class="lv">Level ' + s[2] + '</div><div class="dots">' + dots + '</div><div class="ev">' + s[4] + '</div></div>';
+  }).join('');
+}
+</script>
+</body>
+</html>

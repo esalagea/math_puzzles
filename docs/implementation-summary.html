@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Défis maths: implementation summary</title>
+<meta name="claude:search" content="A technical write-up of a French children's math puzzle app prototype shaped as a treasure hunt across seven islands. It explains the files, the adaptive rules for moving between islands, stars, the screens, the full list of puzzles with answers, what is untested and open ideas. Reads like a design document or handover brief.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm handover brief, precise, every rule and number stated once
+   IDEA: the ship's log of the project: the island chart up top, then the logbook entries
+   PICTURE: the progression machine drawn as a sea route: answer, streak, island up or down
+   COLOUR and TYPE: the app's own sea teal, parchment, wood brown, cannon red, gold; Chewy for the title only, Nunito for text
+   LAYOUT: one reading column, wide tables in scrollers, section links under the title */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fffaf0,#10272b);--card:light-dark(#fff3d6,#173a40);--ink:light-dark(#2e1c0c,#f3ead6);--mute:light-dark(#6b4f33,#c5b89c);
+  --sea:light-dark(#127f8d,#45c1d0);--wood:light-dark(#7a4a1c,#e0b27a);--red:light-dark(#c2331f,#ff8a76);--gold:#ffd23f;--green:light-dark(#1f8a4f,#59d08e);--line:light-dark(#e7d6ae,#2c5258)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px) 64px}
+h1{font:400 clamp(36px,6vw,52px)/1.05 Chewy,Nunito,cursive;margin:0 0 10px;color:var(--wood);text-wrap:balance}
+h2{font-size:26px;line-height:1.2;margin:48px 0 12px;text-wrap:balance}
+h3{font-size:18px;margin:26px 0 6px}
+p,li{max-width:72ch}
+.lede{font-size:18.5px;color:var(--ink)}
+.meta{color:var(--mute);font-size:14.5px}
+a{color:var(--sea)}
+code{font:600 .9em ui-monospace,Menlo,Consolas,monospace;background:var(--card);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+nav.scroll{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding:10px 0;margin:16px 0 0;border-block:1px solid var(--line)}
+nav.scroll a{flex:none;text-decoration:none;font-weight:800;font-size:14.5px;padding:6px 12px;border-radius:999px;background:var(--card);color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+html{scroll-padding-top:72px}
+.card{background:var(--card);border-radius:10px 26px 10px 26px;padding:18px 20px;margin:16px 0}
+.fig{width:100%;margin:18px 0 6px}.fig svg{display:block;width:100%;height:auto}
+.cap{font-size:14px;color:var(--mute);margin:4px 0 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:800;font-size:14px;color:var(--mute)}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.ans{font-weight:800;white-space:nowrap;color:var(--green)}
+.brow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin:6px 0}
+.brow b{white-space:nowrap}.brow em{font-style:normal;font-weight:800;text-align:right}
+.track{height:18px;background:var(--line);border-radius:99px;overflow:hidden;display:block}
+.track>span{display:block;height:100%;background:var(--sea);border-radius:99px;position:relative}
+.track i{position:absolute;right:0;top:0;bottom:0;background:var(--gold)}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute)}.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--sea)}.key span.g::before{background:var(--gold)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.grid2 .card{margin:0}
+.warn{border-left:0;background:light-dark(#fde4df,#4a2520)}
+ul{padding-left:1.2em}li{margin:4px 0}
+.copy{font:800 15px Nunito,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--sea);color:#fff;cursor:pointer}
+.copy:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;font-weight:800;color:var(--mute)}.stack td:empty{display:none}td.ans{white-space:normal}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<div class="wrap">
+<h1>Défis maths: what is built so far</h1>
+<p class="lede">A French math-puzzle app for children, shaped as a treasure hunt across 7 islands (CP to “5e et +”). It adapts to the player: it stays on easy puzzles until the player wins cleanly three times in a row, and steps back after three misses. It is a working web prototype with 83 puzzles, meant to become an Android app later.</p>
+<p class="meta">Status as of 11 December 2026. Written as a handover brief, so another assistant can discuss next steps. Built for home use by a parent and an 11-year-old co-designer (Emma), who sets most product requirements.</p>
+<p><button class="copy" type="button" id="copy">Copy this brief as text</button> <span class="meta" id="copied" aria-live="polite"></span></p>
+<nav class="scroll" aria-label="Sections">
+<a href="#product">Product</a><a href="#progression">Moving up islands</a><a href="#stars">Stars</a><a href="#screens">Screens</a><a href="#tech">Code and data</a><a href="#content">Puzzles</a><a href="#list">Full puzzle list</a><a href="#gaps">Untested and known gaps</a><a href="#next">Open ideas</a>
+</nav>
+
+<h2 id="product">1. The product in one screen</h2>
+<div class="grid2">
+<div class="card"><h3>Who and why</h3><p>Inspired by the FFJM championship (Fédération Française des Jeux Mathématiques): logic, numbers, geometry and counting puzzles, not drill. Anyone of any age should be able to play, so the app lingers on easy puzzles until the player is clearly ready.</p></div>
+<div class="card"><h3>Form</h3><p>Plain HTML, CSS and JavaScript with no framework, published as a private claude.ai artifact. Everything is in French. Progress is saved per device in <code>localStorage</code>. The planned path to Android is Capacitor: the same files go in <code>www/</code>.</p></div>
+<div class="card"><h3>Theme: “L'île au trésor”</h3><p>Chosen by Emma from 4 mock-ups. Sea teal ground, parchment cards, wood-brown ink, cannon-red buttons, gold. Titles in Chewy, text in Nunito. Puzzles are “énigmes”, the hint is “la boussole”, mistakes are “coups de canon”.</p></div>
+<div class="card"><h3>Islands = school years</h3><p>1 Mousse (CP), 2 Explorateur (CE1), 3 Capitaine (CE2), 4 Corsaire (CM1), 5 Légende (CM2), 6 Amiral (6e), 7 Roi des mers (5e et +). Island 7 is a catch-all for everything from 5e to lycée. The stated direction is to focus new work on the younger islands.</p></div>
+</div>
+
+<h2 id="progression">2. How a player moves between islands</h2>
+<p>The rules live in <code>engine.js</code>, a pure module with no page code. The player is always on one island and only gets puzzles from that island.</p>
+<div class="fig" role="img" aria-label="Diagram: each answer is either a clean win, a helped or slow win, or a miss. Three clean wins in a row move the player up an island. Two misses in a row show the hint automatically; three misses in a row move the player down an island.">
+<svg viewBox="0 0 900 360" aria-hidden="true" font-family="Nunito,sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5 0 10z" fill="#7a4a1c"/></marker></defs>
+<rect x="0" y="0" width="900" height="360" rx="22" fill="#18a3b5"/>
+<path d="M0 300 Q 225 270 450 300 T 900 300 V360 H0Z" fill="#127f8d"/>
+<g fill="#fff6dc" stroke="#7a4a1c" stroke-width="3">
+<rect x="30" y="140" width="170" height="80" rx="16"/>
+<rect x="290" y="30" width="250" height="80" rx="16"/>
+<rect x="290" y="140" width="250" height="80" rx="16"/>
+<rect x="290" y="250" width="250" height="80" rx="16"/>
+<rect x="640" y="30" width="230" height="80" rx="16" fill="#ffd23f"/>
+<rect x="640" y="250" width="230" height="80" rx="16" fill="#fde4df"/>
+</g>
+<g fill="none" stroke="#7a4a1c" stroke-width="3" marker-end="url(#ar)">
+<path d="M200 165 C240 140 250 80 286 72"/>
+<path d="M200 180 H286"/>
+<path d="M200 195 C240 220 250 280 286 290"/>
+<path d="M540 70 H636"/>
+<path d="M540 290 H636"/>
+</g>
+<g fill="#2e1c0c" text-anchor="middle">
+<text x="115" y="174" font-size="19" font-weight="800">Answer</text><text x="115" y="198" font-size="15">2 tries per puzzle</text>
+<text x="415" y="62" font-size="18" font-weight="800">Clean win</text><text x="415" y="86" font-size="14">1st try, no hint, under 2× time</text>
+<text x="415" y="172" font-size="18" font-weight="800">Helped or slow win</text><text x="415" y="196" font-size="14">solved, streak unchanged</text>
+<text x="415" y="282" font-size="18" font-weight="800">Miss (both tries wrong)</text><text x="415" y="306" font-size="14">streak back to 0</text>
+<text x="755" y="62" font-size="18" font-weight="800">3 in a row: island up</text><text x="755" y="86" font-size="14">streak +1 each time</text>
+<text x="755" y="276" font-size="17" font-weight="800">2 in a row: auto hint</text><text x="755" y="302" font-size="17" font-weight="800">3 in a row: island down</text>
+</g>
+</svg>
+</div>
+<p class="cap">Every answer goes one of three ways. Only clean wins fill the path to the next island.</p>
+
+<h3>The exact rules</h3>
+<ul>
+<li><strong>Two tries per puzzle.</strong> A wrong first try shows “Presque ! Réessaie.”. A wrong second try ends the puzzle and shows the answer and the explanation.</li>
+<li><strong>Clean win</strong> means right on the first try, without opening the hint, and faster than 2× the island's typical time (table below). It adds 1 to <code>streak</code>.</li>
+<li><strong>Helped or slow win</strong> (second try, hint opened, or too slow): the puzzle counts as solved and earns stars, but <code>streak</code> does not change. It is not reset either. The feedback says: “Le chemin avance quand tu trouves du premier coup, sans la boussole.”</li>
+<li><strong>Miss:</strong> <code>streak</code> goes back to 0 and <code>missStreak</code> goes up by 1. Any win sets <code>missStreak</code> back to 0.</li>
+<li><strong>Up:</strong> when <code>streak</code> reaches <code>NEED = 3</code>, the player moves to the next island that has puzzles, and both counters reset. A gold “Cap sur l'île N !” banner appears. On the last island, <code>streak</code> stays at 3 and the chest on the path turns gold.</li>
+<li><strong>Auto hint:</strong> with <code>missStreak ≥ 2</code>, the next puzzle opens with the hint already shown. It counts as a hint used, so that puzzle cannot be a clean win and earns at most 2 stars.</li>
+<li><strong>Down:</strong> when <code>missStreak</code> reaches <code>DROP_AFTER = 3</code>, the player moves down to the previous island that has puzzles, and both counters reset (“Retour à l'île N pour s'entraîner.”). Island 1 is the floor.</li>
+<li><strong>Empty islands are skipped</strong> both ways. On load, if the saved island has no puzzles, <code>settle()</code> moves the player to the nearest island below (or above) that has some. Today every island has puzzles.</li>
+<li><strong>Old saves:</strong> a save from when there were 10 islands is clamped to island 7 without losing stars or history.</li>
+</ul>
+
+<h3>Which puzzle comes next</h3>
+<p>From the current island only: first puzzles never seen, then puzzles seen but never solved, then solved ones, the oldest seen first. The same puzzle never comes twice in a row (unless the island has only one). There is no randomness, and solved puzzles do come back once an island is exhausted.</p>
+
+<h3>Per-island numbers</h3>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Island</th><th>Name</th><th>Year</th><th class="n">Puzzles</th><th class="n">From FFJM</th><th class="n">Typical time</th><th class="n">Clean if under</th><th class="n">Max stars</th></tr></thead>
+<tbody><tr><td>1</td><td>Mousse</td><td>CP</td><td class="n">7</td><td class="n">0</td><td class="n">60 s</td><td class="n">120 s</td><td class="n">3</td></tr><tr><td>2</td><td>Explorateur</td><td>CE1</td><td class="n">9</td><td class="n">1</td><td class="n">75 s</td><td class="n">150 s</td><td class="n">6</td></tr><tr><td>3</td><td>Capitaine</td><td>CE2</td><td class="n">9</td><td class="n">2</td><td class="n">90 s</td><td class="n">180 s</td><td class="n">9</td></tr><tr><td>4</td><td>Corsaire</td><td>CM1</td><td class="n">10</td><td class="n">2</td><td class="n">120 s</td><td class="n">240 s</td><td class="n">12</td></tr><tr><td>5</td><td>Légende</td><td>CM2</td><td class="n">11</td><td class="n">1</td><td class="n">150 s</td><td class="n">300 s</td><td class="n">15</td></tr><tr><td>6</td><td>Amiral</td><td>6e</td><td class="n">10</td><td class="n">1</td><td class="n">180 s</td><td class="n">360 s</td><td class="n">18</td></tr><tr><td>7</td><td>Roi des mers</td><td>5e et +</td><td class="n">27</td><td class="n">6</td><td class="n">240 s</td><td class="n">480 s</td><td class="n">21</td></tr></tbody>
+</table>
+</div>
+
+<h2 id="stars">3. Stars</h2>
+<p>Each puzzle earns 0 to 3 stars, multiplied by the puzzle's island number, so harder puzzles are worth more. Emma asked for both rules.</p>
+<ul>
+<li>3 stars: first try, no hint. Lose 1 for using the hint and 1 for needing the second try (so at least 1 if solved). 0 if not solved.</li>
+<li>Total earned = stars × island number. A perfect answer on island 7 gives 21.</li>
+<li>Stars add up for good, even when the same puzzle is solved again. The best result per puzzle is also stored (<code>bestStars</code>) but not used yet.</li>
+<li>The plan is to spend stars on mini-games at the end of islands. Nothing for this is built yet.</li>
+</ul>
+
+<h2 id="screens">4. Screens and features</h2>
+<div class="grid2">
+<div class="card"><h3>Header, always visible</h3><p>Title, a star counter “★ N”, the island label “Île 3 · Capitaine · CE2”, and a map icon button that opens the full-screen map.</p></div>
+<div class="card"><h3>Path meter, always visible</h3><p>A small treasure map: a dashed path with 3 step circles (green check per clean win) and a chest. It is labelled “Encore N étapes jusqu'au trésor de l'île L”. Below it, 3 “coups de canon” dots turn red with each miss in a row, labelled “3 = retour à l'île d'avant”.</p></div>
+<div class="card"><h3>Home</h3><p>“Ton île”, the big island number, its name and school year, the star total, a one-line goal, and two buttons: “À l'aventure !” and “Mon carnet de bord”.</p></div>
+<div class="card"><h3>Puzzle</h3><p>A tag (“Énigme · theme”, plus the source for FFJM puzzles), title, statement and optional SVG figure. Number answers use a text field, or an on-screen keypad (1–9, delete, 0, OK) toggled by a keypad button; the choice is remembered. Multiple-choice answers are buttons. There is a hint button, “Regarder la boussole”, and an “Accueil” link.</p></div>
+<div class="card"><h3>Feedback</h3><p>A row of 3 stars with “× L (île L) = +N étoiles”, a message (“Trésor trouvé !”, “Bien joué, tu as trouvé !” or “Pas cette fois.”), the explanation, any island-change banner, then “Énigme suivante”.</p></div>
+<div class="card"><h3>Win celebration</h3><p>Picked by Emma: about 5 seconds of confetti rain (up to 160 pieces in 7 colours), with a little pirate who rises from the bottom, waves and says “Bravo !”. It never blocks clicks, and it is skipped when the device asks for reduced motion.</p></div>
+<div class="card"><h3>Carnet de bord</h3><p>Stars earned, one bar per island (solved / total), and “Recommencer à zéro” with an in-page confirmation.</p></div>
+<div class="card"><h3>Full-screen map (“île dans la brume”)</h3><p>Picked by Emma from 4 map proposals. Islands zigzag from 1 at the bottom to 7 at the top. Visited islands have a green flag, the current one has a gold rim, the ship and a “Tu es ici” bubble, and the next island is half hidden by mist. All later islands are clouds with a “?”. The map opens scrolled to the current island and closes with “Fermer” or Escape.</p></div>
+</div>
+
+<h2 id="tech">5. Code and data</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>File</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><code>index.html</code></td><td>Shell: header (stars, island label, map button), meter, <code>&lt;main id="app"&gt;</code>; loads <code>engine.js</code> then <code>app.js</code>.</td></tr>
+<tr><td><code>engine.js</code></td><td>Pure logic with no DOM; runs in the browser (<code>window.Engine</code>) or Node. Constants <code>MAX_LEVEL = 7</code>, <code>NEED = 3</code>, <code>DROP_AFTER = 3</code>, <code>TYPICAL_MS</code>. Functions <code>fresh, load, save, reset, step, settle, pick, check, starsFor, autoHint, record, stats</code>.</td></tr>
+<tr><td><code>app.js</code></td><td>All screens, the keypad, the SVG map and meter, confetti and pirate, storage with an in-memory fallback. Fetches <code>problems.json</code> at start.</td></tr>
+<tr><td><code>style.css</code></td><td>The treasure theme, a single light palette.</td></tr>
+<tr><td><code>problems.json</code></td><td>83 puzzles, one JSON record per line.</td></tr>
+</tbody></table>
+</div>
+<h3>Puzzle record</h3>
+<pre class="card"><code>{ "id": "n1-billes", "level": 1, "theme": "nombres" | "logique" | "géométrie" | "dénombrement",
+  "titre": "...", "enonce": "...", "figure": "&lt;svg…&gt;" | null,
+  "type": "entier" | "choix", "choix": ["…"]  (choix only), "reponse": 9 | "Max",
+  "indice": "...", "explication": "...", "source": "FFJM · demi-finale 2025"  (optional) }</code></pre>
+<p><code>check()</code> parses <code>entier</code> answers as whole numbers (spaces ignored) and compares <code>choix</code> answers exactly. There are no decimal, fraction, multi-value or grid answers yet.</p>
+<h3>Saved state</h3>
+<pre class="card"><code>localStorage["ffjm-proto-v1"] = { v: 1, level, streak, missStreak, turn, stars, keypad,
+  history: { [id]: { tries, correct, hintUsed, solved, lastSeen, ms, bestStars } } }</code></pre>
+
+<h2 id="content">6. The puzzles</h2>
+<div class="key"><span>Original puzzles</span><span class="g">From the FFJM 2025 semi-final</span></div>
+<div class="card"><div class="brow"><b>1 · CP</b><span class="track"><span style="width:26%"><i style="width:0%"></i></span></span><em>7</em></div><div class="brow"><b>2 · CE1</b><span class="track"><span style="width:33%"><i style="width:11%"></i></span></span><em>9</em></div><div class="brow"><b>3 · CE2</b><span class="track"><span style="width:33%"><i style="width:22%"></i></span></span><em>9</em></div><div class="brow"><b>4 · CM1</b><span class="track"><span style="width:37%"><i style="width:20%"></i></span></span><em>10</em></div><div class="brow"><b>5 · CM2</b><span class="track"><span style="width:41%"><i style="width:9%"></i></span></span><em>11</em></div><div class="brow"><b>6 · 6e</b><span class="track"><span style="width:37%"><i style="width:10%"></i></span></span><em>10</em></div><div class="brow"><b>7 · 5e et +</b><span class="track"><span style="width:100%"><i style="width:22%"></i></span></span><em>27</em></div></div>
+<ul>
+<li><strong>Originals</strong> were written for this app, in the FFJM spirit, and every answer was checked by a small Python script (brute force for the logic and counting ones).</li>
+<li><strong>13 puzzles come from the FFJM 2025 semi-final</strong>, from PDFs the user supplied, with answers checked against the official solutions and by brute force. Some were reworded to fit a single answer: a count instead of a list, “the smallest of two solutions”, or the first of two numbers. “Pairs et impairs” became a multiple-choice question, and two figures were redrawn.</li>
+<li><strong>Left out from that paper:</strong> Équi-cercles, Sudoku-gommettes and Carré de carrés (they need grid input), Carré et trapèzes (decimal answer 9,62), and Les boîtes à nombres (not yet verified).</li>
+<li><strong>Copyright:</strong> the FFJM texts are fine for home use, but would need FFJM's permission, or removal, before any public release.</li>
+<li>Puzzles were reassigned to school years by judgement. Island 1 (CP) is the thinnest, with 7 puzzles, and is the stated priority for new content.</li>
+</ul>
+
+<h2 id="list">7. Full puzzle list</h2>
+<p class="meta">Generated from <code>problems.json</code>. “(figure)” marks puzzles that come with a drawing.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Island</th><th>Id and title</th><th>Theme</th><th>Statement</th><th>Answer</th><th>Type</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>1 · CP</td><td><code>n1-billes</code><br>Les billes</td><td>nombres</td><td>Léa a 7 billes. À la récré, elle en gagne 5, puis elle en perd 3. Combien de billes a-t-elle maintenant ?</td><td class="ans">9</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>n1-taille</code><br>Qui est le plus petit ?</td><td>logique</td><td>Tom est plus grand que Zoé. Zoé est plus grande que Max. Qui est le plus petit des trois ?</td><td class="ans">Max</td><td>choice: Tom / Zoé / Max</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>n1-carres</code><br>Les carrés cachés</td><td>géométrie</td><td>Combien de carrés vois-tu sur ce dessin ? Attention, il y en a de plusieurs tailles ! (figure)</td><td class="ans">5</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>n1-suite5</code><br>La suite</td><td>nombres</td><td>Quel nombre vient ensuite ?  5, 10, 15, 20, …</td><td class="ans">25</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>n1-pair</code><br>Le nombre pair</td><td>nombres</td><td>Lequel de ces nombres est pair ?</td><td class="ans">18</td><td>choice: 7 / 13 / 18 / 21</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>n1-formes</code><br>Ronds et carrés</td><td>géométrie</td><td>Sur ce dessin, il y a des ronds et des carrés. Combien de formes en tout ? (figure)</td><td class="ans">7</td><td>number</td><td>original</td></tr>
+<tr><td>1 · CP</td><td><code>n1-mystere</code><br>Le nombre caché</td><td>logique</td><td>Je pense à un nombre. Si j&#x27;ajoute 4, j&#x27;obtiens 10. À quel nombre est-ce que je pense ?</td><td class="ans">6</td><td>number</td><td>original</td></tr>
+<tr><td>2 · CE1</td><td><code>n1-pattes</code><br>Dans la cour</td><td>nombres</td><td>Dans la cour de la ferme, il y a 3 poules et 2 chats. Combien de pattes en tout ?</td><td class="ans">14</td><td>number</td><td>original</td></tr>
+<tr><td>2 · CE1</td><td><code>n2-triangles</code><br>Les triangles</td><td>géométrie</td><td>Combien de triangles vois-tu sur ce dessin ? (figure)</td><td class="ans">3</td><td>number</td><td>original</td></tr>
+<tr><td>2 · CE1</td><td><code>n2-chaussettes</code><br>Les chaussettes</td><td>logique</td><td>Dans un tiroir tout noir, il y a des chaussettes rouges et des chaussettes bleues, bien mélangées. Combien faut-il en prendre, au minimum, pour être sûr d&#x27;avoir deux chaussettes de la même couleur ?</td><td class="ans">3</td><td>number</td><td>original</td></tr>
+<tr><td>2 · CE1</td><td><code>n1-bonbons</code><br>Les sachets</td><td>nombres</td><td>Tom a 3 sachets. Dans chaque sachet, il y a 4 bonbons. Combien de bonbons a-t-il en tout ?</td><td class="ans">12</td><td>number</td><td>original</td></tr>
+<tr><td>2 · CE1</td><td><code>n1-escargot</code><br>L&#x27;escargot</td><td>nombres</td><td>Un escargot monte de 2 cm chaque jour sur un mur. Au bout de combien de jours aura-t-il monté 10 cm ?</td><td class="ans">5</td><td>number</td><td>original</td></tr>
+<tr><td>2 · CE1</td><td><code>n2-pieces</code><br>Les pièces</td><td>dénombrement</td><td>Avec des pièces de 2 € et de 1 €, de combien de façons différentes peut-on faire 5 € ?</td><td class="ans">3</td><td>number</td><td>original</td></tr>
+<tr><td>2 · CE1</td><td><code>n2-cubes</code><br>L&#x27;escalier de cubes</td><td>géométrie</td><td>Combien de cubes faut-il pour construire cet escalier ? (figure)</td><td class="ans">6</td><td>number</td><td>original</td></tr>
+<tr><td>2 · CE1</td><td><code>n3-animaux</code><br>Qui a le chien ?</td><td>logique</td><td>Anna, Ben et Chloé ont chacun un animal : un chat, un chien ou un poisson. Anna n&#x27;a pas le chien. Ben a le poisson. Qui a le chien ?</td><td class="ans">Chloé</td><td>choice: Anna / Ben / Chloé</td><td>original</td></tr>
+<tr><td>2 · CE1</td><td><code>f25-evolution</code><br>Évolution</td><td>géométrie</td><td>Lucas fait une construction avec de petits cubes. À chaque étape, il ajoute un cube au bout de chacune des 5 branches, comme sur le dessin. Combien de petits cubes aura-t-il utilisés pour construire l&#x27;étape 4 ? (figure)</td><td class="ans">21</td><td>number</td><td>FFJM 2025</td></tr>
+<tr><td>3 · CE2</td><td><code>n2-mains</code><br>Bonjour !</td><td>dénombrement</td><td>4 amis se retrouvent. Chacun serre la main de chacun des autres, une seule fois. Combien de poignées de main en tout ?</td><td class="ans">6</td><td>number</td><td>original</td></tr>
+<tr><td>3 · CE2</td><td><code>n2-triang</code><br>Les écarts grandissent</td><td>nombres</td><td>Quel nombre vient ensuite ?  1, 3, 6, 10, 15, …</td><td class="ans">21</td><td>number</td><td>original</td></tr>
+<tr><td>3 · CE2</td><td><code>n2-age</code><br>L&#x27;âge de Jules</td><td>nombres</td><td>Papa a 36 ans. C&#x27;est 4 fois l&#x27;âge de Jules. Quel âge a Jules ?</td><td class="ans">9</td><td>number</td><td>original</td></tr>
+<tr><td>3 · CE2</td><td><code>n2-file</code><br>La file d&#x27;attente</td><td>logique</td><td>Dans une file, Max est le 4e en partant de l&#x27;avant et le 6e en partant de l&#x27;arrière. Combien d&#x27;enfants y a-t-il dans la file ?</td><td class="ans">9</td><td>number</td><td>original</td></tr>
+<tr><td>3 · CE2</td><td><code>n2-double</code><br>Moitié et double</td><td>nombres</td><td>La moitié d&#x27;un nombre, c&#x27;est 14. Quel est le double de ce nombre ?</td><td class="ans">56</td><td>number</td><td>original</td></tr>
+<tr><td>3 · CE2</td><td><code>n2-livre</code><br>Le livre de Zoé</td><td>nombres</td><td>Zoé lit 6 pages par jour. Son livre a 40 pages. Combien de jours lui faut-il pour le finir ?</td><td class="ans">7</td><td>number</td><td>original</td></tr>
+<tr><td>3 · CE2</td><td><code>n3-123</code><br>Un, deux, trois</td><td>dénombrement</td><td>Avec les chiffres 1, 2 et 3, chacun utilisé une seule fois, combien de nombres à trois chiffres peut-on écrire ?</td><td class="ans">6</td><td>number</td><td>original</td></tr>
+<tr><td>3 · CE2</td><td><code>f25-decor</code><br>Le décor</td><td>nombres</td><td>Pour faire un décor, la maîtresse utilise 5 gommettes grises, 2 noires et 3 blanches. Dans la boîte, il y a 10 gommettes noires, 15 blanches et 20 grises. Combien de décors peut-on faire au maximum ?</td><td class="ans">4</td><td>number</td><td>FFJM 2025</td></tr>
+<tr><td>3 · CE2</td><td><code>f25-pairs</code><br>Pairs et impairs</td><td>logique</td><td>Dans un cadre, on lit : « 15 mars 2025. Dans ce cadre, on compte … chiffres pairs et … chiffres impairs. » Quels nombres faut-il écrire à la place des … pour que la phrase soit vraie ? (Les chiffres pairs sont 0, 2, 4, 6 et 8.)</td><td class="ans">3 et 5</td><td>choice: 3 et 5 / 5 et 3 / 4 et 4 / 3 et 3</td><td>FFJM 2025</td></tr>
+<tr><td>4 · CM1</td><td><code>n3-somme5</code><br>Somme cinq</td><td>dénombrement</td><td>Combien de nombres de deux chiffres ont des chiffres dont la somme vaut 5 ? (Par exemple 23, car 2 + 3 = 5.)</td><td class="ans">5</td><td>number</td><td>original</td></tr>
+<tr><td>4 · CM1</td><td><code>n3-rectangle</code><br>Le jardin</td><td>géométrie</td><td>Un jardin rectangulaire a une aire de 24 m² et une largeur de 4 m. Quel est son périmètre, en mètres ?</td><td class="ans">20</td><td>number</td><td>original</td></tr>
+<tr><td>4 · CM1</td><td><code>n3-menteurs</code><br>Vrai ou faux ?</td><td>logique</td><td>Ana dit : « Bob ment. » Bob dit : « Cléo ment. » Cléo dit : « Ana et Bob mentent tous les deux. » Chacun dit toujours la vérité ou ment toujours. Qui dit la vérité ?</td><td class="ans">Bob</td><td>choice: Ana / Bob / Cléo / Personne</td><td>original</td></tr>
+<tr><td>4 · CM1</td><td><code>n3-pages</code><br>Le petit livre</td><td>dénombrement</td><td>Pour numéroter les pages d&#x27;un livre de la page 1 à la page 25, combien de chiffres faut-il écrire en tout ?</td><td class="ans">41</td><td>number</td><td>original</td></tr>
+<tr><td>4 · CM1</td><td><code>n3-balance</code><br>La balance</td><td>nombres</td><td>3 pommes pèsent autant que 2 poires. Une poire pèse 150 g. Combien pèse une pomme, en grammes ?</td><td class="ans">100</td><td>number</td><td>original</td></tr>
+<tr><td>4 · CM1</td><td><code>n3-grille</code><br>Le grand quadrillage</td><td>géométrie</td><td>Combien de carrés vois-tu dans ce quadrillage ? Compte toutes les tailles ! (figure)</td><td class="ans">14</td><td>number</td><td>original</td></tr>
+<tr><td>4 · CM1</td><td><code>n3-ages</code><br>Le triple</td><td>nombres</td><td>Lou a 8 ans et sa mère 32 ans. Dans combien d&#x27;années la mère aura-t-elle exactement 3 fois l&#x27;âge de Lou ?</td><td class="ans">4</td><td>number</td><td>original</td></tr>
+<tr><td>4 · CM1</td><td><code>n4-chiffre1</code><br>Le chiffre 1</td><td>dénombrement</td><td>On écrit tous les nombres de 1 à 20. Combien de fois écrit-on le chiffre 1 ?</td><td class="ans">12</td><td>number</td><td>original</td></tr>
+<tr><td>4 · CM1</td><td><code>f25-lasido</code><br>LA SI DO</td><td>dénombrement</td><td>Clara joue les notes LA, SI, DO par groupes de 4 (par exemple LA-SI-DO-SI). Dans chaque groupe : il y a les 3 notes, deux notes qui se suivent sont différentes, et la première note n&#x27;est pas la même que la dernière. Combien de groupes différents peut-elle former ?</td><td class="ans">12</td><td>number</td><td>FFJM 2025</td></tr>
+<tr><td>4 · CM1</td><td><code>f25-pions</code><br>Les 9 pions</td><td>dénombrement</td><td>Neuf pions numérotés sont posés sur cette grille. Mathilde veut retirer 3 ou 4 pions gris, mais garder le 5 (le jaune). Le total des numéros des pions qui restent (avec le 5) doit être 25. Combien y a-t-il de façons différentes de faire ? (figure)</td><td class="ans">10</td><td>number</td><td>FFJM 2025</td></tr>
+<tr><td>5 · CM2</td><td><code>n4-chemins</code><br>Les chemins</td><td>dénombrement</td><td>Pour aller de A à B en suivant les traits, la fourmi avance seulement vers la droite ou vers le haut. Combien de chemins différents peut-elle prendre ? (figure)</td><td class="ans">10</td><td>number</td><td>original</td></tr>
+<tr><td>5 · CM2</td><td><code>n4-mystere</code><br>Le nombre mystère</td><td>nombres</td><td>Je suis un nombre entre 10 et 50. Divisé par 2, par 3 ou par 4, il reste toujours 1. Et je suis un multiple de 7. Qui suis-je ?</td><td class="ans">49</td><td>number</td><td>original</td></tr>
+<tr><td>5 · CM2</td><td><code>n4-hexagone</code><br>Les diagonales</td><td>géométrie</td><td>Une diagonale relie deux sommets qui ne sont pas voisins. Combien de diagonales a un hexagone (6 côtés) ? (figure)</td><td class="ans">9</td><td>number</td><td>original</td></tr>
+<tr><td>5 · CM2</td><td><code>n4-escalier</code><br>L&#x27;escalier</td><td>dénombrement</td><td>Pour monter un escalier de 6 marches, Nina fait des pas d&#x27;une marche ou de deux marches. De combien de façons différentes peut-elle monter ?</td><td class="ans">13</td><td>number</td><td>original</td></tr>
+<tr><td>5 · CM2</td><td><code>n4-somme20</code><br>Le plus petit</td><td>logique</td><td>Quel est le plus petit nombre entier dont la somme des chiffres vaut 20 ?</td><td class="ans">299</td><td>number</td><td>original</td></tr>
+<tr><td>5 · CM2</td><td><code>n3-ferme</code><br>Poules et lapins</td><td>nombres</td><td>Dans un enclos il y a des poules et des lapins. On compte 10 têtes et 28 pattes. Combien y a-t-il de lapins ?</td><td class="ans">4</td><td>number</td><td>original</td></tr>
+<tr><td>5 · CM2</td><td><code>n4-tournoi</code><br>Le grand tournoi</td><td>dénombrement</td><td>Avant un tournoi, 10 joueurs se serrent tous la main, une seule fois chacun avec chacun. Combien de poignées de main ?</td><td class="ans">45</td><td>number</td><td>original</td></tr>
+<tr><td>5 · CM2</td><td><code>n4-cube</code><br>Le cube peint</td><td>géométrie</td><td>Un grand cube est fait de 27 petits cubes (3 × 3 × 3). On peint tout l&#x27;extérieur du grand cube. Combien de petits cubes n&#x27;ont aucune face peinte ?</td><td class="ans">1</td><td>number</td><td>original</td></tr>
+<tr><td>5 · CM2</td><td><code>n4-suite</code><br>Trois qui se suivent</td><td>nombres</td><td>La somme de trois nombres entiers qui se suivent est 48. Quel est le plus grand des trois ?</td><td class="ans">17</td><td>number</td><td>original</td></tr>
+<tr><td>5 · CM2</td><td><code>n4-triangles</code><br>Encore des triangles</td><td>géométrie</td><td>Combien de triangles vois-tu sur ce dessin ? (figure)</td><td class="ans">6</td><td>number</td><td>original</td></tr>
+<tr><td>5 · CM2</td><td><code>f25-soustraction</code><br>Soustraction glissante</td><td>logique</td><td>Dans l&#x27;opération DAME − EDAM = 2025, chaque lettre remplace un chiffre (toujours le même), deux lettres différentes remplacent deux chiffres différents, et aucune lettre ne vaut 0. Que vaut DAME ?</td><td class="ans">8916</td><td>number</td><td>FFJM 2025</td></tr>
+<tr><td>6 · 6e</td><td><code>n5-pages</code><br>Le gros livre</td><td>dénombrement</td><td>Combien de chiffres faut-il écrire pour numéroter les pages d&#x27;un livre de 1 à 150 ?</td><td class="ans">342</td><td>number</td><td>original</td></tr>
+<tr><td>6 · 6e</td><td><code>n5-diviseurs</code><br>Les diviseurs</td><td>nombres</td><td>Combien le nombre 36 a-t-il de diviseurs (en comptant 1 et 36) ?</td><td class="ans">9</td><td>number</td><td>original</td></tr>
+<tr><td>6 · 6e</td><td><code>n5-ile</code><br>L&#x27;île des chevaliers</td><td>logique</td><td>Sur une île, les chevaliers disent toujours la vérité et les fripons mentent toujours. A dit : « Nous sommes deux fripons, B et moi. » Que sont A et B ?</td><td class="ans">A fripon, B chevalier</td><td>choice: A chevalier, B fripon / A fripon, B chevalier / Tous deux chevaliers / Tous deux fripons</td><td>original</td></tr>
+<tr><td>6 · 6e</td><td><code>n5-table</code><br>La table ronde</td><td>dénombrement</td><td>8 pirates sont assis autour d&#x27;une table ronde. Chacun serre la main de tous les autres, sauf de ses deux voisins. Combien de poignées de main en tout ?</td><td class="ans">20</td><td>number</td><td>original</td></tr>
+<tr><td>6 · 6e</td><td><code>n5-rectangles</code><br>Les rectangles cachés</td><td>géométrie</td><td>Combien de rectangles vois-tu sur ce dessin ? Les carrés comptent aussi, et toutes les tailles ! (figure)</td><td class="ans">18</td><td>number</td><td>original</td></tr>
+<tr><td>6 · 6e</td><td><code>n5-puits</code><br>La grenouille et le puits</td><td>logique</td><td>Une grenouille est au fond d&#x27;un puits de 10 m. Chaque jour, elle monte de 3 m. Chaque nuit, elle glisse de 2 m. Au bout de combien de jours sort-elle du puits ?</td><td class="ans">8</td><td>number</td><td>original</td></tr>
+<tr><td>6 · 6e</td><td><code>n6-code</code><br>Le mot de passe</td><td>dénombrement</td><td>Combien de « mots » différents (même sans signification) peut-on écrire en utilisant les 4 lettres de CODE, chacune une seule fois ?</td><td class="ans">24</td><td>number</td><td>original</td></tr>
+<tr><td>6 · 6e</td><td><code>n6-moyenne</code><br>La cinquième note</td><td>nombres</td><td>La moyenne de 4 notes est 12. Avec une 5e note, la moyenne passe à 13. Quelle est la 5e note ?</td><td class="ans">17</td><td>number</td><td>original</td></tr>
+<tr><td>6 · 6e</td><td><code>n6-course</code><br>La course</td><td>logique</td><td>Eve finit la course en premier. Ali finit avant Béa mais après Cam. Dan arrive juste après Béa. Ils sont 5. Qui est 3e ?</td><td class="ans">Ali</td><td>choice: Ali / Béa / Cam / Dan</td><td>original</td></tr>
+<tr><td>6 · 6e</td><td><code>f25-fraction</code><br>La fraction de Mathilde</td><td>nombres</td><td>Mathilde écrit une fraction égale à 2/3. Son numérateur (en haut) est plus grand que 25, et son dénominateur (en bas) est plus petit que 50. Combien de fractions différentes a-t-elle pu écrire ?</td><td class="ans">4</td><td>number</td><td>FFJM 2025</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n5-chemins</code><br>Le grand labyrinthe</td><td>dénombrement</td><td>Sur un quadrillage de 4 cases de large et 3 cases de haut, une fourmi va du coin en bas à gauche au coin en haut à droite en suivant les traits, seulement vers la droite ou vers le haut. Combien de chemins différents ?</td><td class="ans">35</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n5-escalier</code><br>L&#x27;escalier magique</td><td>dénombrement</td><td>Pour monter un escalier de 7 marches, Nina fait des pas de 1, 2 ou 3 marches. De combien de façons différentes peut-elle monter ?</td><td class="ans">44</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n5-horloge</code><br>Les aiguilles</td><td>logique</td><td>En une journée entière (24 heures), combien de fois les deux aiguilles d&#x27;une horloge sont-elles exactement l&#x27;une sur l&#x27;autre ?</td><td class="ans">22</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n5-reste</code><br>Toujours un de trop</td><td>nombres</td><td>Je suis le plus petit nombre plus grand que 1 qui, divisé par 2, 3, 4, 5 ou 6, donne toujours un reste de 1. Qui suis-je ?</td><td class="ans">61</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n6-carres</code><br>Les carrés parfaits</td><td>nombres</td><td>Combien de nombres entre 1 et 200 sont des carrés parfaits (1, 4, 9, 16…) ?</td><td class="ans">14</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n6-hexagone</code><br>Triangles dans l&#x27;hexagone</td><td>géométrie</td><td>On choisit 3 des 6 sommets d&#x27;un hexagone pour dessiner un triangle. Combien de triangles différents peut-on dessiner ?</td><td class="ans">20</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n6-robinets</code><br>Les deux robinets</td><td>nombres</td><td>Un robinet remplit une baignoire en 6 minutes. Un autre la remplit en 3 minutes. En combien de minutes la remplissent-ils s&#x27;ils coulent ensemble ?</td><td class="ans">2</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n6-somme10</code><br>Somme dix</td><td>dénombrement</td><td>Combien de nombres entre 1 et 100 ont des chiffres dont la somme vaut 10 ?</td><td class="ans">9</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n6-angle</code><br>L&#x27;angle de l&#x27;horloge</td><td>géométrie</td><td>Quel angle, en degrés, forment les deux aiguilles d&#x27;une horloge à 3 h 30 ?</td><td class="ans">75</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n6-gauss</code><br>La somme du petit Gauss</td><td>nombres</td><td>Combien vaut 1 + 2 + 3 + … + 99 + 100 ?</td><td class="ans">5050</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>f25-angles</code><br>Un moyen de moyenner</td><td>géométrie</td><td>Autour d&#x27;un cercle, on trace 9 droites qui touchent le cercle, et on obtient un polygone à 9 sommets (pas régulier). Quelle est la moyenne, en degrés, de ses 9 angles ?</td><td class="ans">140</td><td>number</td><td>FFJM 2025</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n6-zeros</code><br>Les zéros du produit</td><td>nombres</td><td>Par combien de zéros se termine le résultat de 1 × 2 × 3 × … × 30 ?</td><td class="ans">7</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n7-chemins</code><br>Le labyrinthe géant</td><td>dénombrement</td><td>Sur un quadrillage de 5 cases sur 5, on va d&#x27;un coin au coin opposé en suivant les traits, seulement vers la droite ou vers le haut. Combien de chemins différents ?</td><td class="ans">252</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n7-diagonales</code><br>Le décagone</td><td>géométrie</td><td>Combien de diagonales a un polygone à 10 côtés ?</td><td class="ans">35</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n7-sept</code><br>Le chiffre 7</td><td>dénombrement</td><td>Combien de fois écrit-on le chiffre 7 en écrivant tous les nombres de 1 à 100 ?</td><td class="ans">20</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n7-dominos</code><br>Les dominos</td><td>dénombrement</td><td>De combien de façons peut-on recouvrir une bande de 2 × 8 cases avec 8 dominos de 2 × 1 ?</td><td class="ans">34</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n7-cube4</code><br>Le grand cube peint</td><td>géométrie</td><td>Un cube de 4 × 4 × 4 est fait de 64 petits cubes. On peint l&#x27;extérieur. Combien de petits cubes ont exactement 2 faces peintes ?</td><td class="ans">24</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n7-inverse</code><br>Le nombre retourné</td><td>nombres</td><td>Un nombre à deux chiffres vaut 4 fois la somme de ses chiffres. Si on inverse ses chiffres, le nombre augmente de 27. Quel est ce nombre ?</td><td class="ans">36</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>f25-puzzle</code><br>Le puzzle circulaire</td><td>nombres</td><td>Un puzzle rond a une pièce au centre et des anneaux de pièces autour. Le premier anneau a au moins 5 pièces, et chaque anneau a le même nombre de pièces en plus que le précédent (au moins 3 de plus). La pièce centrale et les deux premiers anneaux font 25 pièces. Combien d&#x27;anneaux a un tel puzzle de 625 pièces ?</td><td class="ans">12</td><td>number</td><td>FFJM 2025</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n7-zeros</code><br>Cent zéros ?</td><td>nombres</td><td>Par combien de zéros se termine le résultat de 1 × 2 × 3 × … × 100 ?</td><td class="ans">24</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n7-ou</code><br>Par 2 ou par 3</td><td>nombres</td><td>Combien de nombres de 1 à 100 sont divisibles par 2 ou par 3 (ou les deux) ?</td><td class="ans">67</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n7-unite</code><br>Le dernier chiffre</td><td>nombres</td><td>On multiplie 2 par lui-même 2026 fois (2 × 2 × … × 2). Quel est le chiffre des unités du résultat ?</td><td class="ans">4</td><td>number</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>n7-chevaliers</code><br>Les trois insulaires</td><td>logique</td><td>Chevaliers : disent toujours vrai. Fripons : mentent toujours. A dit : « B est un fripon. » B dit : « A et C sont du même type. » Que peut-on dire de C ?</td><td class="ans">C est un fripon</td><td>choice: C est un chevalier / C est un fripon / On ne peut pas savoir</td><td>original</td></tr>
+<tr><td>7 · 5e et +</td><td><code>f25-carres</code><br>Drôle de somme de carrés</td><td>nombres</td><td>On remarque que 10² + 1² = 101. Trouve deux nombres A et B à deux chiffres tels que A² + B² = 100 × A + B. Il y a deux solutions : donne la plus petite valeur de 100 × A + B.</td><td class="ans">1233</td><td>number</td><td>FFJM 2025</td></tr>
+<tr><td>7 · 5e et +</td><td><code>f25-surpassez</code><br>Surpassez-vous !</td><td>nombres</td><td>On cherche deux entiers positifs. Le premier dépasse de 31 le quintuple (5 fois) du second, et le produit des deux nombres dépasse leur somme de 2249. Quel est le premier nombre ?</td><td class="ans">126</td><td>number</td><td>FFJM 2025</td></tr>
+<tr><td>7 · 5e et +</td><td><code>f25-triangle</code><br>Les propriétés de mon triangle</td><td>géométrie</td><td>Les côtés BA, AC et BC d&#x27;un triangle augmentent toujours du même nombre r (BA, puis AC = BA + r, puis BC = AC + r). De plus, BA × BC² = AC³ + 11 × r³. L&#x27;aire du triangle est 600 cm². Combien mesure BC, en cm ?</td><td class="ans">50</td><td>number</td><td>FFJM 2025</td></tr>
+<tr><td>7 · 5e et +</td><td><code>f25-brahmagupta</code><br>Triangles de Brahmagupta</td><td>géométrie</td><td>Le triangle de côtés 3, 4 et 5 est spécial : ses côtés sont des entiers qui se suivent, et son aire est un nombre entier. Brahmagupta a trouvé d&#x27;autres triangles comme ça. Quel est le périmètre du plus petit d&#x27;entre eux après celui de 3, 4, 5 ?</td><td class="ans">42</td><td>number</td><td>FFJM 2025</td></tr>
+</tbody></table>
+</div>
+
+<h2 id="gaps">8. Untested and known gaps</h2>
+<div class="card warn">
+<ul>
+<li><strong>Nobody has seen the pages render from this side.</strong> The builder cannot view the browser, so all layout checks were done by reading the code. The users reported once that they could not see the map (when it sat on the home screen); it was then moved behind the header icon, and that version has not been confirmed either.</li>
+<li><strong>The JavaScript tests have never run</strong>, because Node is not installed on the machine. A test script exists in the session's scratch folder: data checks, answer checks, and player simulations (strong, weak, slow, mixed) plus star tests. Puzzle data and answers were checked in Python instead.</li>
+<li>The English explainer page made earlier is out of date: it predates stars, the map, the keypad, confetti and the island changes.</li>
+<li>Progress is per device only, with no accounts, no sync and no multiple players on one device.</li>
+<li>The puzzle order is fixed (no shuffling), and timing counts from when the puzzle appears, including any reading time.</li>
+<li>Stars can be farmed by replaying solved puzzles once an island is exhausted.</li>
+</ul>
+</div>
+
+<h2 id="next">9. Open ideas for next steps</h2>
+<ul>
+<li><strong>Mini-games bought with stars</strong> at the end of each island. Emma asked for these and deferred them: “we will make the games a bit later”.</li>
+<li><strong>More CP–CM2 puzzles</strong>, CP first. A target of 10 or more per island would avoid early repeats.</li>
+<li><strong>Richer answer types</strong> to admit more FFJM puzzles: decimals, two numbers, “how many solutions + one solution”, and grid filling.</li>
+<li><strong>Star rules:</strong> fewer or no stars for re-solving, use <code>bestStars</code>, and a bigger celebration for a perfect answer or reaching a new island.</li>
+<li><strong>Adaptivity tuning:</strong> per-island typical times based on real play, a softer first island, or a quick placement test so older players need not start at CP.</li>
+<li><strong>Multiple player profiles</strong> on one device, and a parent view.</li>
+<li><strong>Android:</strong> wrap with Capacitor (<code>npx cap init</code>, files in <code>www/</code>, <code>npx cap add android</code>) and check the keypad, fonts offline (bundle Chewy and Nunito) and storage.</li>
+<li>Small ideas offered and not yet taken up: varied phrases or a name for the pirate, and an updated explainer.</li>
+</ul>
+<p class="meta">Design artifacts made along the way: 4 interface mock-ups (treasure island chosen), 9 win animations (confetti rain chosen, made longer, pirate added) and 4 map proposals (mist chosen).</p>
+</div>
+<script>
+{
+  const b = document.getElementById('copy'), out = document.getElementById('copied');
+  b.addEventListener('click', async () => {
+    const t = document.querySelector('.wrap').innerText.replace(/^Copy this brief as text.*$/m, '').trim();
+    try { await navigator.clipboard.writeText(t); out.textContent = 'Copied.'; }
+    catch (e) { out.textContent = 'Copy was blocked here: select the text and copy it by hand.'; }
+  });
+}
+</script>
+</body>
+</html>
