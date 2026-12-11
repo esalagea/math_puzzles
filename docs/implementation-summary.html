@@ -134,6 +134,17 @@ ul{padding-left:1.2em}li{margin:4px 0}
 <li><strong>Old saves:</strong> a save from when there were 10 islands is clamped to island 7 without losing stars or history.</li>
 </ul>
 
+<h3>Choosing an island by hand</h3>
+<p>Every island is tappable on the map (<code>goIsland</code> → <code>Engine.walkTo</code>), by the child or a parent. The choice is recorded in <code>state.slide</code> and the child simply stays there:</p>
+<ul>
+<li>On a chosen island, the counters start fresh (tier 1, no streak, no evidence) and <strong>nothing lifts the child to the next island on its own</strong>: on islands 1–2 the tiers climb within the island and the belt is offered there; on islands 3–7 the streak saturates at 3 instead of moving up.</li>
+<li>Failing still brings them down, by the normal route: one tier, then one island, quietly announced at the next session. On a tiered island the drop from the bottom tier lands on the island below, as for any child.</li>
+<li>Below the chosen island, three clean answers take them back up one island, and <strong>never above the chosen one</strong> (<code>homeOf()</code>). Reaching it settles the choice; passing a belt settles it too. Going up again is a deliberate act: tap the island, or pass a belt from below.</li>
+<li>Stars, history and solved puzzles are never lost by walking around; only the running counters reset. Island 1 clears the choice, since there is nothing below it.</li>
+<li>The board shows a line saying which island was chosen and how to go back up, so it reads as a decision rather than a glitch.</li>
+</ul>
+<p class="cap">This also fixed a real bug: with the tier code in place, tapping an island left <code>state.tier</code> untouched, so a child who walked up to island 2 could have started on its hard tier.</p>
+
 <h3>Which puzzle comes next</h3>
 <p>From the current island only — and, on islands 1 and 2, from the current tier. First puzzles never seen, then puzzles seen but never solved, then solved ones, the oldest seen first. The same puzzle never comes twice in a row (unless the island or tier has only one). There is no randomness, and solved puzzles do come back once the pool is exhausted. While a belt is being attempted, the three probe questions are drawn in order instead.</p>
 
