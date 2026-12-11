@@ -3,7 +3,7 @@ const E = require('../engine.js');
 const P = require('../problems.json');
 
 // Data checks
-assert.strictEqual(P.length, 103);
+assert.strictEqual(P.length, 123);
 const ids = new Set();
 for (const p of P) {
   for (const k of ['id', 'level', 'theme', 'titre', 'enonce', 'type', 'reponse', 'indice', 'explication']) assert(k in p, p.id + ' missing ' + k);
@@ -23,9 +23,9 @@ assert.strictEqual(E.mark({ history: { x: { solved: true, tries: 3 } } }, 'x'), 
 
 // --- Island 1 (CP): 20 visual puzzles added. Short text, always a drawing. ---
 const cp = P.filter(p => p.level === 1);
-assert.strictEqual(cp.length, 27, 'island 1 has 27 puzzles');
+assert.strictEqual(cp.length, 47, 'island 1 has 47 puzzles');
 const visual = P.filter(p => p.id.startsWith('cp-'));
-assert.strictEqual(visual.length, 20, '20 new CP puzzles');
+assert.strictEqual(visual.length, 40, '40 new CP puzzles');
 for (const p of visual) {
   assert.ok(p.figure && p.figure.startsWith('<svg'), p.id + ' needs a figure');
   assert.ok(p.enonce.length <= 60, p.id + ' statement too long: ' + p.enonce.length);
@@ -36,10 +36,49 @@ for (const p of visual) {
   // numeric answers stay whole numbers below 100: CP only counts up to 100
   if (p.type === 'entier') {
     assert.ok(Number.isInteger(p.reponse) && p.reponse >= 0 && p.reponse <= 100, p.id + ' answer out of CP range');
+  } else if (!isNaN(Number(p.reponse))) {
+    assert.ok(Number(p.reponse) >= 0 && Number(p.reponse) <= 100, p.id + ' answer out of CP range');
   } else {
     assert.ok(p.choix.length >= 2 && p.choix.length <= 4, p.id + ' odd number of choices');
   }
 }
+
+// --- Second CP batch (20 more visual puzzles) ---
+const batch2 = ['cp-desc','cp-trois','cp-somme','cp-moins10','cp-tours','cp-double7','cp-sixdizaines',
+  'cp-unite34','cp-chaussettes','cp-compte14','cp-rang','cp-jour','cp-horloge8','cp-euros','cp-regle',
+  'cp-sudoku','cp-motif','cp-triangles','cp-quatre-cotes','cp-impair'];
+assert.strictEqual(batch2.length, 20);
+for (const id of batch2) {
+  const p = P.find(x => x.id === id);
+  assert.ok(p, 'missing puzzle ' + id);
+  assert.ok(p.figure && p.figure.startsWith('<svg'), id + ' has a figure');
+  assert.ok(p.enonce.length <= 60 && p.indice.length <= 60, id + ' text too long');
+}
+const b2 = id => P.find(x => x.id === id).reponse;
+const desc = [20,19,18,17];   assert.strictEqual(b2('cp-desc'), desc.at(-1) - 1);
+const step3 = [3,6,9,12];     assert.strictEqual(b2('cp-trois'), step3.at(-1) + (step3[1]-step3[0]));
+assert.strictEqual(b2('cp-somme'), 6 + 7);
+assert.strictEqual(b2('cp-moins10'), 45 - 10);
+assert.strictEqual(b2('cp-tours'), 9 > 7 ? 'La tour B' : 'La tour A');
+assert.strictEqual(b2('cp-double7'), 7 * 2);
+assert.strictEqual(b2('cp-sixdizaines'), 60 / 10);
+assert.strictEqual(b2('cp-unite34'), 34 % 10);
+assert.strictEqual(b2('cp-chaussettes'), 4 * 2);
+assert.strictEqual(b2('cp-compte14'), 10 + 4);
+assert.strictEqual(b2('cp-rang'), [4,2,7,9,3][2]);
+const jours = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+assert.strictEqual(b2('cp-jour'), jours[jours.indexOf('mardi') + 1]);
+assert.strictEqual(b2('cp-horloge8'), '8 h');
+assert.strictEqual(b2('cp-euros'), 2 + 2 + 1);
+assert.strictEqual(b2('cp-regle'), 5);
+assert.strictEqual(b2('cp-sudoku'), [1,2,3,4].find(n => ![1,2,3].includes(n)));
+assert.strictEqual(b2('cp-motif'), ['triangle','carré','rond'][2]);
+assert.strictEqual(b2('cp-triangles'), 5);
+assert.strictEqual(b2('cp-quatre-cotes'), 'B');          // the square among A(triangle) and C(pentagon)
+assert.strictEqual(b2('cp-impair'), String([12,14,15,16].find(v => v % 2)));
+// no two CP puzzles share a title
+const titres = new Set();
+for (const p of cp) { assert.ok(!titres.has(p.titre), 'duplicate title ' + p.titre); titres.add(p.titre); }
 
 // Independent recomputation of the 20 new answers.
 const ans = Object.fromEntries(visual.map(p => [p.id, p.reponse]));

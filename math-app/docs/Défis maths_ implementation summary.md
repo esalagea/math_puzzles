@@ -1,6 +1,6 @@
 # Défis maths: what is built so far
 
-A French math-puzzle app for children, shaped as a treasure hunt across 7 islands (CP to “5e et +”). It adapts to the player: it stays on easy puzzles until the player wins cleanly three times in a row, and steps back after three misses. It is a working web prototype with 103 puzzles, meant to become an Android app later.
+A French math-puzzle app for children, shaped as a treasure hunt across 7 islands (CP to “5e et +”). It adapts to the player: it stays on easy puzzles until the player wins cleanly three times in a row, and steps back after three misses. It is a working web prototype with 123 puzzles, meant to become an Android app later.
 
 Status as of 11 December 2026. Written as a handover brief, so another assistant can discuss next steps. Built for home use by a parent and an 11-year-old co-designer (Emma), who sets most product requirements.
 
@@ -54,7 +54,7 @@ From the current island only: first puzzles never seen, then puzzles seen but ne
 
 | Island | Name | Year | Puzzles | From FFJM | Typical time | Clean if under | Max stars |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Mousse | CP | 27 | 0 | 60 s | 120 s | 3 |
+| 1 | Mousse | CP | 47 | 0 | 60 s | 120 s | 3 |
 | 2 | Explorateur | CE1 | 9 | 1 | 75 s | 150 s | 6 |
 | 3 | Capitaine | CE2 | 9 | 2 | 90 s | 180 s | 9 |
 | 4 | Corsaire | CM1 | 10 | 2 | 120 s | 240 s | 12 |
@@ -113,7 +113,7 @@ Picked by Emma from 4 map proposals. Islands zigzag from 1 at the bottom to 7 at
 | `engine.js` | Pure logic with no DOM; runs in the browser (`window.Engine`) or Node. Constants `MAX_LEVEL = 7`, `NEED = 3`, `DROP_AFTER = 3`, `TYPICAL_MS`. Functions `fresh, load, save, reset, step, settle, pick, check, starsFor, autoHint, record, stats`. |
 | `app.js` | All screens, the keypad, the SVG map and meter, confetti and pirate, storage with an in-memory fallback. Fetches `problems.json` at start. |
 | `style.css` | The treasure theme, a single light palette. |
-| `problems.json` | 103 puzzles, one JSON record per line. |
+| `problems.json` | 123 puzzles, one JSON record per line. |
 
 ### Puzzle record
 
@@ -156,7 +156,7 @@ Original puzzles From the FFJM 2025 semi-final
 - **Left out from that paper:** Équi-cercles, Sudoku-gommettes and Carré de carrés (they need grid input), Carré et trapèzes (decimal answer 9,62), and Les boîtes à nombres (not yet verified).
 - **Copyright:** the FFJM texts are fine for home use, but would need FFJM's permission, or removal, before any public release.
 - Puzzles were reassigned to school years by judgement.
-- **20 CP puzzles were added** (ids `cp-*`, island 1 now has 27, the joint-largest island). Each one is a drawing first and a sentence second: number tiles and sequences, a number line, tens-and-units rods, dice, a pan balance, a ten-frame, crossed-out counters, euro notes and coins, a clock face, a polygon with marked vertices, a tiled garden, an album of stamps. Statements and hints are one line each (60 characters at most); every puzzle keeps a short worked explanation.
+- **40 CP puzzles were added in two batches** (ids `cp-*`, island 1 now has 47, by far the largest island). Each one is a drawing first and a sentence second: number tiles and sequences, a number line, tens-and-units rods, dice, a pan balance, a ten-frame, crossed-out counters, euro notes and coins, a clock face, a polygon with marked vertices, a tiled garden, an album of stamps. Statements and hints are one line each (60 characters at most); every puzzle keeps a short worked explanation.
 - Every figure is hand-written SVG in the `figure` field, sized to fit a phone card (declared width ≤ 400 px, so it scales down instead of being cropped).
 
 ## 7. Full puzzle list
