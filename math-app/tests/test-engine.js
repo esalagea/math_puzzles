@@ -647,7 +647,31 @@ assert(apex > 70 && apex < 110, 'and clears about 80 px');
 const secs = ms => T.gapAt(ms) / T.speedAt(ms);
 assert(secs(0) > secs(30000) && secs(30000) > secs(75000), 'and they get tighter, in time, as the run goes on');
 assert(T.speedAt(0) < T.speedAt(30000) && T.speedAt(30000) < T.speedAt(75000), 'speed rises with the run');
-assert.strictEqual(T.speedAt(10 * 60000), T.speedAt(75000), 'and then stops rising');
+assert.strictEqual(T.speedAt(10 * 60000), T.speedAt(T.FULL_SPEED_MS), 'and then stops rising');
+assert.strictEqual(T.speedAt(T.FULL_SPEED_MS), T.TOP_SPEED, 'right at the top speed');
+// it starts slow: a child's first cacti are minutes away from being fast
+assert.strictEqual(T.speedAt(0), T.START_SPEED);
+assert(T.START_SPEED <= 130, 'the run starts gently');
+assert(T.speedAt(20000) - T.speedAt(0) < 0.12 * (T.TOP_SPEED - T.START_SPEED), 'and barely moves for the first seconds');
+assert(T.FULL_SPEED_MS >= 180000, 'top speed is minutes away, not seconds');
+// the climb is smooth: no jump between one cactus and the next
+let lastV = T.speedAt(0), biggest = 0;
+for (let ms = 0; ms <= T.FULL_SPEED_MS; ms += 500) {
+  const v = T.speedAt(ms);
+  biggest = Math.max(biggest, v - lastV); lastV = v;
+}
+assert(biggest < 2, 'the speed never jumps: at most 2 px/s per half second');
+// every cactus must be clearable: it has to pass the dino faster than one jump can fall
+// from its height, at every speed the game ever reaches
+const jumpApex = T.PHYSICS.vy * T.PHYSICS.vy / (2 * T.PHYSICS.g);
+assert(jumpApex > 100, 'the jump clears the tallest (58 px) cactus with room to spare');
+[0, 60000, 120000, 180000, 240000].forEach(ms => {
+  const v = T.speedAt(ms), tallest = 58, dinoW = T.DINO.w;
+  const pass = (dinoW + 34) / v * 1000;
+  const air = -2 * T.PHYSICS.vy / T.PHYSICS.g * 1000;
+  assert(air > pass, 'a jump outlasts a cactus passing at ' + Math.round(v) + ' px/s');
+});
+assert(T.gapAt(T.FULL_SPEED_MS) / T.speedAt(T.FULL_SPEED_MS) > 0.79, 'cacti never come closer than 0.8 s apart');
 // the hitbox is forgiving: a dino 1 px above a cactus is not hit
 const ground = T.GROUND, dn = T.DINO;
 assert(T.hits({ x: dn.x, y: ground - dn.h, w: dn.w, h: dn.h }, { x: dn.x + 10, y: ground - 40, w: 20, h: 40 }), 'a cactus in the way is a hit');
