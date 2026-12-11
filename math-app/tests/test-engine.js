@@ -606,6 +606,7 @@ assert.strictEqual(E.load({ getItem: () => JSON.stringify({ v: 1, level: 1, star
 // ---- the games plug-in format (docs/decisions.md, sections 2 and 5) ------------
 const Games = require('../games.js');
 const G = require('../game-chasse.js');
+const T = require('../game-trex.js');
 const memStore = () => { const d = {}; return { getItem: k => (k in d ? d[k] : null), setItem: (k, v) => { d[k] = String(v); }, removeItem: k => { delete d[k]; }, _d: d }; };
 
 // the declared game, and its price living with it
@@ -625,6 +626,36 @@ assert(/viewBox/.test(game.snapshot) && !/script|onload|href=/i.test(game.snapsh
 assert(game.snapshot !== game.art, 'the snapshot is its own drawing, not the tile icon');
 assert.strictEqual(Games.byId('nope'), null);
 
+// ---- the second game: le petit dino ------------------------------------------
+const trex = Games.byId('trex');
+assert(trex, 'the dino is registered');
+assert.strictEqual(trex.price, 2, 'its price is declared by itself');
+assert(/3 vies/.test(trex.roundText), 'and it says what a round is');
+assert.deepStrictEqual(trex.fresh(), { v: 1, best: 0 }, 'it starts from a clean record');
+assert(trex.art !== trex.snapshot, 'tile icon and snapshot are two drawings');
+// the physics: a jump must clear a cactus, and a gap must be jumpable
+assert(T.PHYSICS.vy < 0 && T.PHYSICS.g > 0);
+const airtime = -2 * T.PHYSICS.vy / T.PHYSICS.g;             // seconds in the air
+assert(airtime > 0.5 && airtime < 0.8, 'one jump lasts about half a second');
+const apex = T.PHYSICS.vy * T.PHYSICS.vy / (2 * T.PHYSICS.g);
+assert(apex > 70 && apex < 110, 'and clears about 80 px');
+// the ground gap is expressed in seconds, so it never becomes impossible at speed
+[[0, 1500], [30000, 1200], [75000, 800]].forEach(([ms, minMs]) => {
+  const gap = T.gapAt(ms) / T.speedAt(ms);
+  assert(gap * 1000 >= minMs, 'the cacti stay ' + minMs + ' ms apart at ' + ms + ' ms');
+});
+const secs = ms => T.gapAt(ms) / T.speedAt(ms);
+assert(secs(0) > secs(30000) && secs(30000) > secs(75000), 'and they get tighter, in time, as the run goes on');
+assert(T.speedAt(0) < T.speedAt(30000) && T.speedAt(30000) < T.speedAt(75000), 'speed rises with the run');
+assert.strictEqual(T.speedAt(10 * 60000), T.speedAt(75000), 'and then stops rising');
+// the hitbox is forgiving: a dino 1 px above a cactus is not hit
+const ground = T.GROUND, dn = T.DINO;
+assert(T.hits({ x: dn.x, y: ground - dn.h, w: dn.w, h: dn.h }, { x: dn.x + 10, y: ground - 40, w: 20, h: 40 }), 'a cactus in the way is a hit');
+// forgiving: 20 px up is already clear of a 40 px cactus
+assert(!T.hits({ x: dn.x, y: ground - dn.h - 30, w: dn.w, h: dn.h }, { x: dn.x + 10, y: ground - 34, w: 20, h: 34 }), 'a 30 px lift clears the shortest cactus');
+assert(!T.hits({ x: dn.x, y: ground - dn.h - 40, w: dn.w, h: dn.h }, { x: dn.x, y: ground - 40, w: 20, h: 40 }), 'a real jump clears it');
+assert.strictEqual(T.LIVES, 3, 'three hearts');
+
 // state is saved per game, in JSON, under the game's own key
 const store1 = memStore();
 const s5 = Games.loadGame(game, store1);
@@ -642,9 +673,12 @@ assert.strictEqual(again.blob.paused.left, 41000, 'the envelope still round-trip
 const appSrc = require('fs').readFileSync(require('path').join(__dirname, '../app.js'), 'utf8');
 assert(!/Reprendre/.test(appSrc), 'no resume button anywhere');
 assert(!/reprends où tu l/.test(appSrc), 'and no promise of a resume');
-const gameSrc = require('fs').readFileSync(require('path').join(__dirname, '../game-chasse.js'), 'utf8');
-assert(!/blob\.paused\s*=\s*freshRound/.test(gameSrc), 'a game never stores a round to resume');
-assert(/freshRound\(\)/.test(gameSrc), 'the round lives in memory');
+['game-chasse.js', 'game-trex.js'].forEach(f => {
+  const gameSrc = require('fs').readFileSync(require('path').join(__dirname, '../' + f), 'utf8');
+  assert(!/blob\.paused\s*=\s*(freshRound|\{)/.test(gameSrc), f + ': a game never stores a round to resume');
+  assert(/blob\.paused\s*=\s*null/.test(gameSrc), f + ': it clears the unused slot when a round ends');
+});
+assert(/freshRound\(\)/.test(require('fs').readFileSync(require('path').join(__dirname, '../game-chasse.js'), 'utf8')), 'the round lives in memory');
 
 // a save from an unknown envelope version, or a broken one, is treated as absent
 store1.setItem(Games.storageKey(game.id), JSON.stringify({ v: 99, progress: { best: 5 } }));
@@ -669,6 +703,8 @@ assert.strictEqual(Games.loadGame(game, store2).blob.progress.best, 0, 'reset cl
 assert.strictEqual(Games.loadGame(other, store2).blob.progress.x, 1, 'and leaves other games alone');
 // two games can never share an id
 assert.throws(() => Games.register({ id: 'chasse-nombres', fresh() {}, mount() {} }));
+// two different games, two different ids and storages
+assert.strictEqual(Games.storageKey(trex.id), 'ffjm-game-trex');
 
 // asking to play replaces the question instead of stacking panels (one per click, forever)
 const uiSource = require('fs').readFileSync(require('path').join(__dirname, '../app.js'), 'utf8');

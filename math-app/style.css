@@ -178,7 +178,7 @@ button.mapbtn{width:52px;padding:0;background:var(--parch);box-shadow:0 5px 0 va
 .gm-tile.short{opacity:.62}
 .gm-tile.paused{border-color:#2fb36a;background:#eefbf0}
 .gm-pic{position:relative;display:block}
-.gm-pic svg{display:block;width:100%;height:auto;border-radius:10px;background:#18a3b5}
+.gm-pic svg{display:block;width:100%;height:auto;border-radius:10px}
 .gm-pic b{position:absolute;left:6px;right:6px;bottom:5px;font:400 15px Chewy,cursive;color:#fff;
   text-shadow:0 2px 0 rgba(61,36,16,.55);line-height:1.1;pointer-events:none}
 .gm-pic .gm-price{position:absolute;top:4px;right:4px;font:400 15px Chewy,cursive;color:#3d2410;
@@ -219,3 +219,14 @@ button.mapbtn{width:52px;padding:0;background:var(--parch);box-shadow:0 5px 0 va
 .gm-shot{margin:0 0 10px;border-radius:12px;overflow:hidden;background:#f6e9c9;
   border:2px solid var(--wood);line-height:0}
 .gm-shot svg{display:block;width:100%;height:auto}
+/* Game 2: le petit dino. The board is a fixed 480x200 stage, scaled by CSS. */
+.gm-trex{display:flex;flex-direction:column;gap:10px;width:100%;max-width:560px}
+.gm-bar .gm-lives{display:flex;gap:4px;color:var(--red)}
+.gm-life{width:22px;height:22px;color:var(--red)}
+.gm-life.gone{color:#d9cba8}
+.gm-stage{position:relative;border-radius:16px;overflow:hidden;border:3px solid var(--wood);background:#fdf0d2;line-height:0}
+.gm-canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+.gm-trex-hint{margin:0;text-align:center;font-size:15px;font-weight:800;color:var(--wood2);transition:opacity .3s}
+.gm-trex-hint.bye{opacity:0}
+button.gm-jump{min-height:52px;min-width:140px;font-size:18px}
+.row.centre{justify-content:center}
