@@ -24,6 +24,19 @@
     return { left: ROUND_MS, score: 0, streak: 0, target: null, spot: 0, seen: 0 };
   }
 
+
+  // The game's own tile picture: three bubbles, the middle one carrying the number to catch.
+  const art = '<svg viewBox="0 0 200 120" aria-hidden="true" class="gm-art" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect width="200" height="120" rx="14" fill="#18a3b5"/>' +
+    '<path d="M0 96q50 -14 100 0t100 0v24H0z" fill="#127f8d"/>' +
+    '<g stroke="#7a4a1c" stroke-width="3">' +
+    '<circle cx="46" cy="46" r="24" fill="#fff6dc"/><circle cx="100" cy="40" r="26" fill="#ffd23f"/>' +
+    '<circle cx="154" cy="48" r="23" fill="#fff6dc"/></g>' +
+    '<text x="100" y="48" text-anchor="middle" font-family="Chewy,cursive" font-size="20" fill="#3d2410">9</text>' +
+    '<text x="46" y="52" text-anchor="middle" font-family="Chewy,cursive" font-size="16" fill="#a0612a">3</text>' +
+    '<text x="154" y="54" text-anchor="middle" font-family="Chewy,cursive" font-size="16" fill="#a0612a">7</text>' +
+    '</svg>';
+
   function mount(host, api) {
     const blob = api.blob;
     if (!blob.paused) blob.paused = freshRound();      // the room already charged for it
@@ -118,7 +131,8 @@
   Games.register({
     id: 'chasse-nombres',
     name: 'La chasse aux nombres',
-    blurb: 'Un nombre s’affiche : touche-le vite dans la grille.',
+    blurb: 'Trouve le nombre demandé dans la grille.',
+    art,
     roundText: 'une manche = 60 secondes',
     price: 3,
     fresh,
