@@ -157,6 +157,8 @@ puzzle figures. A card of French prose is a card for the parent, not for the chi
   stars buy before paying.
 - The picture must not carry a script, a link, or text that the tile itself already
   shows. It is decoration, not a second copy of the interface.
+- The room is reachable from two places: an icon in the header (next to the map icon) and a
+  button on the home screen. A child inside a puzzle should not have to go home first.
 - A paused round is marked on the tile ("manche en cours"), and an unaffordable game is
   dimmed but still visible, with the shortfall spelled out.
 

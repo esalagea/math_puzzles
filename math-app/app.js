@@ -200,6 +200,7 @@
   //   ‹ previous island        archipelago strip (tap an island to go there)        next island ›
   //   the board: one dot per puzzle, grouped by theme, hover/focus names it, a click plays it.
   const mapBtn = document.getElementById('mapbtn');
+  const gamesBtn = document.getElementById('gamesbtn');
   const THEMES = ['nombres', 'mental_math', 'dénombrement', 'géométrie', 'logique'];
   // Keys stay machine-friendly; the board shows the French name.
   const THEME_NAMES = { mental_math: 'calcul mental' };
@@ -398,6 +399,7 @@
     ov.querySelector('.mf-close').focus();
   }
   if (mapBtn) mapBtn.addEventListener('click', openMap);
+  if (gamesBtn) gamesBtn.addEventListener('click', () => { gamesRoom(); gamesBtn.blur(); });
 
   const badge = () => {
     lvlBadge.textContent = isleName(state.level);
