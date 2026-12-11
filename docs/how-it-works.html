@@ -94,7 +94,7 @@ html{scroll-padding-top:20px}
   </section>
 
   <section id="levels">
-    <h2>You move up only after 3 easy wins in a row</h2>
+    <h2>You move up when the puzzles stop being hard</h2>
     <div class="ladder" role="img" aria-label="Four levels drawn as rising steps">
       <div class="step s1"><b>1</b><span>Débutant</span><small>age ~7–8</small></div>
       <div class="step s2"><b>2</b><span>Explorateur</span><small>age ~9–10</small></div>
@@ -103,13 +103,14 @@ html{scroll-padding-top:20px}
     </div>
     <div class="floor"></div>
     <div class="rules">
-      <div class="rule up"><h3><span class="arrow">↑</span> Moving up</h3>
-        <p>3 <b>clean</b> answers in a row. Clean means: right on the <b>first try</b>, <b>no hint</b>, and <b>not too slow</b>.</p></div>
-      <div class="rule floor2"><h3><span class="arrow">→</span> Staying</h3>
-        <p>A right answer on the second try, with a hint, or slowly still counts as solved. The streak doesn't go up, but it isn't lost either.</p></div>
-      <div class="rule down"><h3><span class="arrow">↓</span> Moving down</h3>
-        <p>3 wrong answers in a row (both tries wrong) drops one level. Level 1 is the floor: a beginner is never pushed out of it.</p></div>
+      <div class="rule up"><h3><span class="arrow">↑</span> On the first two islands (CP, CE1)</h3>
+        <p>Each island is sorted into three tiers: easy, core, hard. The child plays the tier they are on, and a running score decides when to move up: a <b>clean</b> answer earns 1 to 3 points (the harder the tier, the more it is worth), a helped or slow answer 1, a wrong one costs 1 or 2. The bar is <b>3 points</b> on the easy tier and <b>5</b> on the core one, with at least two points earned on the tier they are playing. Nothing is erased by a single mistake.</p></div>
+      <div class="rule floor2"><h3><span class="arrow">★</span> The belt (ceinture)</h3>
+        <p>At the top tier, the app offers a short test of the <b>next island</b>: <b>3 questions, 2 correct</b> opens it. It is always optional, the child can say no and keep playing, it never makes them go backwards, and it can be tried again a little later.</p></div>
+      <div class="rule down"><h3><span class="arrow">↓</span> Moving down, and islands 3 to 7</h3>
+        <p>A child who keeps missing questions drops one tier, but the app says so <b>at the start of the next session</b>, never in the middle of the game. Islands 3 to 7 (CE2 and up) keep the older rule: <b>3 clean answers in a row</b> to move up, 3 misses in a row to step back.</p></div>
     </div>
+    <p class="note">Clean still means: right on the first try, no hint, and not too slow (see the table below). The thresholds — 3 and 5 points, 3 questions and 2 correct for the belt — are first guesses, to be tuned once children have played.</p>
     <h3 style="margin-top:18px">What "not too slow" means</h3>
     <table>
       <thead><tr><th>Level</th><th class="n">Typical time</th><th class="n">Clean if under</th></tr></thead>
@@ -125,7 +126,7 @@ html{scroll-padding-top:20px}
 
   <section id="example">
     <h2>A game, step by step</h2>
-    <p>An imagined player's first 10 puzzles. The dots show the streak toward the next level (3 needed).</p>
+    <p>An imagined player on island 3, where the older rule still applies. The dots show the streak toward the next level (3 needed).</p>
     <div class="tl" id="tl"></div>
     <div class="legend">
       <span><span class="chip c-ok">✓</span> clean win</span>

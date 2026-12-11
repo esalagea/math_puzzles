@@ -13,6 +13,9 @@
   let state = E.load(store);
   let cur = null;     // { p, tries, hintUsed, start, done }
   let lastId = null;
+  // A quiet note left by an earlier session is shown on the very first home
+  // of this session only, never in the middle of a game.
+  let firstHome = true;
 
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const btn = (text, cls, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
@@ -32,6 +35,7 @@
   // Map: one step per clean win toward the next island, the chest at the end. Red dots: misses in a row.
   function meter() {
     const top = isLast();
+    if (E.tiered(state.level)) return tierMeter(top);
     const done = top ? E.NEED : state.streak;
     const left = E.NEED - state.streak;
     const txt = top ? 'Tu es sur la dernière île : le trésor est à toi !'
@@ -52,6 +56,30 @@
     reds.append(document.createTextNode(state.level > 1 ? 'Coups de canon (3 = retour à l\'île d\'avant)' : 'Coups de canon'));
     for (let i = 0; i < 3; i++) reds.append(el('i', i < state.missStreak ? 'on' : ''));
     meterEl.append(reds);
+  }
+
+  // On islands 1-2 there is no streak: the path shows the three tiers and the belt.
+  function tierMeter(top) {
+    const shown = top ? 3 : Math.min(3, state.tier);
+    const txt = top ? 'Sommet de l\'île atteint'
+      : state.tier === 3 ? 'Sommet de l\'île : la ceinture t\'attend'
+      : 'Niveau ' + state.tier + ' sur 3 sur cette île';
+    let svg = '<svg class="map" role="img" aria-label="' + shown + ' niveaux sur 3" viewBox="0 0 326 70">' +
+      '<path d="M28 56 C70 20, 96 54, 140 40 S236 10, 300 40" fill="none" stroke="#7a4a1c" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>';
+    [[28, 56], [112, 46], [196, 26]].forEach(([x, y], i) => {
+      svg += i < shown
+        ? '<circle cx="' + x + '" cy="' + y + '" r="13" fill="' + (i === 2 ? '#ffd23f' : '#2fb36a') + '"/>' +
+          '<text x="' + x + '" y="' + (y + 6) + '" text-anchor="middle" font-family="Chewy,cursive" font-size="15" fill="#3d2410">' + (i + 1) + '</text>'
+        : '<circle cx="' + x + '" cy="' + y + '" r="12" fill="#f6e3b4" stroke="#7a4a1c" stroke-width="3"/>';
+    });
+    // the summit: a gold star on a pole, the belt at the top of the island
+    svg += '<g transform="translate(286 44)"><path d="M0 0V-28" stroke="#7a4a1c" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M2 -28L22 -22 2 -16Z" fill="#e2412f"/>' +
+      '<path d="M14 6l3.2 6.6 7.2 1-5.2 5.1 1.2 7.2-6.4-3.4-6.4 3.4 1.2-7.2-5.2-5.1 7.2-1z" fill="' +
+      (shown >= 3 ? '#ffd23f' : '#f6e3b4') + '" stroke="#7a4a1c" stroke-width="2" transform="translate(6 -26) scale(0.7)"/></g></svg>';
+    meterEl.innerHTML = '';
+    meterEl.append(el('div', 'm-lab', txt));
+    meterEl.insertAdjacentHTML('beforeend', svg);
   }
 
   // Island map in the fog: visited islands and the next one are visible, the rest hide in clouds.
@@ -318,13 +346,24 @@
     cur = null; badge(); app.replaceChildren();
     const page = el('section', 'page hero pop');
     page.append(el('p', 'tag', 'Ton île'), el('div', 'big', String(state.level)), el('h2', null, NAMES[state.level]), el('p', 'grade', GRADES[state.level]));
-    const msg = !isLast()
-      ? 'Résous ' + E.NEED + ' énigmes d\'affilée, du premier coup et sans boussole, pour trouver le trésor et partir vers l\'île suivante.'
-      : 'Tu es sur la dernière île. Bravo, capitaine !';
+    let msg;
+    if (isLast()) msg = 'Tu es sur la dernière île. Bravo, capitaine !';
+    else if (E.tiered(state.level))
+      msg = 'Les énigmes se corsent petit à petit sur cette île. Au sommet du niveau, tu pourras tenter la ceinture de l\'île suivante.';
+    else
+      msg = 'Résous ' + E.NEED + ' énigmes d\'affilée, du premier coup et sans boussole, pour trouver le trésor et partir vers l\'île suivante.';
     const row = el('div', 'row'); row.style.justifyContent = 'center';
     row.append(btn('À l\'aventure !', '', play), btn('Ma carte', 'alt', openMap), btn('Mon carnet de bord', 'alt', progress));
-    page.append(el('p', 'starline', 'Tu as ' + plural(state.stars, 'étoile') + ' ★'), el('p', null, msg), row);
+    page.append(el('p', 'starline', 'Tu as ' + plural(state.stars, 'étoile') + ' ★'), el('p', null, msg));
+    // A note left by the engine during an earlier session: shown once, here, never mid-game.
+    if (state.quiet && firstHome) {
+      const q = E.takeQuiet(state); persist();
+      if (q && q.kind === 'tier') page.append(el('p', 'tag', 'On reprend un peu plus doucement sur cette île, pour bien consolider.'));
+      if (q && q.kind === 'island') page.append(el('p', 'tag', 'Direction l\'île ' + q.to + ' : on consolide d\'abord les bases.'));
+    }
+    page.append(row);
     app.append(page);
+    firstHome = false;
   }
 
   function progress() {
@@ -344,6 +383,11 @@
         btn('Oui, effacer', '', () => { state = E.reset(store); home(); }),
         btn('Non', 'alt', progress));
     });
+    if (E.tiered(state.level)) {
+      // Where the child stands inside the island (islands 1-2 only).
+      page.append(el('p', 'tag', 'Sur cette île, tu joues le niveau ' + state.tier + ' sur 3' +
+        (state.tier === 3 ? ' : la ceinture de l\'île suivante est ouverte.' : '.')));
+    }
     row.append(btn('Retour', 'alt', home), resetBtn);
     page.append(bars, row);
     app.append(page);
@@ -358,7 +402,7 @@
   // Play one given puzzle (chosen on the map instead of drawn by the engine).
   function openPuzzle(p) {
     lastId = p.id;
-    cur = { p, tries: 0, hintUsed: false, start: Date.now(), done: false };
+    cur = { p, tries: 0, hintUsed: false, start: Date.now(), done: false, probe: !!state.probe };
     badge(); app.replaceChildren();
     const page = el('section', 'page pop');
     page.append(el('p', 'tag', 'Énigme · ' + themeLabel(p.theme) + (p.source ? ' · ' + p.source : '')), el('h2', null, p.titre), el('p', 'q', p.enonce));
@@ -376,7 +420,11 @@
     };
     const hintBtn = btn('Regarder la boussole (indice)', 'link', showHint);
     tools.append(hintBtn, btn('Accueil', 'link', home));
-    if (E.autoHint(state)) showHint();
+    if (state.probe) {
+      hintBtn.disabled = true;
+      fb.append(el('p', 'tag', 'Ceinture de l\'île ' + state.probe.island + ' · question ' +
+        (state.probe.asked.length + 1) + ' sur ' + E.PROBE_LEN + ' — pas de boussole cette fois.'));
+    } else if (E.autoHint(state)) showHint();
 
     let inp = null;
     const submit = (ans, choiceBtn) => {
@@ -427,18 +475,37 @@
       zone.querySelectorAll('button,input').forEach(n => { n.disabled = true; });
       hintBtn.disabled = true;
       const before = state.streak;
-      const ev = E.record(state, p, { correct, tries: cur.tries, hintUsed: cur.hintUsed, ms: Date.now() - cur.start }, problems);
+      const ms = Date.now() - cur.start;
+      const inProbe = !!state.probe;
+      const ev = E.record(state, p, {
+        correct, tries: cur.tries, hintUsed: cur.hintUsed, ms, probe: inProbe
+      }, problems);
       persist(); badge();
       if (correct) celebrate();
       const head = correct ? (cur.tries === 1 && !cur.hintUsed ? 'Trésor trouvé !' : 'Bien joué, tu as trouvé !') : 'Pas cette fois.';
       const sol = correct ? p.explication : 'La réponse était ' + p.reponse + '. ' + p.explication;
       fb.replaceChildren(starRow(E.starsFor({ correct, tries: cur.tries, hintUsed: cur.hintUsed }, 1), p.level), box(correct ? 'ok' : 'no', head, sol));
       if (correct && !ev && state.streak === before && !isLast())
-        fb.append(el('p', 'tag', 'Le chemin avance quand tu trouves du premier coup, sans la boussole.'));
+        fb.append(el('p', 'tag', 'Le chemin avance quand tu trouves du premier coup, sans la boussole, et sans traîner.'));
       if (ev === 'up') fb.prepend(el('div', 'banner pop', 'Cap sur l\'île ' + state.level + ' !'));
       if (ev === 'down') fb.prepend(el('div', 'banner pop', 'Retour à l\'île ' + state.level + ' pour s\'entraîner.'));
-      const next = btn('Énigme suivante', '', play);
+      if (ev === 'tier-up') fb.prepend(el('div', 'banner pop', 'Niveau plus difficile débloqué !'));
+      if (ev === 'probe-pass') fb.prepend(el('div', 'banner pop', 'Ceinture passée : cap sur l\'île ' + state.level + ' !'));
+      if (ev === 'probe-fail') fb.prepend(el('div', 'banner pop', 'La ceinture n\'est pas encore là. On reste sur l\'île ' + state.level + ', sans rien perdre.'));
+      const next = btn(inProbe ? 'Question suivante' : 'Énigme suivante', '', play);
       tools.replaceChildren(next, btn('Accueil', 'alt', home));
+      // At the top tier, offer the belt of the island above (once per island).
+      if (correct && !inProbe && !state.probe) {
+        const offer = E.probeOffer(state, problems);
+        if (offer) {
+          const b = btn('Tenter la ceinture de l\'île ' + offer.island + ' ?', 'alt', () => {
+            if (!E.startProbe(state, problems)) return;
+            persist();
+            play();                       // play() sees the probe and draws its first question
+          });
+          tools.insertBefore(b, next);
+        }
+      }
       next.focus({ preventScroll: true });
     }
   }
