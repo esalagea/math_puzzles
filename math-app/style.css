@@ -89,12 +89,13 @@ button.mapbtn{width:52px;padding:0;background:var(--parch);box-shadow:0 5px 0 va
 .mf-head .mf-centre{order:2}
 .islet{cursor:pointer}
 .isle-hit:focus-visible{outline:3px solid #fff;outline-offset:2px;border-radius:40px}
-.islands{display:block;width:100%;max-width:480px;height:auto;background:#18a3b5;border-radius:20px;flex:none}
 .mf-note{margin:0;max-width:520px;text-align:center;color:#fff;font-weight:800}
 /* map: archipelago strip folded above the current island's puzzle board */
-.mf-scroll{margin:0;max-height:190px;overflow:auto;border-radius:20px;overscroll-behavior:contain;
-  width:100%;max-width:560px;flex:none}
-.mf-scroll .islands{max-width:none;border-radius:20px}
+.mf-scroll{margin:0;width:100%;max-width:560px;flex:none;overflow:visible}   /* the whole map, never a scrollbox */
+.islands{display:block;width:100%;max-width:560px;height:auto;background:#18a3b5;border-radius:18px;flex:none}
+.mf-arch{width:auto;max-width:none;flex:none;margin:0}
+.isle-hit{cursor:pointer}
+.isle-hit:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .mf-board{width:100%;max-width:560px;flex:none;background:var(--parch);border-radius:10px 30px 10px 30px;
   padding:16px 16px 14px;box-shadow:0 6px 0 var(--sandsh)}
 .mf-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
