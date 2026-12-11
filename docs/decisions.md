@@ -201,6 +201,64 @@ is one run with three hearts; the run ends when the hearts are gone.
 The price is 2 stars: cheaper than the first game because a round is shorter and ends
 sooner.
 
+## 6d. The third game: the flipper, and what a ball game must not do
+
+**A flipper is not a pinball machine.** A real pinball table is a box the child cannot see
+into: a ball leaves the flipper at an angle, bounces off three bumpers and comes back
+somewhere else. That is a game for someone who already knows pinball. This one is built
+so that a six-year-old can see the whole table, understand one rule, and get better.
+
+The table, in one sentence: **the ball bounces off the walls the way light bounces off a
+mirror, and the two bats at the bottom are the only thing that sends it back up.**
+
+- **The bounce is a mirror, and it is honest.** When the ball meets a wall at an angle, it
+  leaves at the same angle on the other side, at the same speed. Nothing is random: the
+  same shot always gives the same bounce, so a child can *learn* the table. That is what
+  makes a ball game teach anything.
+- **A bat at rest is a slope, not a trampoline.** The bats rest sloping down toward the
+  middle. A ball that lands on a bat nobody lifted loses its bounce and runs down the slope
+  into the drain; only a flipped bat throws the ball back up the table. This is the rule
+  that keeps the game a game, and it was measured, not assumed: with bouncy bats a table
+  nobody touches broke 9 to 12 bricks (about what a careful player does), with sliding bats
+  it breaks 4 against 15. The test asserts the ratio.
+- **One control per half.** Tap the left half of the table, or press the left arrow, and
+  the left bat swings; the right half and the right arrow for the right bat. The space bar
+  lifts both, so a child who presses "the big key" is never wrong. Two big buttons under
+  the table do the same on a phone.
+- **Three balls.** A ball that falls past the bats is lost; the round ends after the third.
+  Three drawn balls, the spent ones greyed, and the number in a badge — the same counting
+  device as the dino's hearts, so the room needs to teach it only once.
+- **Points are literal.** A brick is worth one point, and the line in the bar says how many
+  bricks have been broken. No combo, no multiplier, no bonus.
+- **The bricks are laid in patterns a child can read**: three rows, a pyramid, a diamond, a
+  checker, two towers. Comparable sizes (16 to 21 bricks), different shapes, so the third
+  game is also a little geometry without saying so. One table is picked per round, and its
+  name is shown above the board.
+- **The table gets no faster.** Unlike the dino, this is not a race: the ball keeps one
+  speed (gravity bends its path, then the speed is restored), and the challenge is aim. A
+  careful player's round lasts about 20 to 25 seconds; nothing is timed, and a child can
+  take as long as they like over a shot.
+- **A ball can never get stuck.** Three rules, all found by sweeping the physics rather
+  than by watching: a minimum bounce angle stops a ball sliding along a wall for ever; a
+  lost ball stops existing at once, so it can never sit under the floor counting lives
+  down; and a table that has seen no brick and no bat for five seconds throws the ball back
+  into play (`QUIET_MAX`), because a ball in a corner can settle into an orbit that bounces
+  between two walls for ever. That last one is a deliberate, visible help and it is rare:
+  in measurement it fired once in 200 long runs, and never in the first five seconds. The tests
+  check every frame of forty rounds for escapes, flat travel, speed drift and frozen balls.
+- **The table is drawn on a canvas** in a fixed 320x420 space, scaled by CSS; the tile
+  picture and the snapshot stay inline SVG, like every other game. The physics lives in
+  pure functions (startRound, advance, simulate) above the drawing code, which is how the
+  tests play the table without a screen.
+- **A table is portrait, so a phone suits it.** It is capped at 340 px wide and its height
+  is capped by the viewport, so it fills a phone and stays a table on a laptop: no
+  rotation, no sideways bats, no controls moving under a thumb.
+- **The palette is the app's own**: cream playfield, wooden frame, coral bats, gold ball.
+  The room is a children's book, not an arcade cabinet.
+- **Switching app freezes the ball; leaving ends the round** (section 4).
+
+The price is 2 stars, like the dino: a round lasts as long as three balls do.
+
 ## 7. What a puzzle card looks like
 
 **A picture first, words second.** A child of six reads slowly and counts fast; every
@@ -252,6 +310,10 @@ rate.
   problems are next).
 - Whether the dino ever gets more than cacti (birds to duck, gaps to jump). Not built: one
   obstacle is enough for a first real game.
+- Whether the flipper ever gets what a pinball has (bumpers, a bonus lane, a multiplier).
+  Not built on purpose (section 6d): the table is as simple as the dino's one cactus.
+- Whether a hard table should pay more than an easy one. Today every table is one round at
+  the same 2 stars.
 - Whether a perfect run should ever end on its own (a finish line, a distance). Today the
   run only ends when the hearts are gone, which is what "until failure" means.
 
