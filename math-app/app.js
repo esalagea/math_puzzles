@@ -455,29 +455,39 @@
     page.append(el('p', 'tag', 'La salle de jeux'), el('h2', null, 'Le port des jeux'),
       el('p', 'starline', 'Tu as ' + plural(state.stars, 'étoile') + ' ★ à dépenser'));
 
-    const list = el('div', 'gm-list');
+    // A grid of tiles: the game's own picture, its name, its price. Text stays short.
+    const list = el('div', 'gm-grid');
     for (const g of Games.all()) {
       const saved = Games.loadGame(g, store);
       const paused = !!saved.blob.paused;
-      const card = el('div', 'gm-card');
-      const head = el('div', 'gm-head');
-      head.append(el('b', null, g.name), el('span', 'gm-price', '★ ' + g.price));
-      card.append(head, el('p', 'gm-blurb', g.blurb), el('p', 'gm-round', g.roundText));
+      const affordable = state.stars >= g.price;
+      const card = el('div', 'gm-tile' + (paused ? ' paused' : '') + (affordable || paused ? '' : ' short'));
+
+      const pic = el('div', 'gm-pic');
+      pic.innerHTML = g.art || '';                 // each game brings its own small SVG
+      const name = el('b', null, g.name);
+      pic.append(name, el('span', 'gm-price', '★ ' + g.price));
+      if (paused) pic.append(el('span', 'gm-flag', 'manche en cours'));
+      card.append(pic);
+
       const row = el('div', 'row');
       if (paused) {
         // a round already paid for: resume it, or let it go on purpose
-        row.append(btn('Reprendre ma manche', '', () => openGame(g, true)));
-        row.append(btn('Abandonner la manche', 'link', () => {
+        row.append(btn('Reprendre', '', () => openGame(g, true)));
+        row.append(btn('Abandonner', 'link', () => {
           saved.blob.paused = null; saved.save(); gamesRoom();
         }));
       } else {
         const b = btn('Jouer · ' + g.price + ' ★', '', () => confirmThenPlay(g));
-        b.disabled = state.stars < g.price;
+        b.disabled = !affordable;
         row.append(b);
-        if (state.stars < g.price) card.append(el('p', 'gm-short', 'Il te manque ' + (g.price - state.stars) + ' ★ : va gagner des étoiles sur les îles.'));
       }
       card.append(row);
-      if (saved.blob.progress && saved.blob.progress.best) card.append(el('p', 'gm-best', 'Ton record : ' + saved.blob.progress.best));
+
+      const sub = [];
+      if (saved.blob.progress && saved.blob.progress.best) sub.push('record ' + saved.blob.progress.best);
+      if (!affordable && !paused) sub.push('il te manque ' + (g.price - state.stars) + ' ★');
+      card.append(el('span', 'gm-sub', sub.length ? sub.join(' · ') : g.roundText));
       list.append(card);
     }
     // One line per game, plus a way to wipe a game's own state.

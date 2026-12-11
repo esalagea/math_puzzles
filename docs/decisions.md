@@ -121,7 +121,7 @@ Three kinds of number, three places, and no duplicates anywhere:
    `"stars": 1|2|3` (missing means 2). One function in `engine.js` turns that into
    currency; nothing else computes a second copy.
 2. **What a game costs** — in the game's own file, in its declaration, beside its
-   definition of a round.
+   definition of a round and its picture.
 3. **Interface rules that only look like numbers** (the round length of the first game,
    its target score) — in the game's declaration too.
 
@@ -130,6 +130,23 @@ The two dials a parent may want to turn are therefore two short, readable places
 through files, it will not get done.
 
 ---
+
+## 6b. How the games room looks
+
+**The room is a grid of tiles, and a tile is the game's own picture, its name and its
+price.** The picture — one small inline SVG, declared by the game — is the main thing;
+the text is reduced to a name, a price, and one short line (the record, the round, or how
+many stars are missing). No paragraph per game.
+
+Why: a child who cannot read yet picks a game by looking at it, exactly as with the
+puzzle figures. A card of French prose is a card for the parent, not for the child.
+
+- The picture is declared by the game (`art`), like its price, so adding a game still
+  means editing one file. A game without a picture fails a test.
+- The picture must not carry a script, a link, or text that the tile itself already
+  shows. It is decoration, not a second copy of the interface.
+- A paused round is marked on the tile ("manche en cours"), and an unaffordable game is
+  dimmed but still visible, with the shortfall spelled out.
 
 ## 7. What is deliberately left open
 

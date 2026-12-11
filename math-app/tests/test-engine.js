@@ -615,6 +615,10 @@ assert.strictEqual(game.price, 3, 'price declared by the game');
 assert(/60/.test(game.roundText), 'and it says what a round is');
 assert.strictEqual(G.ROUND_MS, 60000);
 assert(Games.all().every(g => typeof g.fresh === 'function' && typeof g.mount === 'function'));
+// the room shows a picture rather than a paragraph, so every game must bring one
+assert(Games.all().every(g => typeof g.art === 'string' && /^<svg/.test(g.art)), 'every game has its own little picture');
+assert(/<svg/.test(game.art) && /viewBox/.test(game.art), 'the picture is a responsive inline SVG');
+assert(!/script|onload|href=/i.test(game.art), 'and it carries no script or link');
 assert.strictEqual(Games.byId('nope'), null);
 
 // state is saved per game, in JSON, under the game's own key

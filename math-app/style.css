@@ -165,9 +165,24 @@ button.mapbtn{width:52px;padding:0;background:var(--parch);box-shadow:0 5px 0 va
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.96);opacity:0}}}
 /* ---- la salle de jeux ---------------------------------------------------- */
 .room{max-width:640px}
-.gm-list{display:flex;flex-direction:column;gap:14px;margin:10px 0 16px;width:100%}
-.gm-card{background:#fff6dc;border:3px solid var(--wood);border-radius:10px 26px 10px 26px;
-  padding:14px 16px;box-shadow:0 6px 0 var(--sandsh);text-align:left}
+/* the room: a grid of tiles, each game showing its own little picture */
+.gm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:10px 0 16px;width:100%}
+.gm-tile{background:#fff6dc;border:3px solid var(--wood);border-radius:12px 24px 12px 24px;
+  padding:8px 8px 10px;box-shadow:0 5px 0 var(--sandsh);display:flex;flex-direction:column;gap:6px;
+  align-items:stretch;text-align:center}
+.gm-tile.short{opacity:.62}
+.gm-tile.paused{border-color:#2fb36a;background:#eefbf0}
+.gm-pic{position:relative;display:block}
+.gm-pic svg{display:block;width:100%;height:auto;border-radius:10px;background:#18a3b5}
+.gm-pic b{position:absolute;left:6px;right:6px;bottom:5px;font:400 15px Chewy,cursive;color:#fff;
+  text-shadow:0 2px 0 rgba(61,36,16,.55);line-height:1.1;pointer-events:none}
+.gm-pic .gm-price{position:absolute;top:4px;right:4px;font:400 15px Chewy,cursive;color:#3d2410;
+  background:#ffd23f;border:2px solid var(--wood);border-radius:999px;padding:0 8px}
+.gm-flag{position:absolute;top:4px;left:4px;font-size:11px;font-weight:800;color:#0d5c33;background:#b9f0c6;
+  border:2px solid #2fb36a;border-radius:999px;padding:1px 7px}
+.gm-sub{font-size:12px;font-weight:800;color:var(--wood2);line-height:1.25}
+.gm-tile .row{margin:0;justify-content:center;flex-wrap:wrap;gap:6px}
+.gm-tile .row button{min-height:38px;font-size:15px;padding:0 12px}
 .gm-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .gm-head b{font:400 24px Chewy,cursive;color:var(--ink)}
 .gm-price{font:400 20px Chewy,cursive;color:var(--wood2);background:#ffd23f;border:2px solid var(--wood);
