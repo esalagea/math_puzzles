@@ -14,7 +14,7 @@ The thresholds (3/5 points, 3 questions and 2 correct for the belt, ±4 for a de
 
 **Stars and the games room.** A puzzle is worth **1, 2 or 3 stars by its own difficulty** (the same scale as its tier on islands 1–2; islands 3–7 pay a flat 2 until they are sorted). A first solve pays the full value — a hint or a slow answer costs nothing, and a replay of the same puzzle pays nothing. The balance carries over from earlier versions and is **never reset**: if the room feels too generous, game prices go up, never the earnings.
 
-On the home screen, "La salle de jeux" lists the games. **Each game declares its own price and its own definition of a round**; paying the price buys exactly one round, charged when it starts. Leaving a round pauses it — clock included — and the room offers to resume it. Each game saves its own state on the device as one versioned JSON blob, and the record survives even if the round is abandoned. A game can never pay or spend stars: only the room spends, and only at the start of a round.
+On the home screen, "La salle de jeux" lists the games. **Each game declares its own price and its own definition of a round**; paying the price buys exactly one round, charged when it starts. **A round is not resumed**: leaving ends it, and the record keeps the score reached so far. Each game saves its own state on the device as one versioned JSON blob (the record and anything else it wants to remember between visits). A game can never pay or spend stars: only the room spends, and only at the start of a round.
 
 **The decisions behind all this are written down in `docs/decisions.md`.** Read it before touching the economy or adding a game.
 

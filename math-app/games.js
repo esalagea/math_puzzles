@@ -15,8 +15,11 @@
  * The api handed to mount():
  *   api.state        the game's own state (already loaded, already fresh if needed)
  *   api.save()       persist it now
- *   api.finish(text) the round is over: reports a result line, drops the paused round
- *   api.leave()      back to the games room (the round stays paused if it was running)
+ *   api.finish(text) the round is over: reports a result line
+ *
+ * A round is never resumed (docs/decisions.md, section 4): a game keeps its round state in
+ * memory, saves only what it wants to remember between visits (in `progress`), and quitting
+ * ends the round. The envelope still has a `paused` slot, unused for now.
  *
  * A game may never touch the star balance. Only the room pays, and only when a round
  * starts. That is the rule that keeps the currency honest.

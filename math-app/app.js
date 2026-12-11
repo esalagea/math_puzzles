@@ -459,34 +459,25 @@
     const list = el('div', 'gm-grid');
     for (const g of Games.all()) {
       const saved = Games.loadGame(g, store);
-      const paused = !!saved.blob.paused;
+      // A round left behind is dropped: one round is paid for, played, finished. No resume.
+      if (saved.blob.paused) { saved.blob.paused = null; saved.save(); }
       const affordable = state.stars >= g.price;
-      const card = el('div', 'gm-tile' + (paused ? ' paused' : '') + (affordable || paused ? '' : ' short'));
+      const card = el('div', 'gm-tile' + (affordable ? '' : ' short'));
 
       const pic = el('div', 'gm-pic');
-      pic.innerHTML = g.art || '';                 // each game brings its own small SVG
-      const name = el('b', null, g.name);
-      pic.append(name, el('span', 'gm-price', '★ ' + g.price));
-      if (paused) pic.append(el('span', 'gm-flag', 'manche en cours'));
+      pic.innerHTML = g.art || '';                        // each game brings its own small SVG
+      pic.append(el('b', null, g.name), el('span', 'gm-price', '★ ' + g.price));
       card.append(pic);
 
       const row = el('div', 'row');
-      if (paused) {
-        // a round already paid for: resume it, or let it go on purpose
-        row.append(btn('Reprendre', '', () => openGame(g, true)));
-        row.append(btn('Abandonner', 'link', () => {
-          saved.blob.paused = null; saved.save(); gamesRoom();
-        }));
-      } else {
-        const b = btn('Jouer · ' + g.price + ' ★', '', () => confirmThenPlay(g));
-        b.disabled = !affordable;
-        row.append(b);
-      }
+      const b = btn('Jouer · ' + g.price + ' ★', '', () => confirmThenPlay(g));
+      b.disabled = !affordable;
+      row.append(b);
       card.append(row);
 
       const sub = [];
       if (saved.blob.progress && saved.blob.progress.best) sub.push('record ' + saved.blob.progress.best);
-      if (!affordable && !paused) sub.push('il te manque ' + (g.price - state.stars) + ' ★');
+      if (!affordable) sub.push('il te manque ' + (g.price - state.stars) + ' ★');
       card.append(el('span', 'gm-sub', sub.length ? sub.join(' · ') : g.roundText));
       list.append(card);
     }
@@ -499,7 +490,7 @@
         btn('Non', 'alt', gamesRoom));
     });
     resetRow.append(wipe);
-    page.append(list, el('p', 'tag', 'Une manche commencée et quittée t’attend ici : tu la reprends où tu l’avais laissée.'),
+    page.append(list, el('p', 'tag', 'Une manche, c’est une manche : quittée en route, elle est terminée.'),
       resetRow);
     app.append(page);
   }
@@ -527,13 +518,15 @@
     const saved = Games.loadGame(g, store);
     saved.blob.paused = null;                          // a paid round always starts fresh
     saved.save(); persist(); badge();
-    openGame(g, false);
+    openGame(g);
   }
 
-  function openGame(g, resuming) {
+  function openGame(g) {
     stopReading(); inRoom = false;
     cur = null; badge(); app.replaceChildren();
     const saved = Games.loadGame(g, store);
+    saved.blob.paused = null;                          // a round is always paid for, never resumed
+    saved.save();
     const page = el('section', 'page pop room gm-play');
     page.append(el('p', 'tag', 'La salle de jeux · ' + g.name), el('p', 'gm-round', g.roundText));
     const host = el('div', 'gm-host');
@@ -564,8 +557,8 @@
       leave
     });
 
-    // Leaving keeps the round: it comes back as "reprendre ma manche" in the room.
-    tools.append(btn('Quitter (manche gardée)', 'alt', leave), btn('Accueil', 'link', home));
+    // Leaving ends the round: it was paid for, it is not carried over.
+    tools.append(btn('Quitter la manche', 'alt', leave), btn('Accueil', 'link', home));
   }
 
   function progress() {

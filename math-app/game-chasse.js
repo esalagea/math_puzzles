@@ -3,9 +3,9 @@
  * A number appears in the middle; tap it before the time runs out. One round is
  * 60 seconds, the price is declared here and nowhere else.
  *
- * What a round is: one minute, as many finds as possible. The clock freezes when the
- * child leaves and resumes where it was (docs/decisions.md, section 4), so the round
- * they paid for is never lost.
+ * What a round is: one minute, as many finds as possible. Leaving ends the round —
+ * there is no resume (docs/decisions.md, section 4) — but the record keeps what was
+ * scored, so leaving does not wipe the best score.
  */
 (function (root) {
   const Games = (typeof module !== 'undefined' && module.exports) ? require('./games.js') : root.Games;
@@ -39,8 +39,9 @@
 
   function mount(host, api) {
     const blob = api.blob;
-    if (!blob.paused) blob.paused = freshRound();      // the room already charged for it
-    const round = blob.paused;
+    // The room has already charged for this round. Walking away ends it (no resume),
+    // so the round lives only in memory: nothing to restore, nothing to clean up.
+    const round = freshRound();
 
     const el = (tag, cls, text) => {
       const n = document.createElement(tag);
@@ -113,19 +114,16 @@
       newTarget(); paint(); api.save();
     }));
 
-    // Leaving: freeze the clock right now so the pause is exact, and save it.
-    const pause = () => {
-      if (running) { round.left -= Date.now() - tick.last; if (round.left < 0) round.left = 0; }
-      stopClock(); api.save();
-    };
+    // Leaving stops the round for good: the clock is simply stopped, nothing is kept.
+    const stop = () => { stopClock(); api.save(); };
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) pause(); else startClock();
+      if (document.hidden) stopClock(); else startClock();
     });
-    host.addEventListener('gm-leave', pause);
+    host.addEventListener('gm-leave', stop);
 
     paint();
     startClock();
-    return { pause };
+    return { stop };
   }
 
   Games.register({

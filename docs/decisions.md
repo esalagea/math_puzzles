@@ -83,14 +83,21 @@ score; it can never credit or debit stars itself.
 
 ## 4. What happens when a child leaves a round
 
-**A round is paused, not abandoned.** Leaving a round freezes it — including a running
-clock — and the games room offers "reprendre ta manche" when the child comes back. The
-star is already spent, so resuming it is fair, and a child called away mid-round does not
-lose the round.
+**A round is paid for, played, and finished. There is no resume.**
 
-This is why the round's own state has to be saved, not just the game's progress.
+Leaving a round ends it: the stars were spent at the start, the score up to that point
+stays in the record, and the room offers no "reprendre" — a new round means paying
+again. The button says so plainly ("Quitter la manche"), and the room says so too
+("une manche, c'est une manche : quittée en route, elle est terminée").
 
----
+Why the simpler rule: a half-played round sitting in storage needs a resume button, a
+"manche en cours" marker, an abandon button, and a decision about whose clock is running.
+That is a lot of interface for something a child meets rarely, and it was the one part of
+the room nobody could find. If pauses are ever wanted, they come back as a deliberate
+feature with their own screen, not as a hidden stored round.
+
+**Progress is still saved** — the record, the levels cleared, everything a game wants to
+remember between visits. Only the round in progress is not.
 
 ## 5. Saved game state
 
@@ -104,8 +111,9 @@ own business.
   or discard an old blob rather than crash on it.
 - Two kinds of state live inside the blob, and both are named explicitly:
   - **progress** — best score, levels cleared, streak: permanent, belongs to the game;
-  - **paused round** — remaining time, the board as it was: temporary, dropped when played
-    to the end or abandoned from the games room.
+  - the round in progress is **not** saved (section 4): its state lives in memory for the
+    duration of the round and disappears with it. The envelope keeps a `paused` slot for a
+    future deliberate pause feature, but nothing writes to it and no screen reads it.
 - Each game has its own "recommencer" that clears its own blob and nothing else.
 
 Ruled out: a shared cross-game save file, game state stored inside the app's main progress
@@ -153,6 +161,7 @@ puzzle figures. A card of French prose is a card for the parent, not for the chi
 - Sorting islands 3 to 7 into 1/2/3 (they currently all pay 2).
 - Whether to add more games, and whether a long game should cost more than a short one
   (it can: a game sets its own price).
+- Whether a round should ever be pausable. Not now (section 4).
 - Whether the arcade needs a time cap or a parent switch. Not built.
 - Whether the notebook should show stars spent as well as earned. Not built.
 - The first game's price (3 stars) and round length (60 seconds): first guesses, to be
@@ -169,3 +178,4 @@ puzzle figures. A card of French prose is a card for the parent, not for the chi
 5. **The balance is never reset, and earning values never move to fix a pricing problem.**
 6. **Game state is saved per game, in JSON, versioned, and never inside the main progress
    object.**
+7. **A round is never resumed.** Paying buys one round, played now; leaving ends it.

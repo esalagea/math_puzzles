@@ -633,7 +633,14 @@ assert(Games.storageKey(game.id) !== Games.storageKey('autre'));
 assert.deepStrictEqual(JSON.parse(store1.getItem(Games.storageKey(game.id))), { v: Games.ENVELOPE_V, progress: { v: 1, best: 7 }, paused: { left: 41000, score: 4 } });
 const again = Games.loadGame(game, store1);
 assert.strictEqual(again.blob.progress.best, 7, 'progress survives a reload');
-assert.strictEqual(again.blob.paused.left, 41000, 'a paused round survives a reload');
+assert.strictEqual(again.blob.paused.left, 41000, 'the envelope still round-trips a paused slot (unused today)');
+// ...but nothing in the app resurrects it: no resume button, no resume text
+const appSrc = require('fs').readFileSync(require('path').join(__dirname, '../app.js'), 'utf8');
+assert(!/Reprendre/.test(appSrc), 'no resume button anywhere');
+assert(!/reprends où tu l/.test(appSrc), 'and no promise of a resume');
+const gameSrc = require('fs').readFileSync(require('path').join(__dirname, '../game-chasse.js'), 'utf8');
+assert(!/blob\.paused\s*=\s*freshRound/.test(gameSrc), 'a game never stores a round to resume');
+assert(/freshRound\(\)/.test(gameSrc), 'the round lives in memory');
 
 // a save from an unknown envelope version, or a broken one, is treated as absent
 store1.setItem(Games.storageKey(game.id), JSON.stringify({ v: 99, progress: { best: 5 } }));
