@@ -3,7 +3,7 @@ const E = require('../engine.js');
 const P = require('../problems.json');
 
 // Data checks
-assert.strictEqual(P.length, 123);
+assert.strictEqual(P.length, 243);
 const ids = new Set();
 for (const p of P) {
   for (const k of ['id', 'level', 'theme', 'titre', 'enonce', 'type', 'reponse', 'indice', 'explication']) assert(k in p, p.id + ' missing ' + k);
@@ -14,6 +14,61 @@ for (const p of P) {
 }
 for (let l = 1; l <= 7; l++) assert.ok(P.filter(p => p.level === l).length > 0); // levels 1-7
 
+// --- Third batch: 20 new puzzles on each of islands 1..6 (island 7 untouched) ---
+const newIds = ['cp-compte7','cp-pair12','cp-plus5','cp-ordre','cp-dizaines2','cp-argent2','cp-heure6',
+  'cp-formes4','cp-temps2','cp-suite10','cp-moitie8','cp-compte9','cp-cote3','cp-plus20','cp-heure9',
+  'cp-plus-moins','cp-trois-cotes','cp-compte11','cp-pair-impair2','cp-plus1',
+  'ce1-suites3','ce1-moitie2','ce1-double2','ce1-soustraction2','ce1-perimetre2','ce1-aire','ce1-temps3',
+  'ce1-fraction2','ce1-lettres2','ce1-heure2','ce1-ordre2','ce1-dizaines3','ce1-argent2','ce1-paires2',
+  'ce1-cube2','ce1-aretes','ce1-somme2','ce1-suite2','ce1-tiers','ce1-cent',
+  'ce2-mult2','ce2-div2','ce2-perimetre3','ce2-aire2','ce2-moyenne2','ce2-duree2','ce2-fraction3',
+  'ce2-comparer','ce2-symetrie','ce2-angle2','ce2-chiffres3','ce2-table2','ce2-nombres-dec','ce2-suite3',
+  'ce2-carre-parfait','ce2-heure3','ce2-arrondi','ce2-moitie3','ce2-quart','ce2-multiple10',
+  'cm1-decimale','cm1-pourcent','cm1-aire3','cm1-mult3','cm1-pgcd','cm1-fraction-add','cm1-perimetre-circle',
+  'cm1-puissance','cm1-duree3','cm1-moyenne3','cm1-chiffres4','cm1-geometrie2','cm1-angles2','cm1-decimales2',
+  'cm1-temps4','cm1-suite4','cm1-ligne','cm1-tableau','cm1-multiple','cm1-aire4',
+  'cm2-proportion','cm2-vitesse','cm2-pourcent2','cm2-fraction-de','cm2-pgcd2','cm2-aire-composee',
+  'cm2-volume','cm2-suite5','cm2-moyenne4','cm2-heure4','cm2-divisibilite','cm2-fraction-compare',
+  'cm2-decimal-mult','cm2-temps5','cm2-percent3','cm2-geometrie3','cm2-probleme','cm2-fraction-simplifie',
+  'cm2-angles2','cm2-echelle',
+  's6-negatifs','s6-puissance2','s6-racine','s6-proportion2','s6-fraction2','s6-percent4','s6-angle2',
+  's6-triangle-isocele','s6-volume2','s6-fraction-add2','s6-rapport','s6-suite6','s6-heure5','s6-moyenne5',
+  's6-duree4','s6-aires','s6-priorites','s6-negatif-produit','s6-statistiques','s6-addition-fractions-denoms'];
+assert.strictEqual(newIds.length, 120);
+for (const id of newIds) {
+  const p = P.find(x => x.id === id);
+  assert.ok(p, 'missing ' + id);
+  assert.ok(p.figure && p.figure.startsWith('<svg'), id + ' needs a figure');
+  assert.ok(/width='\d+'/.test(p.figure), id + ' figure needs an integer width');
+  if (p.type === 'entier') assert.ok(Number.isInteger(p.reponse), id);
+  else assert.ok(p.choix.includes(p.reponse), id);
+}
+// 20 per island, islands 1..6
+for (let l = 1; l <= 6; l++) {
+  const mine = newIds.map(id => P.find(p => p.id === id)).filter(p => p.level === l);
+  assert.strictEqual(mine.length, 20, 'island ' + l + ' got ' + mine.length + ' new puzzles');
+}
+assert.strictEqual(P.filter(p => p.level === 7).length, 27, 'island 7 untouched');
+const g = id => P.find(p => p.id === id).reponse;
+// a sample recomputed from first principles
+assert.strictEqual(g('cp-compte7'), 3 * 4);
+assert.strictEqual(g('cp-temps2'), 24);
+assert.strictEqual(g('ce1-soustraction2'), 52 - 27);
+assert.strictEqual(g('ce1-aretes'), 12);
+assert.strictEqual(g('ce2-table2'), 10);                       // 5 choose 2
+assert.strictEqual(g('ce2-suite3'), 1 + 1 + 2 + 3 + 4 + 5);
+assert.strictEqual(g('cm1-pgcd'), 6);
+assert.strictEqual(g('cm1-duree3'), (11*60+15) - (8*60+45));
+assert.strictEqual(g('cm2-aire-composee'), 6*6 + 6*3);
+assert.strictEqual(g('cm2-temps5'), 3 * 3600);
+assert.strictEqual(g('s6-puissance2'), 2 ** 5);
+assert.strictEqual(g('s6-moyenne5'), 5 * 13 - 4 * 12);
+assert.strictEqual(g('s6-negatif-produit'), (-3) * (-4));
+assert.strictEqual(g('s6-addition-fractions-denoms'), '3/4');
+// one canonical spelling for each theme (the map groups by it)
+const themes = new Set(P.map(p => p.theme));
+for (const t of themes) assert.ok(['nombres','logique','géométrie','dénombrement'].includes(t), 'theme ' + t);
+
 // --- Map marks: the three dot states on "Ma carte" ---
 assert.strictEqual(E.mark({ history: {} }, 'n1-billes'), 'new');
 assert.strictEqual(E.mark({ history: { 'n1-billes': { solved: false } } }, 'n1-billes'), 'missed');
@@ -23,9 +78,9 @@ assert.strictEqual(E.mark({ history: { x: { solved: true, tries: 3 } } }, 'x'), 
 
 // --- Island 1 (CP): 20 visual puzzles added. Short text, always a drawing. ---
 const cp = P.filter(p => p.level === 1);
-assert.strictEqual(cp.length, 47, 'island 1 has 47 puzzles');
+assert.strictEqual(cp.length, 67, 'island 1 has 67 puzzles');
 const visual = P.filter(p => p.id.startsWith('cp-'));
-assert.strictEqual(visual.length, 40, '40 new CP puzzles');
+assert.strictEqual(visual.length, 60, '60 cp-* puzzles');
 for (const p of visual) {
   assert.ok(p.figure && p.figure.startsWith('<svg'), p.id + ' needs a figure');
   assert.ok(p.enonce.length <= 60, p.id + ' statement too long: ' + p.enonce.length);

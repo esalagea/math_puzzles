@@ -1,6 +1,6 @@
 # Défis maths: what is built so far
 
-A French math-puzzle app for children, shaped as a treasure hunt across 7 islands (CP to “5e et +”). It adapts to the player: it stays on easy puzzles until the player wins cleanly three times in a row, and steps back after three misses. It is a working web prototype with 123 puzzles, meant to become an Android app later.
+A French math-puzzle app for children, shaped as a treasure hunt across 7 islands (CP to “5e et +”). It adapts to the player: it stays on easy puzzles until the player wins cleanly three times in a row, and steps back after three misses. It is a working web prototype with 243 puzzles, meant to become an Android app later.
 
 Status as of 11 December 2026. Written as a handover brief, so another assistant can discuss next steps. Built for home use by a parent and an 11-year-old co-designer (Emma), who sets most product requirements.
 
@@ -26,7 +26,7 @@ Chosen by Emma from 4 mock-ups. Sea teal ground, parchment cards, wood-brown ink
 
 ### Choosing a puzzle yourself: “Ma carte”
 
-The map (header icon, and a “Ma carte” button on Home) shows the archipelago strip and then **one numbered dot per puzzle of the current island**. Dots are green when found, gold when seen but not solved, dashed when not seen yet. Hovering or focusing a dot shows its title and theme; clicking it closes the map and plays that puzzle directly, so the engine's choice is skipped (but results still count normally). On a touch screen the first tap reveals the name, a second opens it. Escape closes, ← and → walk the dots. `Engine.mark(state, id)` returns `new` / `missed` / `solved` for a dot.
+The map (header icon, and a “Ma carte” button on Home) has **large ‹ / › arrows to change island** (with “île 3 / 7”), a tappable archipelago strip, a sideways swipe on touch, and then **one numbered dot per puzzle of the current island, grouped by theme**. Dots are green when found, gold when seen but not solved, dashed when not seen yet. Hovering or focusing a dot shows its title and theme; clicking it closes the map and plays that puzzle directly, so the engine's choice is skipped (but results still count normally). On a touch screen the first tap reveals the name, a second opens it. Escape closes, ← and → walk the dots. `Engine.mark(state, id)` returns `new` / `missed` / `solved` for a dot.
 
 ## 2. How a player moves between islands
 
@@ -54,12 +54,12 @@ From the current island only: first puzzles never seen, then puzzles seen but ne
 
 | Island | Name | Year | Puzzles | From FFJM | Typical time | Clean if under | Max stars |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Mousse | CP | 47 | 0 | 60 s | 120 s | 3 |
-| 2 | Explorateur | CE1 | 9 | 1 | 75 s | 150 s | 6 |
-| 3 | Capitaine | CE2 | 9 | 2 | 90 s | 180 s | 9 |
-| 4 | Corsaire | CM1 | 10 | 2 | 120 s | 240 s | 12 |
-| 5 | Légende | CM2 | 11 | 1 | 150 s | 300 s | 15 |
-| 6 | Amiral | 6e | 10 | 1 | 180 s | 360 s | 18 |
+| 1 | Mousse | CP | 67 | 0 | 60 s | 120 s | 3 |
+| 2 | Explorateur | CE1 | 29 | 1 | 75 s | 150 s | 6 |
+| 3 | Capitaine | CE2 | 29 | 2 | 90 s | 180 s | 9 |
+| 4 | Corsaire | CM1 | 30 | 2 | 120 s | 240 s | 12 |
+| 5 | Légende | CM2 | 31 | 1 | 150 s | 300 s | 15 |
+| 6 | Amiral | 6e | 30 | 1 | 180 s | 360 s | 18 |
 | 7 | Roi des mers | 5e et + | 27 | 6 | 240 s | 480 s | 21 |
 
 ## 3. Stars
@@ -113,7 +113,7 @@ Picked by Emma from 4 map proposals. Islands zigzag from 1 at the bottom to 7 at
 | `engine.js` | Pure logic with no DOM; runs in the browser (`window.Engine`) or Node. Constants `MAX_LEVEL = 7`, `NEED = 3`, `DROP_AFTER = 3`, `TYPICAL_MS`. Functions `fresh, load, save, reset, step, settle, pick, check, starsFor, autoHint, record, stats`. |
 | `app.js` | All screens, the keypad, the SVG map and meter, confetti and pirate, storage with an in-memory fallback. Fetches `problems.json` at start. |
 | `style.css` | The treasure theme, a single light palette. |
-| `problems.json` | 123 puzzles, one JSON record per line. |
+| `problems.json` | 243 puzzles, one JSON record per line. |
 
 ### Puzzle record
 
@@ -156,7 +156,7 @@ Original puzzles From the FFJM 2025 semi-final
 - **Left out from that paper:** Équi-cercles, Sudoku-gommettes and Carré de carrés (they need grid input), Carré et trapèzes (decimal answer 9,62), and Les boîtes à nombres (not yet verified).
 - **Copyright:** the FFJM texts are fine for home use, but would need FFJM's permission, or removal, before any public release.
 - Puzzles were reassigned to school years by judgement.
-- **40 CP puzzles were added in two batches** (ids `cp-*`, island 1 now has 47, by far the largest island). Each one is a drawing first and a sentence second: number tiles and sequences, a number line, tens-and-units rods, dice, a pan balance, a ten-frame, crossed-out counters, euro notes and coins, a clock face, a polygon with marked vertices, a tiled garden, an album of stamps. Statements and hints are one line each (60 characters at most); every puzzle keeps a short worked explanation.
+- **160 puzzles were added in three batches**: 40 CP visual puzzles, then 20 more on each of islands 1 to 6 (ids `cp-`, `ce1-`, `ce2-`, `cm1-`, `cm2-`, `s6-`). Island 1 now has 67. Island 7 was deliberately left alone. Each one is a drawing first and a sentence second: number tiles and sequences, a number line, tens-and-units rods, dice, a pan balance, a ten-frame, crossed-out counters, euro notes and coins, a clock face, a polygon with marked vertices, a tiled garden, an album of stamps. Statements and hints are one line each (60 characters at most); every puzzle keeps a short worked explanation.
 - Every figure is hand-written SVG in the `figure` field, sized to fit a phone card (declared width ≤ 400 px, so it scales down instead of being cropped).
 
 ## 7. Full puzzle list
