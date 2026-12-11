@@ -56,44 +56,52 @@
 
   // Island map in the fog: visited islands and the next one are visible, the rest hide in clouds.
   // Islands zigzag from the bottom (1) to the top, 96 units apart.
-  const XS = [null, 80, 240, 310, 170, 75, 200, 290];
-  const MAP_H = 90 + 96 * (E.MAX_LEVEL - 1) + 50;
-  const isleXY = i => [XS[i], 90 + 96 * (E.MAX_LEVEL - i)];
+  // The archipelago: one horizontal chain of 7 islands, so the whole map fits on a phone
+  // with no scrolling. Island 1 is on the left (CP) and the chest is on the right (5e et +).
+  const STEP = 56, PADX = 40, MAP_H = 116;
+  const isleX = i => PADX + (i - 1) * STEP;
+  const isleXY = i => [isleX(i), 58];
   function islandMap(shownLevel, revealAll) {
     const L = shownLevel || state.level, shown = revealAll ? E.MAX_LEVEL : Math.min(L + 1, E.MAX_LEVEL);
     const hidden = E.MAX_LEVEL - shown;
-    let s = '<svg class="islands" viewBox="0 0 384 ' + MAP_H + '" role="img" aria-label="Carte : île ' + L + ' sur ' + E.MAX_LEVEL +
+    let s = '<svg class="islands" viewBox="0 0 ' + (PADX * 2 + STEP * (E.MAX_LEVEL - 1)) + ' ' + MAP_H +
+      '" role="img" aria-label="Carte des 7 îles : île ' + L + ' sur ' + E.MAX_LEVEL +
       (hidden ? ', ' + plural(hidden, 'île') + ' encore dans la brume' : '') + '">';
-    for (let i = 1; i < shown; i++) {
-      const [x1, y1] = isleXY(i), [x2, y2] = isleXY(i + 1);
-      s += '<path d="M' + x1 + ' ' + y1 + 'C' + x1 + ' ' + (y1 - 48) + ' ' + x2 + ' ' + (y2 + 48) + ' ' + x2 + ' ' + y2 +
-        '" fill="none" stroke="' + (i < L ? '#ffd23f' : '#fff6dc') + '" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/>';
-    }
+
+    // the dotted path from island 1 to the chest
+    const lastX = isleX(E.MAX_LEVEL) + 16;
+    s += '<path d="M' + isleX(1) + ' 58H' + lastX + '" fill="none" stroke="#0e7f8f" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>';
+
     for (let i = 1; i <= E.MAX_LEVEL; i++) {
-      const [x, y] = isleXY(i);
-      if (i > shown) {   // in the clouds
-        s += '<g fill="#eef6f7"><ellipse cx="' + (x - 22) + '" cy="' + (y + 4) + '" rx="40" ry="22"/><ellipse cx="' + (x + 18) +
-          '" cy="' + (y - 4) + '" rx="42" ry="26"/><ellipse cx="' + (x - 2) + '" cy="' + (y - 14) + '" rx="30" ry="22"/></g>' +
-          '<text x="' + x + '" y="' + (y + 10) + '" text-anchor="middle" font-family="Chewy,cursive" font-size="32" fill="#6b7f86">?</text>';
+      const x = isleX(i), y = 58;
+      if (i > shown) {   // still in the clouds
+        s += '<g><ellipse cx="' + x + '" cy="' + (y + 2) + '" rx="21" ry="13" fill="#eef6f7"/>' +
+          '<ellipse cx="' + (x + 8) + '" cy="' + (y - 6) + '" rx="16" ry="11" fill="#eef6f7"/></g>' +
+          '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-family="Chewy,cursive" font-size="15" fill="#6b7f86">?</text>';
         continue;
       }
-      const next = i > L && !revealAll, cur = i === L, op = next ? ' opacity=".6"' : '';
-      s += '<g data-isle="' + i + '" transform="translate(' + x + ' ' + y + ')"><ellipse rx="46" ry="25" fill="#f6e3b4"' + op +
-        (cur ? ' stroke="#ffd23f" stroke-width="4"' : '') + '/><ellipse cy="-6" rx="29" ry="13" fill="' + (next ? '#8fd19e' : '#2fb36a') + '"' + op + '/>';
-      if (i < L) s += '<path d="M10 -14V-46" stroke="#7a4a1c" stroke-width="3"/><path d="M10 -46L32 -39 10 -32Z" fill="#2fb36a"/>';
-      if (i === E.MAX_LEVEL) s += '<rect x="-15" y="-32" width="30" height="20" rx="3" fill="' + (cur ? '#ffd23f' : '#d9b54a') +
-        '" stroke="#7a4a1c" stroke-width="2.5"/><path d="M-15 -25H15" stroke="#7a4a1c" stroke-width="2.5"/>';
-      if (next) s += '<ellipse cx="-24" cy="-16" rx="30" ry="14" fill="#eef6f7" opacity=".85"/><ellipse cx="20" cy="8" rx="26" ry="11" fill="#eef6f7" opacity=".75"/>';
-      const lab = i + ' · ' + GRADES[i], w = 16 + 8 * lab.length, cx = x - 30;   // label pill: number and school year
-      s += '</g><rect x="' + (cx - w / 2) + '" y="' + (y + 10) + '" width="' + w + '" height="24" rx="12" fill="' + (cur ? '#ffd23f' : '#fff6dc') + '"/>' +
-        '<text x="' + cx + '" y="' + (y + 28) + '" text-anchor="middle" font-family="Chewy,cursive" font-size="16" fill="#3d2410">' + lab + '</text>';
+      const next = i > L && !revealAll, cur = i === L, op = next ? ' opacity=".55"' : '';
+      const isle = '<ellipse rx="23" ry="13" fill="#f6e3b4"' + op + (cur ? ' stroke="#ffd23f" stroke-width="3"' : '') + '/>' +
+        '<ellipse cy="-4" rx="14" ry="7" fill="' + (next ? '#8fd19e' : '#2fb36a') + '"' + op + '/>';
+      // the treasure chest marks the last island; the ship sits on the current one.
+      const chest = i === E.MAX_LEVEL
+        ? '<rect x="-8" y="-28" width="16" height="11" rx="2" fill="' + (cur ? '#ffd23f' : '#d9b54a') + '" stroke="#7a4a1c" stroke-width="1.6"/>' +
+          '<path d="M-8 -23H8" stroke="#7a4a1c" stroke-width="1.6"/>'
+        : '';
+      const ship = cur
+        ? '<g transform="translate(0 -30)"><path d="M-9 0H9L6 5H-6Z" fill="#7a4a1c"/><path d="M0 0V-12" stroke="#3d2410" stroke-width="2"/>' +
+          '<path d="M1 -12L8 -3H1Z" fill="#fff6dc"/></g>'
+        : '';
+      // tap target: a transparent circle larger than the drawing itself
+      s += '<g data-isle="' + i + '" class="isle-hit" role="button" tabindex="0" aria-label="Île ' + i + ' · ' + GRADES[i] + '">' +
+        '<circle cx="' + x + '" cy="' + y + '" r="24" fill="transparent"/>' +
+        '<g transform="translate(' + x + ' ' + y + ')">' + isle + chest + ship + '</g>' +
+        '</g>';
+      // the school year under each island ("5e+" keeps the row on one line)
+      const lab = i + ' · ' + (i === E.MAX_LEVEL ? '5e+' : GRADES[i]);
+      s += '<text x="' + x + '" y="' + (y + 30) + '" text-anchor="middle" font-family="Chewy,cursive" font-size="12" fill="' +
+        (cur ? '#ffd23f' : '#d9f4f7') + '">' + lab + '</text>';
     }
-    // The ship sits beside the current island, on the side with more room; the bubble floats above it.
-    const [x, y] = isleXY(L), sx = x <= 192 ? x + 70 : x - 72, bx = Math.min(Math.max(sx, 48), 336), by = y - 46;
-    s += '<g transform="translate(' + sx + ' ' + y + ')"><path d="M-22 0H22L14 12H-14Z" fill="#7a4a1c"/><path d="M0 0V-30" stroke="#3d2410" stroke-width="3"/>' +
-      '<path d="M2 -30L20 -8H2Z" fill="#fff6dc"/><path d="M-2 -26L-16 -8H-2Z" fill="#e2412f"/></g>' +
-      '<rect x="' + (bx - 44) + '" y="' + (by - 14) + '" width="88" height="28" rx="14" fill="#e2412f"/>' +
-      '<text x="' + bx + '" y="' + (by + 6) + '" text-anchor="middle" font-family="Chewy,cursive" font-size="16" fill="#fff">Tu es ici</text></svg>';
     return s;
   }
 
@@ -225,7 +233,6 @@
           lvl = target;
           ov.replaceChildren();
           paint();
-          ov.scrollTop = 0;
         });
         b.disabled = !target;
         b.setAttribute('aria-label', (dir < 0 ? 'Île précédente' : 'Île suivante') +
@@ -243,8 +250,8 @@
       ov.append(head);
 
       // The archipelago: tapping an island goes there, the current one is marked.
-      const strip = el('div', 'mf-scroll');
-      strip.innerHTML = islandMap(lvl, true);        // all islands visible: any of them can be tapped
+      const strip = el('div', 'mf-scroll');           // keeps the class for CSS, but never scrolls
+      strip.innerHTML = islandMap(lvl, true);         // every island drawn and tappable
       strip.querySelectorAll('[data-isle]').forEach(g => {
         const target = Number(g.getAttribute('data-isle'));
         g.classList.add('isle-hit');
@@ -252,13 +259,11 @@
         g.setAttribute('role', 'button');
         g.setAttribute('tabindex', '0');
         g.setAttribute('aria-label', 'Aller à l’île ' + target + ' · ' + GRADES[target]);
-        const go = () => { if (target !== lvl && goIsland(target)) { lvl = target; ov.replaceChildren(); paint(); ov.scrollTop = 0; } };
+        const go = () => { if (target !== lvl && goIsland(target)) { lvl = target; ov.replaceChildren(); paint(); } };
         g.addEventListener('click', go);
         g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
       });
       ov.append(strip);
-      const svg = strip.querySelector('.islands');
-      if (svg) strip.scrollTop = svg.clientHeight * isleXY(lvl)[1] / MAP_H - strip.clientHeight / 2;
 
       // The board of this island.
       const { board, setTip } = islandBoard(lvl, ov, shut, shutBack);
