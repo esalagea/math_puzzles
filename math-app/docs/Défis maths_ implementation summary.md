@@ -1,6 +1,6 @@
 # Défis maths: what is built so far
 
-A French math-puzzle app for children, shaped as a treasure hunt across 7 islands (CP to “5e et +”). It adapts to the player: it stays on easy puzzles until the player wins cleanly three times in a row, and steps back after three misses. It is a working web prototype with 243 puzzles, meant to become an Android app later.
+A French math-puzzle app for children, shaped as a treasure hunt across 7 islands (CP to “5e et +”). It adapts to the player: it stays on easy puzzles until the player wins cleanly three times in a row, and steps back after three misses. It is a working web prototype with 333 puzzles, meant to become an Android app later.
 
 Status as of 11 December 2026. Written as a handover brief, so another assistant can discuss next steps. Built for home use by a parent and an 11-year-old co-designer (Emma), who sets most product requirements.
 
@@ -54,13 +54,13 @@ From the current island only: first puzzles never seen, then puzzles seen but ne
 
 | Island | Name | Year | Puzzles | From FFJM | Typical time | Clean if under | Max stars |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Mousse | CP | 67 | 0 | 60 s | 120 s | 3 |
-| 2 | Explorateur | CE1 | 29 | 1 | 75 s | 150 s | 6 |
-| 3 | Capitaine | CE2 | 29 | 2 | 90 s | 180 s | 9 |
-| 4 | Corsaire | CM1 | 30 | 2 | 120 s | 240 s | 12 |
-| 5 | Légende | CM2 | 31 | 1 | 150 s | 300 s | 15 |
-| 6 | Amiral | 6e | 30 | 1 | 180 s | 360 s | 18 |
-| 7 | Roi des mers | 5e et + | 27 | 6 | 240 s | 480 s | 21 |
+| 1 | Mousse | CP | 69 | 0 | 60 s | 120 s | 3 |
+| 2 | Explorateur | CE1 | 34 | 1 | 75 s | 150 s | 6 |
+| 3 | Capitaine | CE2 | 42 | 2 | 90 s | 180 s | 9 |
+| 4 | Corsaire | CM1 | 41 | 2 | 120 s | 240 s | 12 |
+| 5 | Légende | CM2 | 41 | 1 | 150 s | 300 s | 15 |
+| 6 | Amiral | 6e | 45 | 1 | 180 s | 360 s | 18 |
+| 7 | Roi des mers | 5e et + | 61 | 6 | 240 s | 480 s | 21 |
 
 ## 3. Stars
 
@@ -116,7 +116,7 @@ Picked by Emma from 4 map proposals. Islands zigzag from 1 at the bottom to 7 at
 | `engine.js` | Pure logic with no DOM; runs in the browser (`window.Engine`) or Node. Constants `MAX_LEVEL = 7`, `NEED = 3`, `DROP_AFTER = 3`, `TYPICAL_MS`. Functions `fresh, load, save, reset, step, settle, pick, check, starsFor, autoHint, record, stats`. |
 | `app.js` | All screens, the keypad, the SVG map and meter, confetti and pirate, storage with an in-memory fallback. Fetches `problems.json` at start. |
 | `style.css` | The treasure theme, a single light palette. |
-| `problems.json` | 243 puzzles, one JSON record per line. |
+| `problems.json` | 333 puzzles, one JSON record per line. |
 
 ### Puzzle record
 
@@ -159,7 +159,8 @@ Original puzzles From the FFJM 2025 semi-final
 - **Left out from that paper:** Équi-cercles, Sudoku-gommettes and Carré de carrés (they need grid input), Carré et trapèzes (decimal answer 9,62), and Les boîtes à nombres (not yet verified).
 - **Copyright:** the FFJM texts are fine for home use, but would need FFJM's permission, or removal, before any public release.
 - Puzzles were reassigned to school years by judgement.
-- **160 puzzles were added in three batches**: 40 CP visual puzzles, then 20 more on each of islands 1 to 6 (ids `cp-`, `ce1-`, `ce2-`, `cm1-`, `cm2-`, `s6-`). Island 1 now has 67. Island 7 was deliberately left alone. Each one is a drawing first and a sentence second: number tiles and sequences, a number line, tens-and-units rods, dice, a pan balance, a ten-frame, crossed-out counters, euro notes and coins, a clock face, a polygon with marked vertices, a tiled garden, an album of stamps. Statements and hints are one line each (60 characters at most); every puzzle keeps a short worked explanation.
+- **160 puzzles were added in three batches**: 40 CP visual puzzles, then 20 more on each of islands 1 to 6 (ids `cp-`, `ce1-`, `ce2-`, `cm1-`, `cm2-`, `s6-`). Island 1 now has 69 (67 + 2 mental-math cards). Island 7 was deliberately left alone. Each one is a drawing first and a sentence second: number tiles and sequences, a number line, tens-and-units rods, dice, a pan balance, a ten-frame, crossed-out counters, euro notes and coins, a clock face, a polygon with marked vertices, a tiled garden, an album of stamps. Statements and hints are one line each (60 characters at most); every puzzle keeps a short worked explanation.
+- **90 new mental-calculation cards** (“calcul mental”, theme `mental_math`) built on the skill list of the *Ceintures de calcul mental 5e* booklet by Sébastien COGEZ (CC BY-NC-SA 3.0 FR): tables, ×10/100/1000 and ÷10/100/1000, 10-50 %, conversions (L, m, g, m²), +9/19/29 and +11/21/31, doubling/halving, integer division with quotient and remainder, divisors, ×5/25/50, ×9/19/29, ×11/12/21/22, clever multiplications, complements to the next ten, framing a fraction, equal fractions, comparing decimals and orders of magnitude. Most land on the last island (34 of the 90); the easy belts are spread over islands 1 to 6. The cards are not page scans: each one is one line of calculation plus a small hand-drawn figure (place-value tiles, number tiles, a bar of fractions, packs of dots, a fraction panel), so the booklet’s licence credit is a credit for the skills, not copied artwork.
 - Every figure is hand-written SVG in the `figure` field, sized to fit a phone card (declared width ≤ 400 px, so it scales down instead of being cropped).
 
 ## 7. Full puzzle list
@@ -171,10 +172,72 @@ Generated from `problems.json`. “(figure)” marks puzzles that come with a dr
 | 1 · CP | `n1-billes` Les billes | nombres | Léa a 7 billes. À la récré, elle en gagne 5, puis elle en perd 3. Combien de billes a-t-elle maintenant ? | 9 | number | original |
 | 1 · CP | `n1-taille` Qui est le plus petit ? | logique | Tom est plus grand que Zoé. Zoé est plus grande que Max. Qui est le plus petit des trois ? | Max | choice: Tom / Zoé / Max | original |
 | 1 · CP | `n1-carres` Les carrés cachés | géométrie | Combien de carrés vois-tu sur ce dessin ? Attention, il y en a de plusieurs tailles ! (figure) | 5 | number | original |
-| 1 · CP | `n1-suite5` La suite | nombres | Quel nombre vient ensuite ? 5, 10, 15, 20, … | 25 | number | original |
+| 1 · CP | `n1-suite5` La suite | nombres | Quel nombre vient ensuite ?  5, 10, 15, 20, … | 25 | number | original |
 | 1 · CP | `n1-pair` Le nombre pair | nombres | Lequel de ces nombres est pair ? | 18 | choice: 7 / 13 / 18 / 21 | original |
 | 1 · CP | `n1-formes` Ronds et carrés | géométrie | Sur ce dessin, il y a des ronds et des carrés. Combien de formes en tout ? (figure) | 7 | number | original |
 | 1 · CP | `n1-mystere` Le nombre caché | logique | Je pense à un nombre. Si j'ajoute 4, j'obtiens 10. À quel nombre est-ce que je pense ? | 6 | number | original |
+| 1 · CP | `cp-suite2` De deux en deux | nombres | Quel nombre dans la case ? (figure) | 19 | number | original |
+| 1 · CP | `cp-ligne` La ligne | nombres | Quel nombre se cache sur la ligne ? (figure) | 33 | number | original |
+| 1 · CP | `cp-entre` Entre les deux | nombres | Quel nombre se cache entre les deux ? (figure) | 29 | number | original |
+| 1 · CP | `cp-dizunit` Les crayons | nombres | Combien de crayons en tout ? (figure) | 47 | number | original |
+| 1 · CP | `cp-2chiffres` Le plus grand | nombres | Écris le plus grand nombre possible. (figure) | 83 | number | original |
+| 1 · CP | `cp-double` Le double | nombres | Quel est le double de 9 ? (figure) | 18 | number | original |
+| 1 · CP | `cp-moitie` La moitié | nombres | Partage en deux tas égaux. (figure) | 8 | number | original |
+| 1 · CP | `cp-plus10` Plus dix | nombres | Ajoute 10. Quel nombre trouves-tu ? (figure) | 56 | number | original |
+| 1 · CP | `cp-deuxdes` Les deux dés | nombres | Combien de points en tout ? (figure) | 9 | number | original |
+| 1 · CP | `cp-grand` Le plus grand nombre | logique | Quel est le plus grand ? (figure) | 81 | choice: 79 / 81 / 78 | original |
+| 1 · CP | `cp-balance` La balance | logique | La balance est en équilibre. Quel nombre manque ? (figure) | 2 | number | original |
+| 1 · CP | `cp-tenframe` Les cases vides | dénombrement | Combien de cases vides ? (figure) | 3 | number | original |
+| 1 · CP | `cp-moins` Les billes perdues | nombres | 4 billes sont barrées. Combien en reste-t-il ? (figure) | 11 | number | original |
+| 1 · CP | `cp-billets` La tirelire | nombres | Combien d’euros en tout ? (figure) | 32 | number | original |
+| 1 · CP | `cp-partage` Le partage | dénombrement | Partage les pièces entre les 3 sacs. Combien par sac ? (figure) | 4 | number | original |
+| 1 · CP | `cp-etoiles` Les étoiles | dénombrement | Combien d’étoiles ? (figure) | 12 | number | original |
+| 1 · CP | `cp-cotes` Les côtés | géométrie | Combien de côtés a cette figure ? (figure) | 6 | number | original |
+| 1 · CP | `cp-perimetre` Le tour du jardin | géométrie | Fais le tour du jardin. Combien de petits côtés ? (figure) | 16 | number | original |
+| 1 · CP | `cp-heure` Quelle heure ? | nombres | Quelle heure est-il ? (figure) | 4 h | choice: 3 h / 4 h / 5 h | original |
+| 1 · CP | `cp-paquets` L’album | dénombrement | 30 images, 10 par page. Combien de pages ? (figure) | 3 | number | original |
+| 1 · CP | `cp-desc` À l’envers | nombres | Quel nombre dans la case ? (figure) | 16 | number | original |
+| 1 · CP | `cp-trois` De trois en trois | nombres | Quel nombre dans la case ? (figure) | 15 | number | original |
+| 1 · CP | `cp-somme` Les deux groupes | nombres | Combien de points en tout ? (figure) | 13 | number | original |
+| 1 · CP | `cp-moins10` Moins dix | nombres | Enlève 10. Quel nombre trouves-tu ? (figure) | 35 | number | original |
+| 1 · CP | `cp-tours` Les deux tours | nombres | Quelle tour a le plus de cubes ? (figure) | La tour B | choice: La tour A / La tour B | original |
+| 1 · CP | `cp-double7` Le double de sept | nombres | Quel est le double de 7 ? (figure) | 14 | number | original |
+| 1 · CP | `cp-sixdizaines` Les paquets | nombres | 60 crayons, 10 par paquet. Combien de paquets ? (figure) | 6 | number | original |
+| 1 · CP | `cp-unite34` Dizaines et unités | nombres | Quel est le chiffre des unités de 34 ? (figure) | 4 | number | original |
+| 1 · CP | `cp-chaussettes` Les paires | dénombrement | Combien de chaussettes en tout ? (figure) | 8 | number | original |
+| 1 · CP | `cp-compte14` Les deux grilles | dénombrement | Combien de points en tout ? (figure) | 14 | number | original |
+| 1 · CP | `cp-rang` La troisième carte | logique | Quelle carte est la 3e en partant de la gauche ? (figure) | 7 | number | original |
+| 1 · CP | `cp-jour` Le jour d’après | logique | Quel jour vient juste après mardi ? (figure) | mercredi | choice: lundi / mercredi / jeudi | original |
+| 1 · CP | `cp-horloge8` Huit heures | nombres | Quelle heure est-il ? (figure) | 8 h | choice: 7 h / 8 h / 9 h | original |
+| 1 · CP | `cp-euros` Trois pièces | nombres | Combien d’euros en tout ? (figure) | 5 | number | original |
+| 1 · CP | `cp-regle` Le crayon | géométrie | Combien mesure le crayon ? (en cm) (figure) | 5 | number | original |
+| 1 · CP | `cp-sudoku` Chacun son tour | logique | Chaque nombre de 1 à 4, une seule fois. (figure) | 4 | number | original |
+| 1 · CP | `cp-motif` La suite de formes | logique | Quelle forme continue le dessin ? (figure) | rond | choice: triangle / carré / rond | original |
+| 1 · CP | `cp-triangles` Triangles en vrac | géométrie | Combien de triangles ? (figure) | 5 | number | original |
+| 1 · CP | `cp-quatre-cotes` Quatre côtés | géométrie | Quelle figure a 4 côtés ? (figure) | B | choice: A / B / C | original |
+| 1 · CP | `cp-impair` L’intrus | nombres | Quel nombre est impair ? (figure) | 15 | choice: 12 / 14 / 15 / 16 | original |
+| 1 · CP | `cp-compte7` Six et sept | dénombrement | Combien de fraises en tout ? (figure) | 12 | number | original |
+| 1 · CP | `cp-pair12` Un seul est pair | nombres | Quel nombre est pair ? (figure) | 12 | choice: 7 / 9 / 12 / 15 | original |
+| 1 · CP | `cp-plus5` Cinq de plus | nombres | Ajoute 5. Quel nombre trouves-tu ? (figure) | 28 | number | original |
+| 1 · CP | `cp-ordre` Du plus petit au plus grand | logique | Quel nombre vient en premier ? (figure) | 8 | choice: 8 / 14 / 17 | original |
+| 1 · CP | `cp-dizaines2` Combien de dizaines | nombres | Combien de paquets de 10 dans 60 ? (figure) | 6 | number | original |
+| 1 · CP | `cp-argent2` Le porte-monnaie | nombres | Combien d’euros en tout ? (figure) | 14 | number | original |
+| 1 · CP | `cp-heure6` Six heures | logique | Quelle heure est-il ? (figure) | 6 h | choice: 5 h / 6 h / 7 h | original |
+| 1 · CP | `cp-formes4` Les rectangles | géométrie | Combien de rectangles ? (figure) | 2 | number | original |
+| 1 · CP | `cp-temps2` Un jour entier | logique | Combien d’heures dans une journée ? (figure) | 24 | number | original |
+| 1 · CP | `cp-suite10` De dix en dix | nombres | Quel nombre dans la case ? (figure) | 50 | number | original |
+| 1 · CP | `cp-moitie8` La moitié de huit | nombres | Quelle est la moitié de 8 ? (figure) | 4 | number | original |
+| 1 · CP | `cp-compte9` Les fenêtres | dénombrement | Combien de fenêtres ? (figure) | 9 | number | original |
+| 1 · CP | `cp-cote3` La figure à trois côtés | géométrie | Combien de côtés a cette figure ? (figure) | 3 | number | original |
+| 1 · CP | `cp-plus20` Deux dizaines de plus | nombres | Ajoute 20. Quel nombre trouves-tu ? (figure) | 55 | number | original |
+| 1 · CP | `cp-heure9` Neuf heures | nombres | Quelle heure est-il ? (figure) | 9 h | choice: 8 h / 9 h / 10 h | original |
+| 1 · CP | `cp-plus-moins` Plus trois, moins un | nombres | Quel nombre dans la case ? (figure) | 14 | number | original |
+| 1 · CP | `cp-trois-cotes` Les angles | géométrie | Combien de coins a ce triangle ? (figure) | 3 | number | original |
+| 1 · CP | `cp-compte11` Presque douze | dénombrement | Combien de points ? (figure) | 10 | number | original |
+| 1 · CP | `cp-pair-impair2` Le pair et l’impair | nombres | Combien de nombres pairs ? (figure) | 2 | number | original |
+| 1 · CP | `cp-plus1` Juste après | nombres | Quel nombre vient juste après 39 ? (figure) | 40 | number | original |
+| 1 · CP | `mm-blanc-tables` La table de sept | mental_math | 7 × 8 = ? (figure) | 56 | number | Ceintures CM |
+| 1 · CP | `mm-blanc-tables2` Le facteur caché | mental_math | 6 × ? = 42 (figure) | 7 | number | Ceintures CM |
 | 2 · CE1 | `n1-pattes` Dans la cour | nombres | Dans la cour de la ferme, il y a 3 poules et 2 chats. Combien de pattes en tout ? | 14 | number | original |
 | 2 · CE1 | `n2-triangles` Les triangles | géométrie | Combien de triangles vois-tu sur ce dessin ? (figure) | 3 | number | original |
 | 2 · CE1 | `n2-chaussettes` Les chaussettes | logique | Dans un tiroir tout noir, il y a des chaussettes rouges et des chaussettes bleues, bien mélangées. Combien faut-il en prendre, au minimum, pour être sûr d'avoir deux chaussettes de la même couleur ? | 3 | number | original |
@@ -184,8 +247,33 @@ Generated from `problems.json`. “(figure)” marks puzzles that come with a dr
 | 2 · CE1 | `n2-cubes` L'escalier de cubes | géométrie | Combien de cubes faut-il pour construire cet escalier ? (figure) | 6 | number | original |
 | 2 · CE1 | `n3-animaux` Qui a le chien ? | logique | Anna, Ben et Chloé ont chacun un animal : un chat, un chien ou un poisson. Anna n'a pas le chien. Ben a le poisson. Qui a le chien ? | Chloé | choice: Anna / Ben / Chloé | original |
 | 2 · CE1 | `f25-evolution` Évolution | géométrie | Lucas fait une construction avec de petits cubes. À chaque étape, il ajoute un cube au bout de chacune des 5 branches, comme sur le dessin. Combien de petits cubes aura-t-il utilisés pour construire l'étape 4 ? (figure) | 21 | number | FFJM 2025 |
+| 2 · CE1 | `ce1-suites3` De quatre en quatre | nombres | Quel nombre vient ensuite ? (figure) | 20 | number | original |
+| 2 · CE1 | `ce1-moitie2` La moitié de 46 | nombres | Quelle est la moitié de 46 ? (figure) | 23 | number | original |
+| 2 · CE1 | `ce1-double2` Le double de 35 | nombres | Quel est le double de 35 ? (figure) | 70 | number | original |
+| 2 · CE1 | `ce1-soustraction2` Le grand écart | nombres | Combien de plus ? (figure) | 25 | number | original |
+| 2 · CE1 | `ce1-perimetre2` Le tour du carré | géométrie | Quel est le périmètre ? (en cm) (figure) | 24 | number | original |
+| 2 · CE1 | `ce1-aire` Les carreaux | géométrie | Combien de carreaux ? (figure) | 18 | number | original |
+| 2 · CE1 | `ce1-temps3` Les minutes | logique | Combien de minutes dans une heure ? (figure) | 60 | number | original |
+| 2 · CE1 | `ce1-fraction2` La moitié du gâteau | nombres | Quelle part est coloriée ? (figure) | la moitié | choice: un quart / un tiers / la moitié | original |
+| 2 · CE1 | `ce1-lettres2` Dans le mot | dénombrement | Combien de lettres dans ce mot ? (figure) | 5 | number | original |
+| 2 · CE1 | `ce1-heure2` Trois heures et demie | logique | Quelle heure est-il ? (figure) | 3 h 30 | choice: 3 h / 3 h 30 / 4 h 30 | original |
+| 2 · CE1 | `ce1-ordre2` Le milieu | logique | Quel nombre est entre les deux ? (figure) | 50 | number | original |
+| 2 · CE1 | `ce1-dizaines3` Nombre de dizaines | nombres | Combien de dizaines dans 73 ? (figure) | 7 | number | original |
+| 2 · CE1 | `ce1-argent2` Payer 27 € | nombres | Combien d’euros en tout ? (figure) | 27 | number | original |
+| 2 · CE1 | `ce1-paires2` Les chaussures | dénombrement | 9 paires de chaussures : combien de chaussures ? (figure) | 18 | number | original |
+| 2 · CE1 | `ce1-cube2` Les faces du cube | géométrie | Combien de faces a un cube ? (figure) | 6 | number | original |
+| 2 · CE1 | `ce1-aretes` Les arêtes | géométrie | Combien d’arêtes a ce cube ? (figure) | 12 | number | original |
+| 2 · CE1 | `ce1-somme2` Trois nombres | nombres | Combien de points en tout ? (figure) | 28 | number | original |
+| 2 · CE1 | `ce1-suite2` La suite qui double | nombres | Quel nombre ensuite ? (figure) | 16 | number | original |
+| 2 · CE1 | `ce1-tiers` Un tiers | nombres | Quelle part est coloriée ? (figure) | un tiers | choice: la moitié / un tiers / un quart | original |
+| 2 · CE1 | `ce1-cent` Les centimes | nombres | Combien de centimes dans 1 € ? (figure) | 100 | number | original |
+| 2 · CE1 | `mm-blanc-dec` Les deux décimaux | mental_math | 44,7 + 3,3 = ? (figure) | 48 | number | Ceintures CM |
+| 2 · CE1 | `mm-blanc-x100` Le glissement | mental_math | 18,43 × 100 = ? (figure) | 1843 | number | Ceintures CM |
+| 2 · CE1 | `mm-blanc-10pct2` Le dixième de 80 | mental_math | 10 % de 80 = ? (figure) | 8 | number | Ceintures CM |
+| 2 · CE1 | `mm-jaune-div10` Partager en dix | mental_math | 230 ÷ 10 = ? (figure) | 23 | number | Ceintures CM |
+| 2 · CE1 | `mm-jaune-50` La moitié de soixante-six | mental_math | 50 % de 66 = ? (figure) | 33 | number | Ceintures CM |
 | 3 · CE2 | `n2-mains` Bonjour ! | dénombrement | 4 amis se retrouvent. Chacun serre la main de chacun des autres, une seule fois. Combien de poignées de main en tout ? | 6 | number | original |
-| 3 · CE2 | `n2-triang` Les écarts grandissent | nombres | Quel nombre vient ensuite ? 1, 3, 6, 10, 15, … | 21 | number | original |
+| 3 · CE2 | `n2-triang` Les écarts grandissent | nombres | Quel nombre vient ensuite ?  1, 3, 6, 10, 15, … | 21 | number | original |
 | 3 · CE2 | `n2-age` L'âge de Jules | nombres | Papa a 36 ans. C'est 4 fois l'âge de Jules. Quel âge a Jules ? | 9 | number | original |
 | 3 · CE2 | `n2-file` La file d'attente | logique | Dans une file, Max est le 4e en partant de l'avant et le 6e en partant de l'arrière. Combien d'enfants y a-t-il dans la file ? | 9 | number | original |
 | 3 · CE2 | `n2-double` Moitié et double | nombres | La moitié d'un nombre, c'est 14. Quel est le double de ce nombre ? | 56 | number | original |
@@ -193,16 +281,80 @@ Generated from `problems.json`. “(figure)” marks puzzles that come with a dr
 | 3 · CE2 | `n3-123` Un, deux, trois | dénombrement | Avec les chiffres 1, 2 et 3, chacun utilisé une seule fois, combien de nombres à trois chiffres peut-on écrire ? | 6 | number | original |
 | 3 · CE2 | `f25-decor` Le décor | nombres | Pour faire un décor, la maîtresse utilise 5 gommettes grises, 2 noires et 3 blanches. Dans la boîte, il y a 10 gommettes noires, 15 blanches et 20 grises. Combien de décors peut-on faire au maximum ? | 4 | number | FFJM 2025 |
 | 3 · CE2 | `f25-pairs` Pairs et impairs | logique | Dans un cadre, on lit : « 15 mars 2025. Dans ce cadre, on compte … chiffres pairs et … chiffres impairs. » Quels nombres faut-il écrire à la place des … pour que la phrase soit vraie ? (Les chiffres pairs sont 0, 2, 4, 6 et 8.) | 3 et 5 | choice: 3 et 5 / 5 et 3 / 4 et 4 / 3 et 3 | FFJM 2025 |
+| 3 · CE2 | `ce2-mult2` Les tables | nombres | 7 × 8 = ? (figure) | 56 | number | original |
+| 3 · CE2 | `ce2-div2` Le partage équitable | nombres | 48 bonbons en 6 sachets : combien par sachet ? (figure) | 8 | number | original |
+| 3 · CE2 | `ce2-perimetre3` Le rectangle | géométrie | Quel est le périmètre ? (en cm) (figure) | 26 | number | original |
+| 3 · CE2 | `ce2-aire2` L’aire du rectangle | géométrie | Quelle est l’aire ? (en cm²) (figure) | 21 | number | original |
+| 3 · CE2 | `ce2-moyenne2` La moyenne | nombres | Quelle est la moyenne ? (figure) | 12 | number | original |
+| 3 · CE2 | `ce2-duree2` La durée | logique | De 9 h 40 à 10 h 15 : combien de minutes ? (figure) | 35 | number | original |
+| 3 · CE2 | `ce2-fraction3` Trois quarts | nombres | Quelle part est coloriée ? (figure) | trois quarts | choice: un quart / la moitié / trois quarts | original |
+| 3 · CE2 | `ce2-comparer` Comparer les fractions | nombres | Quelle fraction est la plus grande ? (figure) | 1/2 | choice: 1/3 / 1/2 / 1/4 | original |
+| 3 · CE2 | `ce2-symetrie` L’axe de symétrie | géométrie | Combien d’axes de symétrie a ce carré ? (figure) | 4 | number | original |
+| 3 · CE2 | `ce2-angle2` L’angle droit | géométrie | Combien mesure cet angle ? (figure) | 90 | number | original |
+| 3 · CE2 | `ce2-chiffres3` Le chiffre des centaines | dénombrement | Quel est le chiffre des centaines de 4 725 ? (figure) | 7 | number | original |
+| 3 · CE2 | `ce2-table2` Les poignées de main | dénombrement | 5 amis : combien de poignées de main ? (figure) | 10 | number | original |
+| 3 · CE2 | `ce2-nombres-dec` Le dixième | nombres | Combien de dixièmes dans 1 ? (figure) | 10 | number | original |
+| 3 · CE2 | `ce2-suite3` Les bonds qui grandissent | nombres | Quel nombre ensuite ? (figure) | 16 | number | original |
+| 3 · CE2 | `ce2-carre-parfait` Les carrés | nombres | Quel nombre est un carré ? (figure) | 16 | choice: 15 / 16 / 18 / 20 | original |
+| 3 · CE2 | `ce2-heure3` L’horloge de l’après-midi | logique | Quelle heure est-il ? (figure) | 2 h 15 | choice: 2 h 15 / 2 h 30 / 3 h 15 | original |
+| 3 · CE2 | `ce2-arrondi` Arrondir | nombres | Arrondis 47 à la dizaine. (figure) | 50 | choice: 40 / 45 / 50 | original |
+| 3 · CE2 | `ce2-moitie3` La moitié de 86 | nombres | Quelle est la moitié de 86 ? (figure) | 43 | number | original |
+| 3 · CE2 | `ce2-quart` Le quart | nombres | Quelle part est coloriée ? (figure) | un quart | choice: un quart / un tiers / la moitié | original |
+| 3 · CE2 | `ce2-multiple10` Les multiples de 10 | nombres | Quel nombre est multiple de 10 ? (figure) | 40 | choice: 25 / 40 / 55 / 73 | original |
+| 3 · CE2 | `mm-blanc-dec2` L’addition posée | mental_math | 12,45 + 6,8 = ? (figure) | 19,25 | choice: 19,25 / 18,25 / 19,13 | Ceintures CM |
+| 3 · CE2 | `mm-blanc-x1000` Trois rangs | mental_math | 0,7 × 1000 = ? (figure) | 700 | number | Ceintures CM |
+| 3 · CE2 | `mm-blanc-10pct` Les dix pour cent | mental_math | 10 % de 250 = ? (figure) | 25 | number | Ceintures CM |
+| 3 · CE2 | `mm-jaune-div100` Le saut inverse | mental_math | 4500 ÷ 100 = ? (figure) | 45 | number | Ceintures CM |
+| 3 · CE2 | `mm-jaune-50b` La moitié d’un décimal | mental_math | 50 % de 7,4 = ? (figure) | 3,7 | choice: 3,7 / 3,2 / 7,2 | Ceintures CM |
+| 3 · CE2 | `mm-orange-11` Plus onze | mental_math | 45 + 11 = ? (figure) | 56 | number | Ceintures CM |
+| 3 · CE2 | `mm-orange-21` Plus vingt et un | mental_math | 38 + 21 = ? (figure) | 59 | number | Ceintures CM |
+| 3 · CE2 | `mm-orange-demi` La moitié du total | mental_math | La moitié de 66 = ? (figure) | 33 | number | Ceintures CM |
+| 3 · CE2 | `mm-orange-tiers` Le tiers de dix-huit | mental_math | Le tiers de 18 = ? (figure) | 6 | number | Ceintures CM |
+| 3 · CE2 | `mm-orange-quadruple` Le quadruple | mental_math | Le quadruple de 54 = ? (figure) | 216 | number | Ceintures CM |
+| 3 · CE2 | `mm-orange-hl` Des hectolitres | mental_math | 1,5 hL = ? L (figure) | 150 | number | Ceintures CM |
+| 3 · CE2 | `mm-orange-m` Des centimètres | mental_math | 250 cm = ? m (figure) | 2,5 | choice: 2,5 / 25 / 0,25 | Ceintures CM |
+| 3 · CE2 | `mm-orange-g` Des kilogrammes | mental_math | 3,2 kg = ? g (figure) | 3200 | number | Ceintures CM |
 | 4 · CM1 | `n3-somme5` Somme cinq | dénombrement | Combien de nombres de deux chiffres ont des chiffres dont la somme vaut 5 ? (Par exemple 23, car 2 + 3 = 5.) | 5 | number | original |
 | 4 · CM1 | `n3-rectangle` Le jardin | géométrie | Un jardin rectangulaire a une aire de 24 m² et une largeur de 4 m. Quel est son périmètre, en mètres ? | 20 | number | original |
 | 4 · CM1 | `n3-menteurs` Vrai ou faux ? | logique | Ana dit : « Bob ment. » Bob dit : « Cléo ment. » Cléo dit : « Ana et Bob mentent tous les deux. » Chacun dit toujours la vérité ou ment toujours. Qui dit la vérité ? | Bob | choice: Ana / Bob / Cléo / Personne | original |
 | 4 · CM1 | `n3-pages` Le petit livre | dénombrement | Pour numéroter les pages d'un livre de la page 1 à la page 25, combien de chiffres faut-il écrire en tout ? | 41 | number | original |
-| 4 · CM1 | `n3-balance` La balance | nombres | 3 pommes pèsent autant que 2 poires. Une poire pèse 150 g. Combien pèse une pomme, en grammes ? | 100 | number | original |
+| 4 · CM1 | `n3-balance` La balance à plateaux | nombres | 3 pommes pèsent autant que 2 poires. Une poire pèse 150 g. Combien pèse une pomme, en grammes ? | 100 | number | original |
 | 4 · CM1 | `n3-grille` Le grand quadrillage | géométrie | Combien de carrés vois-tu dans ce quadrillage ? Compte toutes les tailles ! (figure) | 14 | number | original |
 | 4 · CM1 | `n3-ages` Le triple | nombres | Lou a 8 ans et sa mère 32 ans. Dans combien d'années la mère aura-t-elle exactement 3 fois l'âge de Lou ? | 4 | number | original |
 | 4 · CM1 | `n4-chiffre1` Le chiffre 1 | dénombrement | On écrit tous les nombres de 1 à 20. Combien de fois écrit-on le chiffre 1 ? | 12 | number | original |
 | 4 · CM1 | `f25-lasido` LA SI DO | dénombrement | Clara joue les notes LA, SI, DO par groupes de 4 (par exemple LA-SI-DO-SI). Dans chaque groupe : il y a les 3 notes, deux notes qui se suivent sont différentes, et la première note n'est pas la même que la dernière. Combien de groupes différents peut-elle former ? | 12 | number | FFJM 2025 |
 | 4 · CM1 | `f25-pions` Les 9 pions | dénombrement | Neuf pions numérotés sont posés sur cette grille. Mathilde veut retirer 3 ou 4 pions gris, mais garder le 5 (le jaune). Le total des numéros des pions qui restent (avec le 5) doit être 25. Combien y a-t-il de façons différentes de faire ? (figure) | 10 | number | FFJM 2025 |
+| 4 · CM1 | `cm1-decimale` Les dixièmes | nombres | Combien vaut 3/10 ? (figure) | 0,3 | choice: 0,03 / 0,3 / 3,0 | original |
+| 4 · CM1 | `cm1-pourcent` Le pourcentage | nombres | 50 % de 80 = ? (figure) | 40 | number | original |
+| 4 · CM1 | `cm1-aire3` Aire du triangle | géométrie | Aire du triangle ? (en cm²) (figure) | 30 | number | original |
+| 4 · CM1 | `cm1-mult3` Les possibilités | dénombrement | 2 entrées et 3 plats : combien de menus ? (figure) | 6 | number | original |
+| 4 · CM1 | `cm1-pgcd` Le plus grand diviseur | nombres | PGCD de 12 et 18 ? (figure) | 6 | number | original |
+| 4 · CM1 | `cm1-fraction-add` Additionner les fractions | nombres | 1/4 + 1/4 = ? (figure) | 1/2 | choice: 1/4 / 1/2 / 3/4 | original |
+| 4 · CM1 | `cm1-perimetre-circle` Le cercle | géométrie | Combien de rayons dans un cercle ? (figure) | 360 | number | original |
+| 4 · CM1 | `cm1-puissance` Le carré de sept | nombres | 7² = ? (figure) | 49 | number | original |
+| 4 · CM1 | `cm1-duree3` Le trajet | logique | Départ 8 h 45, arrivée 11 h 15 : combien de minutes ? (figure) | 150 | number | original |
+| 4 · CM1 | `cm1-moyenne3` La moyenne des notes | nombres | Moyenne de 12, 15 et 18 ? (figure) | 15 | number | original |
+| 4 · CM1 | `cm1-chiffres4` Combien de nombres | dénombrement | Combien de nombres de 10 à 99 ? (figure) | 90 | number | original |
+| 4 · CM1 | `cm1-geometrie2` Les sommets | géométrie | Combien de sommets a cet octogone ? (figure) | 8 | number | original |
+| 4 · CM1 | `cm1-angles2` Les angles du triangle | géométrie | Somme des angles ? (en degrés) (figure) | 180 | number | original |
+| 4 · CM1 | `cm1-decimales2` Comparer les décimaux | nombres | Quel nombre est le plus grand ? (figure) | 1,2 | choice: 0,7 / 1,2 / 0,9 | original |
+| 4 · CM1 | `cm1-temps4` Le quart d’heure | logique | Combien de secondes dans 15 minutes ? (figure) | 900 | number | original |
+| 4 · CM1 | `cm1-suite4` Les multiples de 3 | nombres | Quel nombre est un multiple de 3 ? (figure) | 21 | choice: 14 / 17 / 21 / 22 | original |
+| 4 · CM1 | `cm1-ligne` Le nombre décimal | nombres | Quel nombre est marqué ? (figure) | 7 | number | original |
+| 4 · CM1 | `cm1-tableau` Le tableau | dénombrement | Combien d’élèves en tout ? (figure) | 50 | number | original |
+| 4 · CM1 | `cm1-multiple` Les multiples de 5 | nombres | Quel nombre est un multiple de 5 ? (figure) | 45 | choice: 32 / 45 / 48 / 52 | original |
+| 4 · CM1 | `cm1-aire4` Aire du carré | géométrie | Aire d’un carré de 8 cm de côté ? (cm²) (figure) | 64 | number | original |
+| 4 · CM1 | `mm-jaune-div1000` La part du millier | mental_math | 7,5 ÷ 1000 = ? (figure) | 0,0075 | choice: 0,0075 / 0,075 / 7500 | Ceintures CM |
+| 4 · CM1 | `mm-jaune-produit` Le gros facteur | mental_math | 8 × ? = 640 (figure) | 80 | number | Ceintures CM |
+| 4 · CM1 | `mm-jaune-fracsup` Plus grand qu’un entier | mental_math | Écris 7/4 sous la forme : entier + fraction. (figure) | 1+3/4 | choice: 1+3/4 / 1+1/4 / 2+3/4 | Ceintures CM |
+| 4 · CM1 | `mm-orange-31` Plus trente et un | mental_math | 64 + 31 = ? (figure) | 95 | number | Ceintures CM |
+| 4 · CM1 | `mm-orange-dec` Le décimal décomposé | mental_math | 83,505 = ? millièmes (figure) | 83505 | number | Ceintures CM |
+| 4 · CM1 | `mm-orange-mm` Des millimètres | mental_math | 72,55 mm = ? m (figure) | 0,07255 | choice: 0,07255 / 0,7255 / 7255 | Ceintures CM |
+| 4 · CM1 | `mm-verte-9` Plus neuf | mental_math | 26 + 9 = ? (figure) | 35 | number | Ceintures CM |
+| 4 · CM1 | `mm-verte-19` Plus dix-neuf | mental_math | 35 + 19 = ? (figure) | 54 | number | Ceintures CM |
+| 4 · CM1 | `mm-verte-29` Plus vingt-neuf | mental_math | 47 + 29 = ? (figure) | 76 | number | Ceintures CM |
+| 4 · CM1 | `mm-verte-20pct` Les vingt pour cent | mental_math | 20 % de 350 = ? (figure) | 70 | number | Ceintures CM |
+| 4 · CM1 | `mm-bleue-multiple` Diviseur ou multiple ? | mental_math | 5 est-il un diviseur ou un multiple de 45 ? | diviseur | choice: diviseur / multiple | Ceintures CM |
 | 5 · CM2 | `n4-chemins` Les chemins | dénombrement | Pour aller de A à B en suivant les traits, la fourmi avance seulement vers la droite ou vers le haut. Combien de chemins différents peut-elle prendre ? (figure) | 10 | number | original |
 | 5 · CM2 | `n4-mystere` Le nombre mystère | nombres | Je suis un nombre entre 10 et 50. Divisé par 2, par 3 ou par 4, il reste toujours 1. Et je suis un multiple de 7. Qui suis-je ? | 49 | number | original |
 | 5 · CM2 | `n4-hexagone` Les diagonales | géométrie | Une diagonale relie deux sommets qui ne sont pas voisins. Combien de diagonales a un hexagone (6 côtés) ? (figure) | 9 | number | original |
@@ -214,6 +366,36 @@ Generated from `problems.json`. “(figure)” marks puzzles that come with a dr
 | 5 · CM2 | `n4-suite` Trois qui se suivent | nombres | La somme de trois nombres entiers qui se suivent est 48. Quel est le plus grand des trois ? | 17 | number | original |
 | 5 · CM2 | `n4-triangles` Encore des triangles | géométrie | Combien de triangles vois-tu sur ce dessin ? (figure) | 6 | number | original |
 | 5 · CM2 | `f25-soustraction` Soustraction glissante | logique | Dans l'opération DAME − EDAM = 2025, chaque lettre remplace un chiffre (toujours le même), deux lettres différentes remplacent deux chiffres différents, et aucune lettre ne vaut 0. Que vaut DAME ? | 8916 | number | FFJM 2025 |
+| 5 · CM2 | `cm2-proportion` La recette | nombres | Pour 4, il faut 12 œufs. Pour 6 ? (figure) | 18 | number | original |
+| 5 · CM2 | `cm2-vitesse` La vitesse | nombres | 120 km en 2 h : quelle vitesse ? (km/h) (figure) | 60 | number | original |
+| 5 · CM2 | `cm2-pourcent2` La réduction | nombres | Un jeu à 40 € avec 25 % de réduction. Prix ? (figure) | 30 | number | original |
+| 5 · CM2 | `cm2-fraction-de` Les trois quarts de 60 | nombres | 3/4 de 60 = ? (figure) | 45 | number | original |
+| 5 · CM2 | `cm2-pgcd2` Simplifier | nombres | Simplifie 18/24. (figure) | 3/4 | choice: 2/3 / 3/4 / 6/8 | original |
+| 5 · CM2 | `cm2-aire-composee` La figure composée | géométrie | Aire totale ? (en cm²) (figure) | 54 | number | original |
+| 5 · CM2 | `cm2-volume` Le volume | géométrie | Volume du pavé ? (en cm³) (figure) | 60 | number | original |
+| 5 · CM2 | `cm2-suite5` Un, quatre, neuf, seize | nombres | Quel nombre ensuite ? (figure) | 25 | number | original |
+| 5 · CM2 | `cm2-moyenne4` La moyenne pondérée | nombres | Moyenne de 8, 12, 16 et 20 ? (figure) | 14 | number | original |
+| 5 · CM2 | `cm2-heure4` L’angle des aiguilles | logique | Angle entre les aiguilles à 3 h ? (figure) | 90 | number | original |
+| 5 · CM2 | `cm2-divisibilite` Divisible par 9 | nombres | Quel nombre est divisible par 9 ? (figure) | 135 | choice: 123 / 135 / 145 / 149 | original |
+| 5 · CM2 | `cm2-fraction-compare` Comparer | nombres | Quelle fraction est la plus grande ? (figure) | 5/6 | choice: 2/3 / 5/6 / 3/4 | original |
+| 5 · CM2 | `cm2-decimal-mult` Multiplier un décimal | nombres | 2,5 × 4 = ? (figure) | 10 | number | original |
+| 5 · CM2 | `cm2-temps5` Les secondes | logique | Combien de secondes dans 3 h ? (figure) | 10800 | number | original |
+| 5 · CM2 | `cm2-percent3` 10 % de 250 | nombres | 10 % de 250 = ? (figure) | 25 | number | original |
+| 5 · CM2 | `cm2-geometrie3` Diagonales du quadrilatère | géométrie | Combien de diagonales dans un quadrilatère ? (figure) | 2 | number | original |
+| 5 · CM2 | `cm2-probleme` La paire sûre | logique | 7 chaussettes rouges, 5 bleues. Combien pour être sûr d’avoir une paire ? (figure) | 3 | number | original |
+| 5 · CM2 | `cm2-fraction-simplifie` La fraction égale | nombres | Quelle fraction est égale à 1/2 ? (figure) | 2/4 | choice: 2/3 / 2/4 / 3/5 | original |
+| 5 · CM2 | `cm2-angles2` L’angle plat | géométrie | Combien mesure un angle plat ? (figure) | 180° | choice: 90° / 180° / 360° | original |
+| 5 · CM2 | `cm2-echelle` L’échelle | géométrie | 1 cm sur le plan = 100 km. 3 cm = ? (figure) | 300 | number | original |
+| 5 · CM2 | `mm-verte-30pct` Les trente pour cent | mental_math | 30 % de 600 = ? (figure) | 180 | number | Ceintures CM |
+| 5 · CM2 | `mm-verte-cm2` Des centimètres carrés | mental_math | 400 cm² = ? m² (figure) | 0,04 | choice: 0,04 / 4 / 0,4 | Ceintures CM |
+| 5 · CM2 | `mm-verte-dam2` Des décamètres carrés | mental_math | 3 dam² = ? m² (figure) | 300 | number | Ceintures CM |
+| 5 · CM2 | `mm-verte-9place` Où est le neuf ? | mental_math | Dans 4,905 : quel est le chiffre des dixièmes ? (figure) | 9 | number | Ceintures CM |
+| 5 · CM2 | `mm-bleue-div` Le partage de dix-sept | mental_math | 17 ÷ 5 : Q = ? et R = ? (figure) | Q=3 R=2 | choice: Q=3 R=2 / Q=2 R=3 / Q=3 R=1 | Ceintures CM |
+| 5 · CM2 | `mm-bleue-div2` Un reste plus grand | mental_math | 38 ÷ 4 : Q = ? et R = ? (figure) | Q=9 R=2 | choice: Q=9 R=2 / Q=8 R=6 / Q=9 R=4 | Ceintures CM |
+| 5 · CM2 | `mm-bleue-11` Multiplier par onze | mental_math | 12 × 11 = ? (figure) | 132 | number | Ceintures CM |
+| 5 · CM2 | `mm-bleue-12` Multiplier par douze | mental_math | 34 × 12 = ? (figure) | 408 | number | Ceintures CM |
+| 5 · CM2 | `mm-bleue-21` Multiplier par vingt et un | mental_math | 23 × 21 = ? (figure) | 483 | number | Ceintures CM |
+| 5 · CM2 | `mm-bleue-assoc` L’association qui aide | mental_math | 18 + 44 + 12 = ? (figure) | 74 | number | Ceintures CM |
 | 6 · 6e | `n5-pages` Le gros livre | dénombrement | Combien de chiffres faut-il écrire pour numéroter les pages d'un livre de 1 à 150 ? | 342 | number | original |
 | 6 · 6e | `n5-diviseurs` Les diviseurs | nombres | Combien le nombre 36 a-t-il de diviseurs (en comptant 1 et 36) ? | 9 | number | original |
 | 6 · 6e | `n5-ile` L'île des chevaliers | logique | Sur une île, les chevaliers disent toujours la vérité et les fripons mentent toujours. A dit : « Nous sommes deux fripons, B et moi. » Que sont A et B ? | A fripon, B chevalier | choice: A chevalier, B fripon / A fripon, B chevalier / Tous deux chevaliers / Tous deux fripons | original |
@@ -224,6 +406,41 @@ Generated from `problems.json`. “(figure)” marks puzzles that come with a dr
 | 6 · 6e | `n6-moyenne` La cinquième note | nombres | La moyenne de 4 notes est 12. Avec une 5e note, la moyenne passe à 13. Quelle est la 5e note ? | 17 | number | original |
 | 6 · 6e | `n6-course` La course | logique | Eve finit la course en premier. Ali finit avant Béa mais après Cam. Dan arrive juste après Béa. Ils sont 5. Qui est 3e ? | Ali | choice: Ali / Béa / Cam / Dan | original |
 | 6 · 6e | `f25-fraction` La fraction de Mathilde | nombres | Mathilde écrit une fraction égale à 2/3. Son numérateur (en haut) est plus grand que 25, et son dénominateur (en bas) est plus petit que 50. Combien de fractions différentes a-t-elle pu écrire ? | 4 | number | FFJM 2025 |
+| 6 · 6e | `s6-negatifs` Les températures | nombres | De −3 °C à +5 °C : combien de degrés ? (figure) | 8 | number | original |
+| 6 · 6e | `s6-puissance2` La puissance | nombres | 2⁵ = ? (figure) | 32 | number | original |
+| 6 · 6e | `s6-racine` La racine | nombres | √81 = ? (figure) | 9 | number | original |
+| 6 · 6e | `s6-proportion2` La règle de trois | nombres | 5 stylos coûtent 7,50 €. Combien 8 stylos ? (figure) | 12 € | choice: 10 € / 12 € / 13,50 € | original |
+| 6 · 6e | `s6-fraction2` Fraction d’un nombre | nombres | 2/5 de 35 = ? (figure) | 14 | number | original |
+| 6 · 6e | `s6-percent4` Augmentation | nombres | 80 € plus 15 %. Nouveau prix ? (figure) | 92 | number | original |
+| 6 · 6e | `s6-angle2` Les angles d’un quadrilatère | géométrie | Somme des angles ? (en degrés) (figure) | 360 | number | original |
+| 6 · 6e | `s6-triangle-isocele` Le triangle isocèle | géométrie | Un triangle a 40° et 70°. Le 3e angle ? (figure) | 70 | number | original |
+| 6 · 6e | `s6-volume2` Le cube | géométrie | Volume d’un cube de 3 cm d’arête ? (cm³) (figure) | 27 | number | original |
+| 6 · 6e | `s6-fraction-add2` Même dénominateur | nombres | 3/7 + 2/7 = ? (figure) | 5/7 | choice: 5/14 / 5/7 / 6/7 | original |
+| 6 · 6e | `s6-rapport` Le ratio | nombres | Partage 60 € en 2 : 3. La plus petite part ? (figure) | 24 | number | original |
+| 6 · 6e | `s6-suite6` Les multiples de 4 | nombres | Quel nombre est multiple de 4 ? (figure) | 24 | choice: 18 / 22 / 24 / 26 | original |
+| 6 · 6e | `s6-heure5` Les deux aiguilles | logique | Combien de fois se superposent-elles en 12 h ? (figure) | 11 | number | original |
+| 6 · 6e | `s6-moyenne5` Retrouver une note | nombres | 4 notes de moyenne 12. La 5e note fait monter la moyenne à 13 ? (figure) | 17 | number | original |
+| 6 · 6e | `s6-duree4` Les minutes et secondes | logique | Combien de minutes dans 1 h 45 ? (figure) | 105 | number | original |
+| 6 · 6e | `s6-aires` Le disque | géométrie | Aire d’un disque de rayon 5 cm ? (π ≈ 3) (figure) | 75 | number | original |
+| 6 · 6e | `s6-priorites` Les priorités | nombres | 3 + 4 × 5 = ? (figure) | 23 | number | original |
+| 6 · 6e | `s6-negatif-produit` Signes | nombres | (−3) × (−4) = ? (figure) | 12 | number | original |
+| 6 · 6e | `s6-statistiques` L’étendue | dénombrement | Étendue de la série ? (figure) | 6 | number | original |
+| 6 · 6e | `s6-addition-fractions-denoms` Dénominateurs différents | nombres | 1/2 + 1/4 = ? (figure) | 3/4 | choice: 2/6 / 3/4 / 2/4 | original |
+| 6 · 6e | `mm-bleue-22` Multiplier par vingt-deux | mental_math | 14 × 22 = ? (figure) | 308 | number | Ceintures CM |
+| 6 · 6e | `mm-marron-div` Les diviseurs de vingt-quatre | mental_math | Combien de diviseurs a 24 ? (figure) | 8 | number | Ceintures CM |
+| 6 · 6e | `mm-marron-div2` Les diviseurs de trente-six | mental_math | Combien de diviseurs a 36 ? (figure) | 9 | number | Ceintures CM |
+| 6 · 6e | `mm-marron-9` Multiplier par neuf | mental_math | 13 × 9 = ? (figure) | 117 | number | Ceintures CM |
+| 6 · 6e | `mm-marron-19` Multiplier par dix-neuf | mental_math | 12 × 19 = ? (figure) | 228 | number | Ceintures CM |
+| 6 · 6e | `mm-marron-29` Multiplier par vingt-neuf | mental_math | 15 × 29 = ? (figure) | 435 | number | Ceintures CM |
+| 6 · 6e | `mm-marron-25` Le paquet de vingt-cinq | mental_math | 8 × 25 = ? (figure) | 200 | number | Ceintures CM |
+| 6 · 6e | `mm-marron-125` Le paquet de cent vingt-cinq | mental_math | 8 × 125 = ? (figure) | 1000 | number | Ceintures CM |
+| 6 · 6e | `mm-marron-og` L’ordre de grandeur | mental_math | 471 + 325 ≈ ? (à la centaine) (figure) | 800 | number | Ceintures CM |
+| 6 · 6e | `mm-noire-astuce` Le produit astucieux | mental_math | 2 × 0,5 × 82,95 = ? (figure) | 82,95 | choice: 82,95 / 829,5 / 8,295 | Ceintures CM |
+| 6 · 6e | `mm-noire-complement` Le complément à sept | mental_math | 6,2 + ? = 7 (figure) | 0,8 | choice: 0,8 / 0,2 / 1,8 | Ceintures CM |
+| 6 · 6e | `mm-noire-x5` Multiplier par cinq | mental_math | 21 × 5 = ? (figure) | 105 | number | Ceintures CM |
+| 6 · 6e | `mm-marron-22b` Vingt-deux fois vingt et un | mental_math | 21 × 22 = ? (figure) | 462 | number | Ceintures CM |
+| 6 · 6e | `mm-marron-19b` Le produit qui approche | mental_math | 24 × 19 = ? (figure) | 456 | number | Ceintures CM |
+| 6 · 6e | `mm-marron-div3` Les diviseurs de trente | mental_math | Combien de diviseurs a 30 ? (figure) | 8 | number | Ceintures CM |
 | 7 · 5e et + | `n5-chemins` Le grand labyrinthe | dénombrement | Sur un quadrillage de 4 cases de large et 3 cases de haut, une fourmi va du coin en bas à gauche au coin en haut à droite en suivant les traits, seulement vers la droite ou vers le haut. Combien de chemins différents ? | 35 | number | original |
 | 7 · 5e et + | `n5-escalier` L'escalier magique | dénombrement | Pour monter un escalier de 7 marches, Nina fait des pas de 1, 2 ou 3 marches. De combien de façons différentes peut-elle monter ? | 44 | number | original |
 | 7 · 5e et + | `n5-horloge` Les aiguilles | logique | En une journée entière (24 heures), combien de fois les deux aiguilles d'une horloge sont-elles exactement l'une sur l'autre ? | 22 | number | original |
@@ -251,6 +468,40 @@ Generated from `problems.json`. “(figure)” marks puzzles that come with a dr
 | 7 · 5e et + | `f25-surpassez` Surpassez-vous ! | nombres | On cherche deux entiers positifs. Le premier dépasse de 31 le quintuple (5 fois) du second, et le produit des deux nombres dépasse leur somme de 2249. Quel est le premier nombre ? | 126 | number | FFJM 2025 |
 | 7 · 5e et + | `f25-triangle` Les propriétés de mon triangle | géométrie | Les côtés BA, AC et BC d'un triangle augmentent toujours du même nombre r (BA, puis AC = BA + r, puis BC = AC + r). De plus, BA × BC² = AC³ + 11 × r³. L'aire du triangle est 600 cm². Combien mesure BC, en cm ? | 50 | number | FFJM 2025 |
 | 7 · 5e et + | `f25-brahmagupta` Triangles de Brahmagupta | géométrie | Le triangle de côtés 3, 4 et 5 est spécial : ses côtés sont des entiers qui se suivent, et son aire est un nombre entier. Brahmagupta a trouvé d'autres triangles comme ça. Quel est le périmètre du plus petit d'entre eux après celui de 3, 4, 5 ? | 42 | number | FFJM 2025 |
+| 7 · 5e et + | `mm-noire-astuce2` Les trois amis | mental_math | 8 × 9 × 125 = ? (figure) | 9000 | number | Ceintures CM |
+| 7 · 5e et + | `mm-noire-encadre` Entre deux entiers | mental_math | Encadre 27/4 entre deux entiers qui se suivent. (figure) | entre 6 et 7 | choice: entre 5 et 6 / entre 6 et 7 / entre 7 et 8 | Ceintures CM |
+| 7 · 5e et + | `mm-noire-compare` Le plus grand des deux | mental_math | Quel est le plus grand : 3,8 ou 3,83 ? (figure) | 3,83 | choice: 3,8 / 3,83 | Ceintures CM |
+| 7 · 5e et + | `mm-noire-complement10` Jusqu’à dix | mental_math | 0,65 + ? = 10 (figure) | 9,35 | choice: 9,35 / 9,65 / 0,35 | Ceintures CM |
+| 7 · 5e et + | `mm-noire-complement60` Jusqu’à soixante | mental_math | 52,76 + ? = 60 (figure) | 7,24 | choice: 7,24 / 8,24 / 7,76 | Ceintures CM |
+| 7 · 5e et + | `mm-noire-og` L’ordre de grandeur d’un produit | mental_math | 78,8 × 126,8 ≈ ? (à la dizaine) (figure) | 10400 | number | Ceintures CM |
+| 7 · 5e et + | `mm-noire-frac` Des fractions égales | mental_math | 3/4 = ?/12 (figure) | 9 | number | Ceintures CM |
+| 7 · 5e et + | `mm-noire-x50` Multiplier par cinquante | mental_math | 36 × 50 = ? (figure) | 1800 | number | Ceintures CM |
+| 7 · 5e et + | `mm-noire-x25` Multiplier par vingt-cinq | mental_math | 24 × 25 = ? (figure) | 600 | number | Ceintures CM |
+| 7 · 5e et + | `mm-dan-mix` Le mélange | mental_math | 39,29 + 5 × 9 = ? (figure) | 84,29 | choice: 84,29 / 84,74 / 44,29 | Ceintures CM |
+| 7 · 5e et + | `mm-dan-mix2` Trois calculs en un | mental_math | 25 % de 80 + 6 × 7 = ? (figure) | 62 | number | Ceintures CM |
+| 7 · 5e et + | `mm-noire-vraifaux` Plus grand que un ? | mental_math | Vrai ou faux : 5/3 est plus grand que 1 ? (figure) | vrai | choice: vrai / faux | Ceintures CM |
+| 7 · 5e et + | `mm-noire-ordre` Du plus grand au plus petit | mental_math | Range du plus grand au plus petit : 3/4 ; 0,9 ; 2/3. (figure) | 0,9 ; 3/4 ; 2/3 | choice: 0,9 ; 3/4 ; 2/3 / 3/4 ; 0,9 ; 2/3 / 2/3 ; 3/4 ; 0,9 | Ceintures CM |
+| 7 · 5e et + | `mm-dan-mix3` Le grand mélange | mental_math | 50 % de 90 + 12 × 21 = ? (figure) | 297 | number | Ceintures CM |
+| 7 · 5e et + | `mm-noire-og2` Un produit, un ordre de grandeur | mental_math | 9,9 × 0,9 ≈ ? (à l’unité) (figure) | 10 | number | Ceintures CM |
+| 7 · 5e et + | `mm-noire-og3` Somme arrondie | mental_math | 512 + 873 ≈ ? (à la centaine) (figure) | 1400 | number | Ceintures CM |
+| 7 · 5e et + | `mm-noire-astuce3` Trois facteurs malins | mental_math | 2,5 × 5,5 × 0,4 = ? (figure) | 5,5 | choice: 5,5 / 55 / 0,55 | Ceintures CM |
+| 7 · 5e et + | `mm-noire-astuce4` Le facteur qui annule le travail | mental_math | 4 × 0,25 × 12,7 = ? (figure) | 12,7 | choice: 12,7 / 127 / 1,27 | Ceintures CM |
+| 7 · 5e et + | `mm-noire-astuce5` Cinquante fois zéro virgule deux | mental_math | 50 × 4,83 × 0,2 = ? (figure) | 48,3 | choice: 48,3 / 483 / 4,83 | Ceintures CM |
+| 7 · 5e et + | `mm-noire-x25b` Un quart de cent fois plus | mental_math | 0,8 × 25 = ? (figure) | 20 | choice: 20 / 2 / 200 | Ceintures CM |
+| 7 · 5e et + | `mm-noire-x50b` Cinquante fois quarante-sept | mental_math | 47 × 50 = ? (figure) | 2350 | number | Ceintures CM |
+| 7 · 5e et + | `mm-noire-x5b` Le cinquième du double | mental_math | 68 × 5 = ? (figure) | 340 | number | Ceintures CM |
+| 7 · 5e et + | `mm-noire-frac2` Toujours égales | mental_math | 2/3 = ?/15 (figure) | 10 | number | Ceintures CM |
+| 7 · 5e et + | `mm-noire-frac3` Le bas manque | mental_math | 5/6 = 20/? (figure) | 24 | number | Ceintures CM |
+| 7 · 5e et + | `mm-noire-encadre2` Une autre fraction à encadrer | mental_math | Encadre 45/7 entre deux entiers qui se suivent. (figure) | entre 6 et 7 | choice: entre 5 et 6 / entre 6 et 7 / entre 7 et 8 | Ceintures CM |
+| 7 · 5e et + | `mm-noire-vraifaux2` Encore un vrai ou faux | mental_math | Vrai ou faux : 7/8 est plus petit que 1 ? (figure) | faux | choice: vrai / faux | Ceintures CM |
+| 7 · 5e et + | `mm-noire-ordre2` Les trois en ordre croissant | mental_math | Range du plus petit au plus grand : 5/2 ; 2,4 ; 11/5. (figure) | 11/5 ; 2,4 ; 5/2 | choice: 11/5 ; 2,4 ; 5/2 / 5/2 ; 2,4 ; 11/5 / 2,4 ; 11/5 ; 5/2 | Ceintures CM |
+| 7 · 5e et + | `mm-noire-complement2` Le complément à huit | mental_math | 7,2 + ? = 8 (figure) | 0,8 | choice: 0,8 / 0,2 / 1,8 | Ceintures CM |
+| 7 · 5e et + | `mm-noire-complement3` Jusqu’à un | mental_math | 0,35 + ? = 1 (figure) | 0,65 | choice: 0,65 / 0,75 / 0,55 | Ceintures CM |
+| 7 · 5e et + | `mm-noire-divreste` Un reste dans trois cent quatorze | mental_math | 314 ÷ 5 : Q = ? et R = ? (figure) | Q=62 R=4 | choice: Q=62 R=4 / Q=63 R=-1 / Q=62 R=14 | Ceintures CM |
+| 7 · 5e et + | `mm-noire-pgcd` Le plus grand commun | mental_math | Quel est le plus grand diviseur commun de 18 et 24 ? (figure) | 6 | number | Ceintures CM |
+| 7 · 5e et + | `mm-dan-mix4` Mélange de ceintures | mental_math | 8 × 6 + 44,7 = ? (figure) | 92,7 | choice: 92,7 / 92 / 82,7 | Ceintures CM |
+| 7 · 5e et + | `mm-dan-mix5` Quinze pour cent | mental_math | 15 % de 200 = ? (figure) | 30 | number | Ceintures CM |
+| 7 · 5e et + | `mm-dan-mix6` Un huitième | mental_math | 12,5 % de 400 = ? (figure) | 50 | number | Ceintures CM |
 
 ## 8. Untested and known gaps
 
