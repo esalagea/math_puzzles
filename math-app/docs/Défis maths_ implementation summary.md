@@ -105,6 +105,17 @@ Stars earned, one bar per island (solved / total), and “Recommencer à zéro�
 
 Picked by Emma from 4 map proposals. Islands zigzag from 1 at the bottom to 7 at the top. Visited islands have a green flag, the current one has a gold rim, the ship and a “Tu es ici” bubble, and the next island is half hidden by mist. All later islands are clouds with a “?”. The map opens scrolled to the current island and closes with “Fermer” or Escape.
 
+### The fourth game: l’île aux cibles
+
+`game-cible.js`, price 2 stars, one round = 14 jets and 3 lives. A water pistol pivots at the foot of the island and points at the touch; targets float up carrying a small sum (“7 + 5”, “3 × 4”), and a shot that lands on one holds it still until the child types its answer on the pad. The arithmetic is the point; the pistol is how the child points at it.
+
+- Rules as pure functions (`startRound`, `spawnTarget`, `aimAt`, `muzzle`, `hitAt`, `shoot`, `answer`, `advance`), so the tests play whole rounds in Node.
+- A shot is a **ray** from the muzzle: the nearest target it crosses is the one hit, so a shot never passes through one target to reach another.
+- A target enters a hand's width above the pistol, never at mid-height and never beside it: both of those were bugs where the child could only watch it go. Sixty random spawns are asserted shootable on frame one.
+- The target in hand **stops climbing** for up to nine seconds, so a slow reader can still answer; two wrong answers and it drifts off, taking no life. A round ends when the jets are gone or six targets have floated away.
+- Simulated balance: a competent child scores 12 targets a round, a child tapping at random 6.
+- It reuses the puzzle pad, shows what is typed beside the sum (“15 − 4 = 1?”), and gives the same plain French line when the browser has no canvas.
+
 ## 5. Code and data
 
 **Cache-busting rule:** the app has no build step, so `index.html` must reference `style.css`, `engine.js` and `app.js` with a version suffix (`?v=N`) and bump all three whenever any of them changes. The preview server answers revalidation with 304 and sends no cache headers of its own, so a browser can otherwise keep an old `app.js` while showing the new HTML — which makes new features look broken. The shell also carries `Cache-Control: no-store` meta tags.

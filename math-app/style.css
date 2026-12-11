@@ -258,3 +258,19 @@ button.gm-jump{min-height:52px;min-width:140px;font-size:18px}
 .gm-flip .row{gap:10px;margin:0}
 .gm-flip button.gm-jump{min-width:0;flex:1;font-size:16px;min-height:46px}
 .gm-flip .gm-trex-hint{font-size:14px}
+/* Game 4: l'île aux cibles. Same fixed 320x420 board as the flipper, plus a pad under it
+   so the typing is where the puzzle screen puts it: under the picture, never over it. */
+.gm-cible{display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;margin:0 auto}
+.gm-cible .gm-stage{border-color:#3d2410;background:#dff0f7;box-shadow:0 5px 0 #d9c39a}
+.gm-cible .gm-canvas{max-height:calc(100vh - 400px);object-fit:contain;margin:0 auto;touch-action:manipulation;cursor:crosshair}
+.gm-shots{margin-left:auto;font-size:14px;font-weight:800;color:var(--wood2);white-space:nowrap}
+/* the target in hand: its sum and what has been typed so far, big */
+.gm-ask{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:12px;
+  background:#fff6dc;border:3px dashed var(--wood2);opacity:.45;transition:opacity .2s}
+.gm-ask.on{opacity:1;background:#ffe9b8;border-style:solid}
+.gm-ask-sum{font:400 24px Chewy,cursive;color:var(--ink);letter-spacing:1px}
+.gm-cible .gm-pad{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%}
+.gm-cible .gm-pad button{font-size:20px;min-height:44px;padding:0}
+.gm-cible .gm-pad button.ok{font-size:17px}
+.gm-cible .gm-trex-hint{font-size:14px}
+@media (max-width:380px){.gm-cible .gm-pad{grid-template-columns:repeat(4,minmax(0,1fr))}}
