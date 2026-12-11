@@ -150,11 +150,22 @@
     return out;
   };
   // Move the player to `lvl` and open that island's map. Returns false when there is no such island.
+  // Choosing an island by hand: the child stays there until they fail their way down
+  // (or pass a belt). Nothing is taken away, and going lower never lifts them back on its own.
   const goIsland = lvl => {
     if (lvl < 1 || lvl > E.MAX_LEVEL || !problems.some(p => p.level === lvl)) return false;
-    state.level = lvl; state.streak = 0; state.missStreak = 0;
+    if (!E.walkTo(state, lvl, problems)) return false;
     persist(); badge();
     return true;
+  };
+  // A line on the board when the child picked this island themselves, so the way up
+  // (and the way down) is not a mystery. Never a punishment, just the rule.
+  const slideLine = lvl => {
+    if (!state.slide || lvl > state.level) return '';
+    if (lvl === state.slide) return 'Île choisie : tu restes ici tant que tu y arrives. Si ça devient trop dur, ' +
+      'tu descends d\'une île ; pour monter, choisis une autre île sur la carte.';
+    return 'Île choisie : l\'île ' + state.slide + '. Trois bonnes réponses d\'affilée te font remonter d\'une île, ' +
+      'sans jamais dépasser l\'île ' + state.slide + '.';
   };
 
   function islandBoard(lvl, ov, shut, shutBack) {
@@ -181,6 +192,7 @@
         el('span', 'th', '· ' + themeLabel(p.theme)));
     };
     board.append(tip);
+    if (slideLine(lvl)) board.append(el('p', 'mf-tip mf-slide', slideLine(lvl)));
 
     // Touch screens cannot hover: the first tap shows the name, the second opens the puzzle.
     const touchFirst = matchMedia('(hover: none)').matches;
@@ -291,6 +303,8 @@
         g.setAttribute('tabindex', '0');
         g.setAttribute('aria-label', 'Aller à l’île ' + target + ' · ' + GRADES[target]);
         const go = () => { if (target !== lvl && goIsland(target)) { lvl = target; ov.replaceChildren(); paint(); } };
+        // the inner shapes would otherwise eat the tap
+        g.querySelectorAll('*').forEach(n => { n.style.pointerEvents = 'none'; });
         g.addEventListener('click', go);
         g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
       });

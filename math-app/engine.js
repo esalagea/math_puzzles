@@ -24,6 +24,7 @@
       evQ: 0, evTier: 0,       // how many questions / top-tier questions built the score
       probe: null,             // { island, ids: [...], asked: [...], answers: [true/false] }
       probeAsked: {},          // island -> turn of the last offer (so we don't nag)
+      slide: null,             // island the child walked down from on the map, if any
       quiet: null              // a demotion to announce at the next session, not now
     };
   }
@@ -40,6 +41,7 @@
     if (s.probe === undefined) s.probe = null;
     if (!s.probeAsked) s.probeAsked = {};
     if (s.quiet === undefined) s.quiet = null;
+    if (s.slide === undefined) s.slide = null;
     return s;
   }
 
@@ -145,7 +147,23 @@
     return null;
   }
 
-  // If the current island has no puzzles, move to the nearest one below (or above) that has some.
+  // The child picked this island on the map: they stay there, and failures bring them
+  // gently back to where they were (the bottom tier of it), never higher by themselves.
+  function walkTo(state, level, problems) {
+    if (!problems || !problems.some(p => p.level === level)) return false;
+    state.level = level;
+    state.tier = 1;
+    state.streak = 0; state.missStreak = 0;
+    state.ev = 0; state.evQ = 0; state.evTier = 0;
+    state.quiet = null;
+    // Going down by hand resets the habit; going up by hand is the new aim, and
+    // three clean answers take the child back to it from below.
+    state.slide = level > 1 ? level : null;
+    return true;
+  }
+
+  // Walking an island by hand costs nothing but the running counters: stars and history
+  // stay. If the current island has no puzzles, move to the nearest one below (or above) that has some.
   function settle(state, problems) {
     if (problems.some(p => p.level === state.level)) return;
     const l = step(state.level, -1, problems) || step(state.level, 1, problems);
@@ -248,6 +266,7 @@
         state.probe = null;
         if (!ok) return 'probe-fail';                  // stay here, nothing lost
         state.level = target;
+        state.slide = null;                            // a passed belt settles the map choice
         state.probeAsked = {};
         state.streak = 0; state.missStreak = 0; state.ev = 0; state.evQ = 0; state.evTier = 0;
         // passed effortfully -> start at the bottom of the new island; clean -> tier 2
@@ -303,10 +322,23 @@
   }
 
   // The old island move, still used from island 3 upward.
+  // The island the child walked down from on the map, if that is where they still are.
+  function homeOf(state) {
+    const l = state.slide;
+    return typeof l === 'number' && l >= 1 && state.level <= l ? l : null;
+  }
+
   function legacy(state, problem, outcome, problems, clean) {
     if (state.streak >= NEED) {
       const up = step(state.level, 1, problems);
-      if (up) { state.level = up; state.streak = 0; state.missStreak = 0; state.tier = 1; state.ev = 0; return 'up'; }
+      const home = homeOf(state);
+      // From a lower island, three clean answers take you back up one island but not
+      // past the one you chose on the map: that is the level you said you wanted.
+      if (up && !(home && up > home)) {
+        state.level = up; state.streak = 0; state.missStreak = 0; state.tier = 1; state.ev = 0;
+        if (home && up === home) state.slide = null;
+        return 'up';
+      }
       state.streak = NEED;
     }
     if (state.missStreak >= DROP_AFTER) {
@@ -328,7 +360,7 @@
 
   const Engine = { KEY, MAX_LEVEL, NEED, UP, DOWN, UP_FROM, PROBE_LEN, PROBE_PASS, PROBE_RETRY, tiered, tierOf, isClean,
     fresh, load, save, reset, step, settle, pick, check, starsFor, autoHint, mark, record, stats,
-    worth, WORTH, UP_FROM, probeOffer, probeIds, startProbe, takeQuiet };
+    worth, WORTH, UP_FROM, homeOf, walkTo, probeOffer, probeIds, startProbe, takeQuiet };
   if (typeof module !== 'undefined' && module.exports) module.exports = Engine;
   else root.Engine = Engine;
 })(typeof window !== 'undefined' ? window : globalThis);

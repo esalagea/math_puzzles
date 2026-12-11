@@ -106,6 +106,8 @@ button.mapbtn{width:52px;padding:0;background:var(--parch);box-shadow:0 5px 0 va
   position:sticky;top:0;z-index:1}
 .mf-tip .wait{font-weight:700;color:var(--wood)}
 .mf-tip .th{font-weight:700;color:var(--wood)}
+.mf-tip.mf-slide{display:block;position:static;background:#ffe9b8;border:2px dashed var(--wood);
+  font-weight:800;color:var(--ink);line-height:1.35}
 /* one block per theme: a small heading, then its dots */
 .mf-sec{margin:0 0 12px}
 .mf-sec h3{font:400 17px Chewy,cursive;color:var(--wood);margin:0;text-transform:capitalize}

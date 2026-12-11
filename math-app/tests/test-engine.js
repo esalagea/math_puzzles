@@ -462,6 +462,85 @@ assert(st9.level >= 2, 'a strong player who takes the belt reaches island 2 (got
 strongSession(st9, 40);
 assert(st9.level >= 4, 'and keeps climbing with the old rule (got ' + st9.level + ')');
 
+// ---- choosing an island by hand: the child stays, and failures bring them down ----
+const walk = (st, lvl) => { assert(E.walkTo(st, lvl, P), 'walkTo ' + lvl); return st; };
+const playOn = (st, n, outcomeFn) => {
+  let last = null;
+  for (let i = 0; i < n; i++) {
+    if (st.tier === 3 && !st.probe && E.probeOffer(st, P)) E.startProbe(st, P);
+    const q = E.pick(st, P, last); last = q.id;
+    E.record(st, q, outcomeFn(i, st), P);
+  }
+};
+
+// A child who jumps to island 5 and keeps winning stays on island 5, at its top tier.
+const w1 = walk(E.fresh(), 5);
+assert.strictEqual(w1.level, 5);
+assert.strictEqual(w1.slide, 5, 'the chosen island is remembered');
+playOn(w1, 20, () => strong());
+assert.strictEqual(w1.level, 5, 'winning on a chosen island never lifts the child past it');
+assert.strictEqual(w1.streak, E.NEED, 'the streak saturates instead of moving them up');
+assert.strictEqual(w1.tier, 1, 'island 5 is not tiered, so no tier business there');
+// On a tiered island, tiers still climb inside the chosen island.
+const w1b = walk(E.fresh(), 2);
+playOn(w1b, 20, () => strong());
+assert.strictEqual(w1b.level, 2, 'still on the chosen island');
+assert.strictEqual(w1b.tier, 3, 'tiers climb inside it');
+
+// A child who jumps to island 5 and keeps failing drifts down, one island at a time,
+// and stops where the questions become answerable (here: the floor).
+const w2 = walk(E.fresh(), 5);
+const wrong = () => ({ correct: false, tries: 2, hintUsed: false, ms: 5000 });
+playOn(w2, 2, wrong); assert.strictEqual(w2.level, 5, 'two misses change nothing');
+playOn(w2, 1, wrong); assert.strictEqual(w2.level, 4, 'the third brings them down one island');
+playOn(w2, 3, wrong); assert.strictEqual(w2.level, 3);
+playOn(w2, 12, wrong); assert.strictEqual(w2.level, 1, 'and the descent stops at island 1');
+// The choice is still remembered three islands down: three clean answers climb back to it.
+assert.strictEqual(E.homeOf(w2), 5, 'the chosen island is still remembered');
+
+// Islands 1-2 are tiered: the first failures move the child down a tier, not an island.
+const w3 = walk(E.fresh(), 2);
+playOn(w3, 3, () => ({ correct: false, tries: 2, hintUsed: false, ms: 5000 }));
+assert.strictEqual(w3.level, 2, 'a child on a chosen island 2 is not thrown to island 1 by three misses');
+assert.strictEqual(w3.tier, 1);
+assert.strictEqual(w3.quiet, null, 'and nothing is announced mid-game');
+
+// The same child who keeps failing (bottom tier reached) then drops one island.
+playOn(w3, 1, () => ({ correct: false, tries: 2, hintUsed: false, ms: 5000 }));
+assert.strictEqual(w3.level, 1, 'after the bottom tier, one island lower (now ' + w3.level + ')');
+assert.deepStrictEqual(w3.quiet, { kind: 'island', to: 1 }, 'quietly, for the next session');
+
+// Below the chosen island, three clean answers take the child back up to it, never past it.
+const w4 = walk(E.fresh(), 4);
+w4.level = 3; w4.streak = 0;
+playOn(w4, 3, () => strong());
+assert.strictEqual(w4.level, 4, 'back up to the chosen island');
+assert.strictEqual(w4.slide, null, 'and the choice is settled once reached');
+playOn(w4, 3, () => strong());
+assert.strictEqual(w4.level, 5, 'past it again only through the normal rule');
+
+// Going down by hand starts a fresh run, with nothing waiting to be announced.
+const w5 = E.fresh(); w5.quiet = { kind: 'tier' }; w5.tier = 3;
+walk(w5, 1);
+assert.strictEqual(w5.tier, 1);
+assert.strictEqual(w5.quiet, null, 'a deliberate move is not a punishment to announce');
+assert.strictEqual(w5.streak, 0); assert.strictEqual(w5.missStreak, 0); assert.strictEqual(w5.ev, 0);
+assert.strictEqual(w5.slide, null, 'island 1 cannot be slid from');
+
+// Stars and solved history survive walking around.
+const w6 = E.fresh();
+playOn(w6, 3, () => strong());
+const starsBefore = w6.stars, solvedBefore = Object.keys(w6.history).length;
+walk(w6, 7);
+assert.strictEqual(w6.stars, starsBefore, 'stars are not lost');
+assert.strictEqual(Object.keys(w6.history).length, solvedBefore, 'history is not lost');
+// a level with no puzzles cannot be walked to
+assert.strictEqual(E.walkTo(E.fresh(), 9, P), false);
+assert.strictEqual(E.walkTo(E.fresh(), 0, P), false);
+// homeOf only reports the choice while the child is at or below it
+const w7 = walk(E.fresh(), 4); assert.strictEqual(E.homeOf(w7), 4);
+w7.level = 6; assert.strictEqual(E.homeOf(w7), null);
+
 // pick doesn't repeat the last problem
 const st = E.fresh(); const a = E.pick(st, P, null); assert.notStrictEqual(E.pick(st, P, a.id).id, a.id);
 // Stars
