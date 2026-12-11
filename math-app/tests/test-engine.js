@@ -677,6 +677,14 @@ assert(/\.gm-confirm'\)\.forEach/.test(ask) || /gm-confirm.*forEach/.test(ask), 
 assert.strictEqual((ask.match(/page\.append\(asked\)/g) || []).length, 1, 'a single panel is appended');
 assert(/g\.snapshot/.test(ask) && /gm-shot/.test(ask), 'the panel shows the game snapshot when there is one');
 
+// the header carries two icons: the map and the games room
+const pageHtml = require('fs').readFileSync(require('path').join(__dirname, '../index.html'), 'utf8');
+assert.strictEqual((pageHtml.match(/id="mapbtn"/g) || []).length, 1);
+assert.strictEqual((pageHtml.match(/id="gamesbtn"/g) || []).length, 1);
+assert(/id="gamesbtn"[^>]*aria-label="Ouvrir la salle de jeux"/.test(pageHtml), 'the games icon is labelled');
+assert(/getElementById\('gamesbtn'\)/.test(uiSource) && /gamesBtn\.addEventListener\('click'/.test(uiSource), 'and wired');
+assert(pageHtml.indexOf('id="mapbtn"') < pageHtml.indexOf('id="gamesbtn"'), 'the games icon comes after the map one');
+
 // the game can never touch the stars: it is not given the state, only its own blob
 const roomSource = require('fs').readFileSync(require('path').join(__dirname, '../app.js'), 'utf8');
 assert(!/state\.stars\s*-=/.test(roomSource) || /E\.spend/.test(roomSource), 'stars are spent through Engine.spend only');
